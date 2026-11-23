@@ -2,10 +2,10 @@
 
 [Source repository](https://github.com/Yosefbogo/timeline-calculator) · [Download the single-file app](https://github.com/Yosefbogo/timeline-calculator/raw/refs/heads/main/Timeline-Calculator.html)
 
-Version 1.1.1 — local processing, custom time blocks, CSV exports, optional offline app.
+Version 1.2.0 — local processing, custom time blocks, CSV exports, optional offline app.
 
 
-A standalone browser app that turns Google Timeline JSON into location hours CSV files. No AI, backend, API keys, account, npm install, or paid service required. Choose any location, radius, timezone, weekdays, and 1–12 named time blocks. A kollel preset is included.
+A standalone browser app that turns Google Timeline JSON into location hours CSV files. No AI, backend, API keys, account, npm install, or paid service required. The optional street map needs internet; calculation stays local. Choose any location, radius, timezone, weekdays, and 1–12 named time blocks. A kollel preset is included.
 
 ## Run it now
 
@@ -16,7 +16,7 @@ A standalone browser app that turns Google Timeline JSON into location hours CSV
 5. Set radius, seder hours, weekdays, timezone, and optional date range. Calculate hours.
 6. Review each day, correct credited intervals if necessary, and download CSV.
 
-The file is read locally. The app does not send location history anywhere. The original JSON file is unchanged. There are no network dependencies or analytics. Settings, including kollel coordinates, are saved in your browser when you calculate with real data. History and review edits live only in the open tab: export your results before reloading or closing it. Clear loaded history terminates the worker and removes loaded history/results from the UI. Reset saved settings removes the saved settings.
+The file is read locally. The app does not send location history anywhere. The original JSON file is unchanged. There are no analytics. Leaflet 1.9.4 is bundled with the app (BSD-2-Clause; see vendor/LEAFLET-LICENSE). Street tiles load from OpenStreetMap only after clicking Choose on map. The tile provider sees viewed map areas and IP address; Timeline history is never sent. Settings, including kollel coordinates, are saved in your browser when you calculate with real data. History and review edits live only in the open tab: export your results before reloading or closing it. Clear loaded history terminates the worker and removes loaded history/results from the UI. Reset saved settings removes the saved settings.
 
 ## Publish on GitHub Pages later
 
@@ -77,7 +77,7 @@ The user's original export was not supplied. Compatibility is based on implement
 
 JSON parsing, normalization, and calculations run in a background Web Worker so the main UI stays responsive. The full JSON is parsed in memory, not streamed. Large files require more memory than their on-disk size; on memory-constrained phones, use a computer. The normalized history stays in the worker so changing a radius or schedule does not reread the file.
 
-Validated with 16 automated tests and the demo import → calculate → review workflow in Chrome. A synthetic 76.9 MiB file containing 240,000 timed points parsed and calculated in approximately 0.42 seconds on the development machine. This is not a phone benchmark or a guarantee for real exports; file layout and hardware affect time and memory.
+Validated with 20 automated tests and the demo import → calculate → review workflow in Chrome. A synthetic 76.9 MiB file containing 240,000 timed points parsed and calculated in approximately 0.42 seconds on the development machine. This is not a phone benchmark or a guarantee for real exports; file layout and hardware affect time and memory.
 
 ## Develop
 
@@ -99,3 +99,14 @@ MIT. You may share, modify, and publish this app. No personal location history i
 ### 1.1.1
 
 Fixed mobile results expanding the page after calculation. Wide tables scroll horizontally inside their card; the rest of the page retains the phone width.
+
+
+### 1.2.0 — map area selection
+
+Click **Choose on map** in the hosted app. Select **Pin + circular radius**, tap a building, and change the radius using the slider or meter field. Or select **Rectangle / square**, tap two opposite corners, then drag the handles to resize. Tap **Use this area**, then **Calculate hours**. Cancel leaves your settings unchanged.
+
+Rectangles use exact latitude/longitude bounds for visits and raw GPS; circle mode uses meter distance. Settings export/import preserves the shape. Changing coordinates manually or selecting a Timeline place switches back to circle mode. Rectangles crossing the international date line are unsupported. Radius does not affect rectangle matching.
+
+Street-map loading is enabled on HTTP/HTTPS pages only because the public tile provider requires a web Referer. For downloaded file:// copies, select the area on the website, export settings, and import them into the offline copy; both circles and rectangles calculate offline. No bulk tile downloading, prefetch, or offline street-map caching is provided.
+
+Edit map-controls.js for picker behavior. build.js embeds it and the vendored Leaflet code/CSS into both generated HTML files.
