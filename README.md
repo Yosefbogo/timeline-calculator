@@ -126,4 +126,10 @@ Edit map-controls.js for picker behavior. build.js embeds it and the vendored Le
 
 ### Design previews (temporary)
 
-Two mobile-first redesigns are published next to the live app for comparison: `/preview-a/` (one step per screen with a progress bar) and `/preview-b/` (one page where finished steps fold into summaries). Both use the same engine, map picker and privacy rules as the live app; only the layout differs. They are built from `preview.template.html` by `node build.js`. Once a design is chosen it will replace `index.template.html` and these folders will be removed. The live app at the site root is unchanged.
+Two mobile-first redesigns are published next to the live app for comparison: `/preview-a/` (one step per screen with a progress bar) and `/preview-b/` (one page where finished steps fold into summaries). Both use the same engine, map picker and privacy rules as the live app; only the layout differs. They are built from `preview.template.html` by `node build.js`. The previews also add:
+
+- **Printable monthly form (Save as PDF):** after calculating, *Print monthly form* produces the kollel's monthly report sheet (בחודש, בשבוע, then כניסה / יציאה / הסיבה for each seder, למדתי החודש, and both signature lines), pre-filled with credited arrival/departure times. One landscape Letter page per Hebrew month; breaks inside a seder are noted in הסיבה. Choose *Save as PDF* in the print window (iPhone: Share → Save to Files). Your name, form title and subtitle are saved on the device; *Use kollel preset* fills the kollel's title. CSV downloads are unchanged.
+- **Hebrew dates:** a Hebrew month picker fills the date range with that month's civil dates, and results show Hebrew dates. Uses the browser's built-in Hebrew calendar; each row is the civil (daytime) date, not sunset-based. Very old browsers without Intl Hebrew calendar support hide these features.
+- **Kollel preset:** Nigla Beis corrected to 15:30–19:00 to match the printed form.
+
+Once a design is chosen it will replace `index.template.html` and these folders will be removed. The live app at the site root is unchanged.

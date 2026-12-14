@@ -29,3 +29,9 @@ near(K.parseLocation(`40°40'12.0"N 73°56'24.0"W`),40.67,-73.94);
 near(K.parseLocation('https://www.google.com/maps/place/X/@40.6690,-73.9400,17z/data=!3m1!4b1!4m6!3m5!3d40.6694!4d-73.9422'),40.6694,-73.9422);
 near(K.parseLocation('https://www.google.com/maps/@40.669,-73.94,18z'),40.669,-73.94);near(K.parseLocation('https://maps.google.com/?q=40.67%2C-73.94'),40.67,-73.94);
 for(const bad of ['','40.67','hello','https://maps.app.goo.gl/abc123','95, 10','40.67, -200'])assert.equal(K.parseLocation(bad),null,bad)});
+test('Hebrew dates, months and numerals used by the monthly form',()=>{
+assert.equal(K.hebrewDate('2026-12-05').text,'כ״ה כסלו');assert.equal(K.hebrewDate('2026-09-12').text,'א׳ תשרי');assert.equal(K.hebrewDate('2026-12-05').yearText,'ה׳תשפ״ז');
+for(const [n,t] of [[15,'ט״ו'],[16,'ט״ז'],[30,'ל׳'],[28,'כ״ח'],[5784,'תשפ״ד']])assert.equal(K.gematria(n),t);
+const m=K.hebrewMonth('2026-12-05');assert.equal(m.start,'2026-11-11');assert.equal(m.end,'2026-12-10');assert.equal(m.days.length,30);assert.equal(m.label,'כסלו ה׳תשפ״ז');
+assert.equal(K.hebrewDate('2024-03-10').monthHe,'אדר א׳');
+assert.deepEqual(K.hebrewMonthsBetween('2026-11-20','2026-12-15').map(x=>x.month),['Kislev','Tevet'])});

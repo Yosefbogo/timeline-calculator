@@ -694,7 +694,7 @@ label.field{display:block;font-weight:650;font-size:12.5px;margin:12px 0 6px}.tx
 .emptyState{background:#fff;border:1px dashed #cdd9cf;border-radius:18px;padding:36px 20px;text-align:center;color:#7a897d;font-size:14px}
 .hero{background:var(--green);color:#fff;border-radius:20px;padding:18px}.hero small{font-size:13px;color:#c9ddd3}.hero .big{font-size:42px;font-weight:750;letter-spacing:-1.5px;line-height:1.1}.hero .big b{font-weight:750}.hero .big span{font-size:16px;font-weight:600;letter-spacing:0}.heroRow{display:flex;justify-content:space-between;margin-top:10px;font-size:13px;color:#c9ddd3}.heroRow b{color:#fff}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:14px 0 4px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.day{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:1px solid #e1e6df;border-radius:16px;padding:12px 14px;margin-bottom:9px;text-align:left;color:var(--ink)}.day:active{background:#f4f8f3}.day .d{width:42px;text-align:center;flex:none}.day .d b{display:block;font-size:19px}.day .d span{font-size:10.5px;color:#7a8a80;font-weight:750}.day .mid{flex:1;min-width:0}.track{display:flex;gap:3px;height:9px}.track span{border-radius:5px;overflow:hidden;background:#edf1ec}.track i{display:block;height:100%}.day .h{font-weight:750;font-size:15px;flex:none}.day .times2{font-size:11.5px;color:var(--muted);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:1px solid #e1e6df;border-radius:16px;padding:12px 14px;margin-bottom:9px;text-align:left;color:var(--ink)}.day:active{background:#f4f8f3}.day .d{width:54px;text-align:center;flex:none}.day .d b{display:block;font-size:19px}.day .d span{font-size:10.5px;color:#7a8a80;font-weight:750}.day .d small{display:block;font-size:10.5px;color:#5f7468;line-height:1.25;margin-top:2px}.day .mid{flex:1;min-width:0}.track{display:flex;gap:3px;height:9px}.track span{border-radius:5px;overflow:hidden;background:#edf1ec}.track i{display:block;height:100%}.day .h{font-weight:750;font-size:15px;flex:none}.day .times2{font-size:11.5px;color:var(--muted);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chip{font-size:11px;color:var(--warn);background:var(--warnBg);border-radius:8px;padding:3px 7px;font-weight:700;display:inline-block;margin:6px 4px 0 0}.chip.ok{background:var(--mintBg);color:#1f5a46}
 .downloads{display:grid;gap:8px;margin-top:16px}.note{background:#fff8e7;border:1px solid #eadfbe;border-radius:14px;padding:12px;font-size:12.5px;line-height:1.6;color:#79622f;margin-top:16px}
 /* Bottom bar & toast */
@@ -749,7 +749,7 @@ dialog#editor{border:0;border-radius:20px;width:min(100vw,560px);max-width:100vw
 <div id="schedules"></div><div class="rowLinks"><button id="addBlock" class="linkBtn">+ Add time block</button><button id="kollelPreset" class="linkBtn">Use kollel preset</button></div>
 <div class="lbl">Days</div><div id="days" class="dayChips"></div>
 <label class="checkRow"><input id="fridayMorningOnly" type="checkbox"> Fridays: count the first time block only</label>
-<details class="more"><summary>Date range: <span id="rangeSummary">all dates in file</span></summary><div><div class="pair"><div><label class="field" for="from">From</label><input id="from" class="txt" type="date"></div><div><label class="field" for="to">Through</label><input id="to" class="txt" type="date"></div></div></div></details>
+<div class="hebrewMonthWrap"><div class="lbl">Hebrew month</div><select id="hebrewMonth" class="txt" aria-label="Hebrew month"></select></div><details class="more"><summary>Dates: <span id="rangeSummary">all dates in file</span></summary><div><div class="pair"><div><label class="field" for="from">From</label><input id="from" class="txt" type="date"></div><div><label class="field" for="to">Through</label><input id="to" class="txt" type="date"></div></div></div></details>
 <details class="more"><summary>Advanced: timezone, GPS, settings</summary><div><label class="field" for="timezone">Timezone</label><input id="timezone" class="txt" value="America/New_York"><label class="field" for="maxGap">Maximum gap between GPS points (minutes)</label><input id="maxGap" class="txt" type="number" min="1" value="5"><label class="field" for="maxAccuracy">Maximum reported GPS uncertainty (meters)</label><input id="maxAccuracy" class="txt" type="number" min="1" value="100"><p class="hint">Longer GPS gaps are excluded unless a matching Timeline visit covers them. Saved settings contain your chosen coordinates, never your history.</p><div class="smallBtns"><button id="exportSettings">Export settings</button><label>Import settings<input id="importSettings" type="file" accept=".json"></label><button id="reset">Reset saved settings</button></div></div></details></div></div></section>
 
 <section id="s4" class="step" data-step="4"><div class="rail"><b>4</b><i></i></div><div class="stepMain">
@@ -758,8 +758,8 @@ dialog#editor{border:0;border-radius:20px;width:min(100vw,560px);max-width:100vw
 <div id="resultsEmpty" class="emptyState">Your timesheet will appear here.</div>
 <div id="resultsWrap" class="hidden"><div class="hero"><small id="rangeText"></small><div class="big"><b id="hours">—</b> <span>hours</span></div><div class="heroRow"><span><b id="dayCount">—</b> days counted</span><span><b id="reviewCount">—</b> to review</span></div></div>
 <div id="legend" class="legend"></div><label class="checkRow" style="margin:6px 0 12px"><input id="onlyReview" type="checkbox"> Only show days needing review</label>
-<div id="results"></div><div class="downloads"><button id="sheetCsv" class="btn pri" disabled>⬇ Download sheet CSV</button><button id="detailCsv" class="btn" disabled>Download detailed intervals</button></div>
-<div class="note"><b>Presence is evidence, not a guarantee.</b> Timeline can mislabel visits and miss departures. Tap any day to check or correct it. The sheet CSV shows first/last times per block; use detailed intervals for totals that deduct breaks.</div></div></div></div></section>
+<div id="results"></div><div class="downloads"><button id="printForm" class="btn pri">🖨 Print monthly form / Save PDF</button><button id="sheetCsv" class="btn" disabled>⬇ Download sheet CSV</button><button id="detailCsv" class="btn" disabled>Download detailed intervals</button></div>
+<details class="more"><summary>Form details: name &amp; title</summary><div><label class="field" for="formName">Your name (שם)</label><input id="formName" class="txt" dir="auto" autocomplete="name"><label class="field" for="formTitle">Form title</label><input id="formTitle" class="txt" dir="rtl"><label class="field" for="formSubtitle">Subtitle</label><input id="formSubtitle" class="txt" dir="rtl"><p class="hint">Saved on this device. The form prints one page per Hebrew month, landscape.</p></div></details><div class="note"><b>Presence is evidence, not a guarantee.</b> Timeline can mislabel visits and miss departures. Tap any day to check or correct it. The sheet CSV shows first/last times per block; use detailed intervals for totals that deduct breaks.</div></div></div></div></section>
 </main>
 <footer id="footer"><button id="offline">Download offline app</button><details><summary>Supported exports & privacy</summary><p>Supports Google Timeline semanticSegments, older timelineObjects/placeVisit exports, raw locations, rawSignals positions, and record arrays with visits or timelinePath points. Other formats show an error rather than an invented result.</p><p>Processing runs on your device, with no analytics or uploads. Your browser saves settings only. Loaded history and edits disappear when you close or reload this tab.</p></details></footer>
 <div id="bar" class="bar"><button id="barBack" class="btn backBtn" aria-label="Back">←</button><button id="barNext" class="btn pri"></button></div>
@@ -795,6 +795,15 @@ const dms=[...s.matchAll(/(\d+(?:\.\d+)?)\s*°\s*(?:(\d+(?:\.\d+)?)\s*['′]\s*)
 if(dms.length===2){const v={};for(const [,d,mi,se,h] of dms){const x=(+d+(+mi||0)/60+(+se||0)/3600)*(/[SW]/i.test(h)?-1:1);v[/[NS]/i.test(h)?'lat':'lon']=x}return v.lat!=null&&v.lon!=null?valid(v.lat,v.lon):null}
 if((m=s.replace(/^geo:/i,'').match(new RegExp('^\\(?\\s*'+num+'\\s*°?\\s*(?:,|\\s)\\s*'+num+'\\s*°?\\s*\\)?(?:[;?].*)?$'))))return valid(+m[1],+m[2]);
 return null}
+// Hebrew calendar via the browser's built-in Intl calendar (no data files). Dates are civil (daytime) dates.
+const HEBREW_MONTHS={Tishri:'תשרי',Heshvan:'חשון',Kislev:'כסלו',Tevet:'טבת',Shevat:'שבט','Adar I':'אדר א׳',Adar:'אדר','Adar II':'אדר ב׳',Nisan:'ניסן',Iyar:'אייר',Sivan:'סיון',Tamuz:'תמוז',Av:'אב',Elul:'אלול'};
+let hebrewFormat=null;
+function hebrewSupported(){try{return new Intl.DateTimeFormat('en-u-ca-hebrew').resolvedOptions().calendar==='hebrew'}catch{return false}}
+function gematria(n){const letters=[[400,'ת'],[300,'ש'],[200,'ר'],[100,'ק'],[90,'צ'],[80,'פ'],[70,'ע'],[60,'ס'],[50,'נ'],[40,'מ'],[30,'ל'],[20,'כ'],[10,'י'],[9,'ט'],[8,'ח'],[7,'ז'],[6,'ו'],[5,'ה'],[4,'ד'],[3,'ג'],[2,'ב'],[1,'א']];n=n%1000;let out='';while(n>0){if(n===15||n===16){out+=n===15?'טו':'טז';break}const [v,l]=letters.find(([v])=>v<=n);out+=l;n-=v}return out.length===1?out+'׳':out.slice(0,-1)+'״'+out.slice(-1)}
+const addDays=(key,n)=>new Date(Date.parse(key+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);
+function hebrewDate(key){hebrewFormat??=new Intl.DateTimeFormat('en-u-ca-hebrew',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'});const p=Object.fromEntries(hebrewFormat.formatToParts(new Date(key+'T12:00:00Z')).map(x=>[x.type,x.value]));const day=+p.day,year=+p.year,monthHe=HEBREW_MONTHS[p.month]||p.month;return {day,month:p.month,monthHe,year,dayText:gematria(day),yearText:'ה׳'+gematria(year),text:`${gematria(day)} ${monthHe}`}}
+function hebrewMonth(key){const h=hebrewDate(key),first=addDays(key,1-h.day),days=[];for(let k=first;;k=addDays(k,1)){const d=hebrewDate(k);if(d.month!==h.month||d.year!==h.year)break;days.push({key:k,day:d.day})}return {month:h.month,monthHe:h.monthHe,year:h.year,yearText:h.yearText,label:`${h.monthHe} ${h.yearText}`,start:first,end:days.at(-1).key,days}}
+function hebrewMonthsBetween(from,to){const out=[];for(let k=from;k<=to;){const m=hebrewMonth(k);out.push(m);k=addDays(m.end,1)}return out}
 function distance(a,b){const r=Math.PI/180,dlat=(b.lat-a.lat)*r,dlon=(b.lon-a.lon)*r;const x=Math.sin(dlat/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dlon/2)**2;return 6371000*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))}
 function normalize(data){const visits=[],points=[],places=new Map();let recognized=0;
 function point(p,t,accuracy){const c=coord(p),time=ms(t);if(c&&Number.isFinite(time)){points.push({...c,t:time,accuracy:Number(accuracy)||0});recognized++}}
@@ -830,7 +839,7 @@ for(let day=begin;day<=finish;day+=86400000){const date=new Date(day).toISOStrin
 if(sessions.every(s=>!s))notes.add('No matching location evidence in scheduled hours; review');rows.push({date,sessions,minutes:sessions.reduce((n,s)=>n+(s?.minutes||0),0),notes:[...notes].join('; ')});}
 return {rows,stays:stays.length,from,to};}
 function csv(rows,tz,detail=false,names=['Chassidus','Nigla Aleph','Nigla Beis']){const escape=x=>{let s=String(x??'');if(/^[=+@\-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};const lines=[detail?['Date','Seder','Credited start','Credited end','Minutes','Notes']:["Day",...names.flatMap(n=>[n+' Start',n+' End']),...names.flatMap(n=>[n+' Actual Arrive',n+' Actual Leave']),'Notes']];for(const row of rows){const day=new Date(row.date+'T12:00:00Z');if(detail){row.sessions.forEach((s,i)=>s?.intervals.forEach(v=>lines.push([row.date,names[i],timeText(v.start,tz),timeText(v.end,tz),((v.end-v.start)/60000).toFixed(2),row.notes])));continue}const credited=row.sessions.flatMap(s=>s?[timeText(s.start,tz),timeText(s.end,tz)]:['','']);const actual=row.sessions.flatMap(s=>s?[timeText(s.actualStart,tz),timeText(s.actualEnd,tz)]:['','']);lines.push([new Intl.DateTimeFormat('en-US',{weekday:'short',timeZone:'UTC'}).format(day)+' '+`${day.getUTCMonth()+1}/${day.getUTCDate()}/${day.getUTCFullYear()}`,...credited,...actual,row.notes])}return '\ufeff'+lines.map(r=>r.map(escape).join(',')).join('\r\n')}
-const api={parseLocation,containsLocation,validateArea,HEADERS,coord,distance,normalize,union,parts,dateKey,localTime,timeText,analyze,csv};if(typeof module!=='undefined')module.exports=api;else root.Kollel=api;
+const api={hebrewSupported,gematria,hebrewDate,hebrewMonth,hebrewMonthsBetween,parseLocation,containsLocation,validateArea,HEADERS,coord,distance,normalize,union,parts,dateKey,localTime,timeText,analyze,csv};if(typeof module!=='undefined')module.exports=api;else root.Kollel=api;
 })(globalThis);
 
 </script><script>
@@ -860,7 +869,7 @@ drawSchedules();
 $('days').replaceChildren(...['S','M','T','W','T','F','S'].map((d,i)=>el('label',{title:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][i]},el('input',{type:'checkbox',id:'day'+i,checked:i!==6,'aria-label':['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][i]}),el('span',{textContent:d}))));
 const settingsIds=['lat','lon','radius','timezone','from','to','maxGap','maxAccuracy','fridayMorningOnly'];
 function config(){const c={areaMode,bounds:selectionBounds};for(const id of settingsIds)c[id]=$(id).type==='checkbox'?$(id).checked:$(id).value;for(const k of ['lat','lon','radius','maxGap','maxAccuracy'])c[k]=Number(c[k]);c.days=Array.from({length:7},(_,i)=>i).filter(i=>$('day'+i).checked);c.schedule=names.map((name,i)=>({name:$('name'+i).value.trim()||'Block '+(i+1),enabled:$('enabled'+i).checked,start:$('start'+i).value,end:$('end'+i).value}));return c}
-function apply(c){if(!c||!Array.isArray(c.schedule)||c.schedule.length<1||c.schedule.length>12||!Array.isArray(c.days))throw Error('Invalid settings file.');for(const id of settingsIds)if(c[id]!==undefined){if($(id).type==='checkbox')$(id).checked=!!c[id];else $(id).value=c[id]}areaMode=c.areaMode==='rectangle'?'rectangle':'circle';selectionBounds=c.bounds||null;refreshArea();drawSchedules(c.schedule);for(let i=0;i<7;i++)$('day'+i).checked=c.days.includes(i)}
+function apply(c){if(!c||!Array.isArray(c.schedule)||c.schedule.length<1||c.schedule.length>12||!Array.isArray(c.days))throw Error('Invalid settings file.');for(const id of settingsIds)if(c[id]!==undefined){if($(id).type==='checkbox')$(id).checked=!!c[id];else $(id).value=c[id]}areaMode=c.areaMode==='rectangle'?'rectangle':'circle';selectionBounds=c.bounds||null;refreshArea();drawSchedules(c.schedule);for(let i=0;i<7;i++)$('day'+i).checked=c.days.includes(i);window.syncHebrewMonth?.()}
 try{const stored=localStorage.getItem('timeline-calculator-v1');if(stored)apply(JSON.parse(stored))}catch{}
 let toastTimer=null;
 function status(s,error=false,quiet=false){$('status').textContent=s;$('status').classList.toggle('error',error);if(quiet&&!error)return;$('toast').textContent=s;$('toast').classList.toggle('error',error);$('toast').classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),error?7000:3500)}
@@ -972,10 +981,76 @@ const radius=Number($('mapRadiusNumber').value);if(mode==='circle'&&!(radius>0&&
 areaMode=mode;selectionBounds=mode==='rectangle'?{...draftBounds}:null;$('lat').value=pin.lat.toFixed(7);$('lon').value=pin.lng.toFixed(7);if(mode==='circle')$('radius').value=radius;
 refreshArea();invalidate();status(loaded?'Area selected. Calculate hours to use it.':'Area selected. Choose your Timeline file, then calculate hours.');$('mapDialog').close()}catch(e){mapNote(e.message,true)}};
 
+// Hebrew calendar UI and the printable monthly attendance form (print → Save as PDF).
+// Built on demand from results already in this tab; nothing is uploaded.
+const FORM_KEY='timeline-calculator-form-v1';
+const KOLLEL_FORM={formTitle:'דו״ח חודשי להנהלת כולל מנחם',formSubtitle:'שע״י מזכירות כ״ק אדמו״ר'};
+const SEDER_HE={'chassidus':'סדר חסידות','nigla aleph':'סדר נגלה א׳','nigla beis':'סדר נגלה ב׳'};
+const WEEKDAY_HE=['א','ב','ג','ד','ה','ו','ש'];
+const formIds=['formName','formTitle','formSubtitle'];
+function formSettings(){let saved={};try{saved=JSON.parse(localStorage.getItem(FORM_KEY))||{}}catch{}return {formName:'',formTitle:'דו״ח חודשי',formSubtitle:'',...saved}}
+function setFormSettings(values){const f={...formSettings(),...values};for(const id of formIds)if($(id))$(id).value=f[id];try{localStorage.setItem(FORM_KEY,JSON.stringify(f))}catch{}}
+setFormSettings({});
+for(const id of formIds)if($(id))$(id).addEventListener('input',()=>setFormSettings({[id]:$(id).value}));
+function h12(hhmm){const [h,m]=hhmm.split(':').map(Number);return `${h%12||12}:${String(m).padStart(2,'0')}`}
+function shortTime(t,tz){const p=Kollel.parts(t,tz);return h12(p.hour+':'+p.minute)}
+function hebrewLabel(key){try{return Kollel.hebrewSupported()?Kollel.hebrewDate(key).text:''}catch{return ''}}
+function hebrewRangeLabel(from,to){try{return Kollel.hebrewSupported()?Kollel.hebrewMonthsBetween(from,to).map(m=>m.label).join(' · '):''}catch{return ''}}
+// Hebrew month picker: fills the From/Through dates with the civil dates of that month.
+(function(){const select=$('hebrewMonth');if(!select)return;if(!Kollel.hebrewSupported()){select.closest('.hebrewMonthWrap')?.classList.add('hidden');return}
+const today=new Date().toISOString().slice(0,10),fmt=k=>new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'short',day:'numeric'}).format(new Date(k+'T12:00Z'));
+const months=Kollel.hebrewMonthsBetween(new Date(Date.parse(today)-560*86400000).toISOString().slice(0,10),today).reverse();
+select.replaceChildren(new Option('Choose a Hebrew month…',''),...months.map(m=>new Option(`${m.label} · ${fmt(m.start)} – ${fmt(m.end)}, ${m.end.slice(0,4)}`,m.start+'|'+m.end)));
+const sync=()=>{const v=$('from').value+'|'+$('to').value;select.value=[...select.options].some(o=>o.value===v)?v:''};
+select.onchange=()=>{if(!select.value)return;const [from,to]=select.value.split('|');$('from').value=from;$('to').value=to;$('from').dispatchEvent(new Event('change',{bubbles:true}))};
+for(const id of ['from','to'])$(id).addEventListener('change',sync);window.syncHebrewMonth=sync;sync()})();
+function node(tag,cls,...kids){const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids.filter(k=>k!=null&&k!==false));return e}
+function cell(tag,text,cls){const e=node(tag,cls);e.textContent=text??'';return e}
+function buildForm(res,cfg,demo){
+const rows=new Map(res.rows.map(r=>[r.date,r])),f=formSettings(),tz=cfg.timezone;
+const blocks=cfg.schedule.map((s,i)=>({...s,i})).filter(s=>s.enabled);
+const area=node('div','');area.id='printArea';
+for(const m of Kollel.hebrewMonthsBetween(res.from,res.to)){
+const page=node('section','pf-page');page.dir='rtl';page.lang='he';
+const month=node('div','pf-r',cell('span','בס״ד'),node('span','',document.createTextNode('חודש '),cell('u',m.monthHe),document.createTextNode(' '+m.yearText)));
+const title=node('div','pf-c',cell('b',f.formTitle),f.formSubtitle?cell('div',f.formSubtitle):null);
+const name=node('div','pf-l',document.createTextNode('שם '),cell('u',f.formName||' '.repeat(28)));
+page.append(node('div','pf-head',month,title,name));
+const table=node('table','pf-t'),head1=node('tr',''),head2=node('tr','');
+const cols=node('colgroup','');const day=3.2,entry=7.3,reason=(100-2*day)/Math.max(1,blocks.length)-2*entry;cols.append(...[day,day].map(w=>Object.assign(document.createElement('col'),{style:`width:${w}%`})));for(const b of blocks)cols.append(...[entry,entry,reason].map(w=>Object.assign(document.createElement('col'),{style:`width:${w}%`})));table.append(cols);
+const dh=node('th','pf-vert',cell('span','בחודש'));dh.rowSpan=2;const wh=node('th','pf-vert',cell('span','בשבוע'));wh.rowSpan=2;head1.append(dh,wh);
+for(const b of blocks){const th=node('th','pf-block',document.createTextNode((SEDER_HE[b.name.trim().toLowerCase()]||b.name)+' '));const range=cell('bdi',`${h12(b.start)}-${h12(b.end)}`);range.dir='ltr';th.append(range);th.colSpan=3;head1.append(th);head2.append(cell('th','כניסה'),cell('th','יציאה'),cell('th','הסיבה','pf-reason'))}
+table.append(node('thead','',head1,head2));const body=node('tbody','');
+for(let d=1;d<=30;d++){const info=m.days[d-1],row=info&&rows.get(info.key),weekday=info?new Date(info.key+'T12:00Z').getUTCDay():null;
+const tr=node('tr',(d%2?'pf-odd':'')+(info?'':' pf-none'),cell('td',Kollel.gematria(d),'pf-dnum'),cell('td',info?WEEKDAY_HE[weekday]:'','pf-day'));
+for(const b of blocks){const s=row?.sessions[b.i];const gaps=s?s.intervals.slice(1).map((v,j)=>`\u2066${shortTime(s.intervals[j].end,tz)}–${shortTime(v.start,tz)}\u2069`):[];
+tr.append(cell('td',s?shortTime(s.start,tz):''),cell('td',s?shortTime(s.end,tz):''),cell('td',gaps.length?'הפסקה '+gaps.join(', '):'','pf-reason'))}
+body.append(tr)}
+table.append(body);page.append(table);
+page.append(node('div','pf-foot',node('div','pf-line',cell('span','למדתי החודש:')),node('div','pf-line'),node('div','pf-line'),node('div','pf-sig',cell('span','חתימת ראש הכולל'),cell('span','חתימת חבר הכולל'))));
+if(demo)page.append(cell('div','DEMO · FICTIONAL DATA','pf-demo'));
+area.append(page)}
+return area}
+const printCss=`@media screen{#printArea{display:none}}
+@media print{@page{size:letter landscape;margin:7mm}html,body{background:#fff!important}body>*:not(#printArea){display:none!important}#printArea{display:block!important}
+.pf-page{display:flex;flex-direction:column;font-family:Arial,'Noto Sans Hebrew',sans-serif;color:#000;page-break-after:always;break-after:page;position:relative;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pf-page:last-child{page-break-after:auto;break-after:auto}
+.pf-head{display:flex;justify-content:space-between;align-items:flex-start;font-size:11pt;margin:0 4mm 3mm}.pf-r,.pf-l{width:32%;display:flex;gap:7mm;padding-top:1mm}.pf-l{justify-content:flex-end}.pf-c{text-align:center;font-size:11pt;line-height:1.35}.pf-c b{font-size:14pt}.pf-head u{text-decoration:none;border-bottom:1px solid #000;padding:0 4mm;min-width:28mm;text-align:center;display:inline-block}
+.pf-t{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9pt;border:2px solid #000}.pf-t th,.pf-t td{border:1px solid #000;text-align:center;padding:0 1mm;height:4.4mm;line-height:1;white-space:nowrap;overflow:hidden}.pf-t thead th{background:#d9d9d9;font-weight:normal;height:5.5mm;font-size:10pt}.pf-t th.pf-block{font-weight:bold;font-size:11pt;height:9mm}.pf-t th.pf-vert{width:auto}.pf-vert span{writing-mode:vertical-rl;transform:rotate(180deg);display:inline-block;font-size:9.5pt}
+.pf-t tr.pf-odd td{background:#d9d9d9}.pf-t .pf-dnum{text-align:right;padding-right:1.5mm}.pf-t td.pf-reason{font-size:7.5pt;text-align:right}.pf-t td:nth-child(3n+2),.pf-t thead tr:first-child th:not(:first-child){border-left-width:2px}.pf-t thead tr:last-child th:nth-child(3n){border-left-width:2px}.pf-none td:not(.pf-dnum){background:#fff}
+.pf-foot{margin:3mm 8mm 0;font-size:11pt}.pf-line{border-bottom:1px solid #000;height:7mm;display:flex;align-items:flex-end}.pf-line span{background:#fff;padding-left:3mm;transform:translateY(2px)}.pf-sig{display:flex;justify-content:space-around;margin-top:9mm;break-inside:avoid}.pf-sig span{border-top:1px solid #000;padding:1mm 16mm 0;font-size:11pt}
+.pf-demo{position:absolute;top:40%;left:0;right:0;text-align:center;font-size:48pt;color:#0002;transform:rotate(-12deg);pointer-events:none}}`;
+document.head.append(Object.assign(document.createElement('style'),{textContent:printCss}));
+function printHebrewForm(){try{if(!result)throw Error('Calculate hours first.');if(!Kollel.hebrewSupported())throw Error('This browser does not support the Hebrew calendar. Try an up-to-date Chrome, Safari, Edge or Firefox.');
+$('printArea')?.remove();document.body.append(buildForm(result,activeConfig,isDemo));
+status('In the print window, choose “Save as PDF” (on iPhone: Share → Save to Files) or print directly.');
+setTimeout(()=>window.print(),50)}catch(e){status(e.message,true)}}
+window.addEventListener('afterprint',()=>$('printArea')?.remove());
+if($('printForm'))$('printForm').onclick=printHebrewForm;
+
 // Collapse the place step (layout B) once a location is applied from the map.
 $('mapApply').addEventListener('click',()=>{if(!$('mapDialog').open){open[2]=false;updateUI()}});
 $('addBlock').onclick=()=>{const current=config().schedule;if(current.length>=12){status('Up to 12 time blocks are supported.',true);return}current.push({name:'Block '+(current.length+1),enabled:true,start:'19:00',end:'20:00'});drawSchedules(current);settingsChanged()};
-$('kollelPreset').onclick=()=>{drawSchedules([{name:'Chassidus',enabled:true,start:'08:00',end:'09:00'},{name:'Nigla Aleph',enabled:true,start:'11:00',end:'14:00'},{name:'Nigla Beis',enabled:true,start:'15:00',end:'19:00'}]);$('fridayMorningOnly').checked=true;settingsChanged();status('Kollel preset applied.')};
+$('kollelPreset').onclick=()=>{drawSchedules([{name:'Chassidus',enabled:true,start:'08:00',end:'09:00'},{name:'Nigla Aleph',enabled:true,start:'11:00',end:'14:00'},{name:'Nigla Beis',enabled:true,start:'15:30',end:'19:00'}]);$('fridayMorningOnly').checked=true;setFormSettings(KOLLEL_FORM);settingsChanged();status('Kollel preset applied.')};
 $('offline').onclick=()=>download(offlineSource,'Timeline-Calculator.html','text/html');
 $('file').onchange=()=>{const f=$('file').files[0];if(!f)return;isDemo=false;load(f,null,`${f.name} · ${(f.size/1048576).toFixed(1)} MB`)};
 const box=$('uploadBox');box.ondragover=e=>{e.preventDefault();box.classList.add('drag')};box.ondragleave=()=>box.classList.remove('drag');box.ondrop=e=>{e.preventDefault();box.classList.remove('drag');const f=e.dataTransfer.files[0];if(f){isDemo=false;load(f,null,`${f.name} · ${(f.size/1048576).toFixed(1)} MB`)}};
@@ -987,7 +1062,7 @@ const sheetCsv=()=>download(Kollel.csv(result.rows,activeConfig.timezone,false,a
 $('sheetCsv').onclick=sheetCsv;$('detailCsv').onclick=()=>download(Kollel.csv(result.rows,activeConfig.timezone,true,activeConfig.schedule.map(s=>s.name)),`${isDemo?'DEMO-':''}location-intervals-${result.from}.csv`,'text/csv;charset=utf-8');
 function chipsFor(r){const out=[];if(r.reviewed)out.push(['✓ Reviewed','ok']);else{if(/No matching/.test(r.notes))out.push(['No location evidence']);if(/separate stays/.test(r.notes))out.push(['Gaps deducted']);if(/GPS-derived/.test(r.notes))out.push(['GPS estimate'])}return out}
 function render(){const rows=result.rows,tz=activeConfig.timezone,sch=activeConfig.schedule;const fmt=(o,d)=>new Intl.DateTimeFormat('en-US',{timeZone:'UTC',...o}).format(new Date(d+'T12:00Z'));
-$('hours').textContent=(rows.reduce((n,r)=>n+r.minutes,0)/60).toFixed(2);$('dayCount').textContent=rows.filter(r=>r.minutes>0).length;$('reviewCount').textContent=rows.filter(r=>!r.reviewed).length;$('rangeText').textContent=`${fmt({month:'short',day:'numeric'},result.from)} – ${fmt({month:'short',day:'numeric',year:'numeric'},result.to)}${isDemo?' · DEMO':''}`;
+$('hours').textContent=(rows.reduce((n,r)=>n+r.minutes,0)/60).toFixed(2);$('dayCount').textContent=rows.filter(r=>r.minutes>0).length;$('reviewCount').textContent=rows.filter(r=>!r.reviewed).length;$('rangeText').textContent=`${fmt({month:'short',day:'numeric'},result.from)} – ${fmt({month:'short',day:'numeric',year:'numeric'},result.to)}${isDemo?' · DEMO':''}`;const hr=hebrewRangeLabel(result.from,result.to);if(hr)$('rangeText').textContent+=' · '+hr;
 $('sheetCsv').disabled=$('detailCsv').disabled=false;$('resultsWrap').classList.remove('hidden');$('resultsEmpty').classList.add('hidden');
 $('legend').replaceChildren(...sch.map((s,i)=>s.enabled?el('span',{},el('i',{style:'background:'+COLORS[i%COLORS.length]}),s.name):'').filter(Boolean));
 const len=s=>{const [a,b]=[s.start,s.end].map(t=>t.split(':').map(Number));return (b[0]*60+b[1])-(a[0]*60+a[1])};
@@ -995,11 +1070,11 @@ const cards=[];rows.forEach((r,index)=>{if($('onlyReview').checked&&r.reviewed)r
 const track=el('div',{class:'track'});sch.forEach((s,i)=>{if(!s.enabled)return;const ses=r.sessions[i],pct=ses?Math.min(100,ses.minutes/len(s)*100):0;track.append(el('span',{style:`flex:${len(s)}`},el('i',{style:`width:${pct}%;background:${COLORS[i%COLORS.length]}`})))});
 const times=r.sessions.map((s,i)=>s?`${sch[i].name} ${Kollel.timeText(s.start,tz)}–${Kollel.timeText(s.end,tz)}`:null).filter(Boolean).join(' · ');
 const mid=el('div',{class:'mid'},track);if(times)mid.append(el('div',{class:'times2',textContent:times}));for(const [t,k] of chipsFor(r))mid.append(el('span',{class:'chip'+(k?' '+k:''),textContent:t}));
-const card=el('button',{class:'day',type:'button',title:r.notes,'aria-label':`Review ${fmt({weekday:'long',month:'long',day:'numeric'},r.date)}, ${(r.minutes/60).toFixed(2)} hours`},el('div',{class:'d'},el('span',{textContent:fmt({weekday:'short'},r.date).toUpperCase()}),el('b',{textContent:fmt({day:'numeric'},r.date)})),mid,el('div',{class:'h',textContent:(r.minutes/60).toFixed(1)+'h'}));card.onclick=()=>openEdit(index);cards.push(card)});
+const card=el('button',{class:'day',type:'button',title:r.notes,'aria-label':`Review ${fmt({weekday:'long',month:'long',day:'numeric'},r.date)}, ${(r.minutes/60).toFixed(2)} hours`},el('div',{class:'d'},el('span',{textContent:fmt({weekday:'short'},r.date).toUpperCase()}),el('b',{textContent:fmt({day:'numeric'},r.date)}),el('small',{textContent:hebrewLabel(r.date),dir:'rtl'})),mid,el('div',{class:'h',textContent:(r.minutes/60).toFixed(1)+'h'}));card.onclick=()=>openEdit(index);cards.push(card)});
 $('results').replaceChildren(...cards);if(!cards.length)$('results').append(el('p',{class:'hint',textContent:'No days to display for these filters.'}))}
 $('onlyReview').onchange=()=>{if(result)render()};
 function hhmm(t){const p=Kollel.parts(t,activeConfig.timezone);return p.hour+':'+p.minute}
-function openEdit(index){editing=index;const r=result.rows[index];$('editTitle').textContent='Review '+new Intl.DateTimeFormat('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric'}).format(new Date(r.date+'T12:00Z'));$('editFields').replaceChildren();activeConfig.schedule.forEach((block,i)=>{$('editFields').append(el('label',{class:'field',htmlFor:'edit'+i,textContent:`${block.name} (${block.start}–${block.end})`}),el('input',{id:'edit'+i,class:'txt',placeholder:block.start+'-'+block.end,value:r.sessions[i]?.intervals.map(v=>hhmm(v.start)+'-'+hhmm(v.end)).join(', ')||''}))});$('editNotes').value=r.notes;$('editError').textContent='';$('editor').showModal()}
+function openEdit(index){editing=index;const r=result.rows[index];$('editTitle').textContent='Review '+new Intl.DateTimeFormat('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric'}).format(new Date(r.date+'T12:00Z'))+(hebrewLabel(r.date)?' · '+hebrewLabel(r.date):'');$('editFields').replaceChildren();activeConfig.schedule.forEach((block,i)=>{$('editFields').append(el('label',{class:'field',htmlFor:'edit'+i,textContent:`${block.name} (${block.start}–${block.end})`}),el('input',{id:'edit'+i,class:'txt',placeholder:block.start+'-'+block.end,value:r.sessions[i]?.intervals.map(v=>hhmm(v.start)+'-'+hhmm(v.end)).join(', ')||''}))});$('editNotes').value=r.notes;$('editError').textContent='';$('editor').showModal()}
 $('cancelEdit').onclick=()=>$('editor').close();
 $('editForm').onsubmit=e=>{e.preventDefault();try{const row=result.rows[editing],used=[];const sessions=activeConfig.schedule.map((block,i)=>{const value=$('edit'+i).value.trim();if(!value)return null;const schedule=activeConfig.schedule[i],name=schedule.name;if(!schedule.enabled||(new Date(row.date+'T12:00Z').getUTCDay()===5&&i>0&&activeConfig.fridayMorningOnly))throw Error(name+' is disabled for this day. Change your schedule and recalculate first.');const intervals=value.split(',').map(s=>{const m=s.trim().match(/^(\d{2}:\d{2})\s*-\s*(\d{2}:\d{2})$/);if(!m||m[1]>=m[2]||m[1]<schedule.start||m[2]>schedule.end||![m[1],m[2]].every(x=>/^([01]\d|2[0-3]):[0-5]\d$/.test(x)))throw Error(name+': enter valid, ordered times within its scheduled hours.');return {start:Kollel.localTime(row.date,m[1],activeConfig.timezone),end:Kollel.localTime(row.date,m[2],activeConfig.timezone)}}).sort((a,b)=>a.start-b.start);for(let j=1;j<intervals.length;j++)if(intervals[j].start<intervals[j-1].end)throw Error(name+': intervals overlap.');for(const v of intervals){if(used.some(x=>x.start<v.end&&x.end>v.start))throw Error('Time blocks cannot count the same minutes twice.');used.push(v)}const old=row.sessions[i];return {start:intervals[0].start,end:intervals.at(-1).end,actualStart:old?.actualStart??intervals[0].start,actualEnd:old?.actualEnd??intervals.at(-1).end,minutes:intervals.reduce((n,v)=>n+(v.end-v.start)/60000,0),intervals}});row.sessions=sessions;row.minutes=sessions.reduce((n,s)=>n+(s?.minutes||0),0);row.notes=$('editNotes').value.trim();if(!row.notes.includes('Manually reviewed'))row.notes+=(row.notes?'; ':'')+'Manually reviewed; credited times may be adjusted';row.reviewed=true;render();$('editor').close()}catch(err){$('editError').textContent=err.message}};
 $('exportSettings').onclick=()=>download(JSON.stringify(config(),null,2),'location-settings.json','application/json');$('importSettings').onchange=async()=>{try{apply(JSON.parse(await $('importSettings').files[0].text()));invalidate();status('Settings imported.')}catch(e){status(e.message,true)}};
@@ -1012,7 +1087,7 @@ function go(n){if(!reachable(n))return;step=n;updateUI();window.scrollTo(0,0)}
 function updateUI(){
 const done={1:loaded,2:hasLocation(),3:!!result};
 $('sum1').textContent=loaded?`${fileLabel} — ${$('fileInfo').textContent}`:'';
-const sch=document.getElementById('name0')?config():null;if(sch){const on=sch.schedule.filter(s=>s.enabled);const d=sch.days.map(i=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][i]).join(', ');$('sum3').textContent=`${on.length} time block${on.length===1?'':'s'}: ${on.map(s=>s.name).join(', ')} · ${d||'no days'}`;$('rangeSummary').textContent=sch.from||sch.to?`${sch.from||'start'} → ${sch.to||'end'}`:'all dates in file'}
+const sch=document.getElementById('name0')?config():null;if(sch){const on=sch.schedule.filter(s=>s.enabled);const d=sch.days.map(i=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][i]).join(', ');$('sum3').textContent=`${on.length} time block${on.length===1?'':'s'}: ${on.map(s=>s.name).join(', ')} · ${d||'no days'}`;const hm=$('hebrewMonth')?.selectedOptions[0];$('rangeSummary').textContent=hm&&hm.value?hm.text.split(' · ')[0]:sch.from||sch.to?`${sch.from||'start'} → ${sch.to||'end'}`:'all dates in file'}
 const back=$('barBack'),next=$('barNext');
 if(LAYOUT==='a'){
 for(const s of document.querySelectorAll('.step'))s.classList.toggle('active',+s.dataset.step===step);
@@ -1021,7 +1096,7 @@ $('footer').classList.toggle('show',step===1);back.classList.toggle('hidden',ste
 if(step===1){next.disabled=running;next.textContent=loaded?'Next: choose your place →':'Choose Timeline file';next.onclick=()=>loaded?go(2):$('file').click()}
 else if(step===2){next.disabled=false;next.textContent=hasLocation()?'Next: set your hours →':'📍 Choose on map';next.onclick=()=>hasLocation()?go(3):$('openMap').click()}
 else if(step===3){next.disabled=running;next.textContent=running?'Calculating…':'Calculate hours →';next.onclick=calculate}
-else{next.disabled=!result;next.textContent='⬇ Download CSV';next.onclick=sheetCsv}
+else{next.disabled=!result;next.textContent='🖨 Print monthly form';next.onclick=printHebrewForm}
 }else{
 back.classList.add('hidden');
 for(const s of document.querySelectorAll('.step')){const n=+s.dataset.step,isDone=n<4&&done[n];s.classList.toggle('done',!!isDone);s.classList.toggle('collapsed',!!isDone&&n<4&&!open[n]);s.classList.toggle('todo',n===4&&!result);s.querySelector('.rail b').textContent=isDone||(n===4&&result)?'✓':n}
@@ -1029,7 +1104,7 @@ next.disabled=running;
 if(!loaded){next.textContent=running?'Reading file…':'Choose Timeline file';next.onclick=()=>$('file').click()}
 else if(!hasLocation()){next.textContent='📍 Choose your place on the map';next.onclick=()=>$('openMap').click()}
 else if(!result){next.textContent=running?'Calculating…':'Calculate hours →';next.onclick=calculate}
-else{next.textContent='⬇ Download CSV';next.onclick=sheetCsv}}}
+else{next.textContent='🖨 Print monthly form';next.onclick=printHebrewForm}}}
 document.addEventListener('input',e=>{if(e.target.closest('#s3'))updateUI()});
 for(const s of document.querySelectorAll('.step'))if(LAYOUT==='b')open[s.dataset.step]=true;
 if(hasLocation())open[2]=false;
