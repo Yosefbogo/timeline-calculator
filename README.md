@@ -122,3 +122,8 @@ Edit map-controls.js for picker behavior. build.js embeds it and the vendored Le
 - Larger drag handles for phones; the map fills the screen on small devices.
 - Pasting coordinates or a Google Maps link into the Latitude or Longitude field fills both, which also works in the offline file:// copy where the street map is unavailable.
 - Fixed: **Zoom to selection** failed for circles; **Try with demo data** produced no hours if a rectangle was saved; build.js could corrupt the app when embedded code contained `$'`-style text.
+
+
+### Design previews (temporary)
+
+Two mobile-first redesigns are published next to the live app for comparison: `/preview-a/` (one step per screen with a progress bar) and `/preview-b/` (one page where finished steps fold into summaries). Both use the same engine, map picker and privacy rules as the live app; only the layout differs. They are built from `preview.template.html` by `node build.js`. Once a design is chosen it will replace `index.template.html` and these folders will be removed. The live app at the site root is unchanged.
