@@ -829,10 +829,15 @@ function zoomToSelection(){if(mapMode()==='rectangle'&&draftBounds)pickerMap.fit
 function goTo(p,note){p=cleanPoint(p);if(mapMode()==='rectangle'){draftBounds=squareAround(p,mapRadius());firstCorner=null;lastEdited='rect'}else{draftPin=p;lastEdited='pin'}paintSelection();zoomToSelection();mapNote(note+' '+describeSelection())}
 $('openMap').onclick=()=>{
 // file:// documents cannot supply the Referer required by the public street-tile service.
-if(!/^https?:$/.test(location.protocol)){status('For the street map, open the published website. In this offline copy, paste coordinates or a Google Maps link into the latitude field, or import settings saved on the website.',true);return}
+if(!/^https?:$/.test(location.protocol)&&!window.mapTilesWorkOffline){status('For the street map, open the published website. In this offline copy, paste coordinates or a Google Maps link into the latitude field, or import settings saved on the website.',true);return}
 try{$('mapDialog').showModal();
 if(!pickerMap){pickerMap=L.map('mapCanvas',{worldCopyJump:true,maxBounds:[[-85,-180],[85,180]],minZoom:2,maxZoom:19});
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>',referrerPolicy:'strict-origin-when-cross-origin'}).addTo(pickerMap).on('tileerror',()=>$('mapTileNote').classList.remove('hidden'));
+// A page may supply its own tile layers (window.mapTileLayers); the first is the default. Otherwise OpenStreetMap's standard tiles.
+const OSM_ATTR='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>';
+const tileLayers=(window.mapTileLayers||[{name:'Map',url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',attribution:OSM_ATTR}]).map(t=>L.tileLayer(t.url,{maxZoom:19,maxNativeZoom:t.maxNativeZoom||19,subdomains:t.subdomains||'abc',attribution:t.attribution,referrerPolicy:'strict-origin-when-cross-origin'}).on('tileerror',()=>$('mapTileNote').classList.remove('hidden')));
+tileLayers[0].addTo(pickerMap);
+// Optional Map / Satellite switch when more than one layer is configured.
+const styleSwitch=$('mapStyle');if(styleSwitch&&tileLayers.length>1){styleSwitch.classList.remove('hidden');styleSwitch.replaceChildren(...tileLayers.map((layer,i)=>{const b=document.createElement('button');b.type='button';b.textContent=window.mapTileLayers[i].name;b.setAttribute('aria-pressed',String(i===0));b.onclick=()=>{for(const other of tileLayers)pickerMap.removeLayer(other);layer.addTo(pickerMap);styleSwitch.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};return b}))}
 pickerLayers=L.layerGroup().addTo(pickerMap);
 pickerMap.on('click',e=>{const p=cleanPoint(e.latlng);
 if(mapMode()==='circle'){draftPin=p;lastEdited='pin';paintSelection();if(window.mapCompact&&pickerMap.getZoom()<16)pickerMap.setView(p,17);return}

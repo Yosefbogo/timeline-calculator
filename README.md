@@ -130,6 +130,7 @@ Two mobile-first redesigns are published next to the live app for comparison: `/
 
 - **Printable monthly form (Save as PDF):** after calculating, *Print monthly form* produces the kollel's monthly report sheet (בחודש, בשבוע, then כניסה / יציאה / הסיבה for each seder, למדתי החודש, and both signature lines), pre-filled with credited arrival/departure times. One landscape Letter page per Hebrew month; breaks inside a seder are noted in הסיבה. Choose *Save as PDF* in the print window (iPhone: Share → Save to Files). Your name, form title and subtitle are saved on the device; *Use kollel preset* fills the kollel's title. CSV downloads are unchanged.
 - **Hebrew dates:** a Hebrew month picker fills the date range with that month's civil dates, and results show Hebrew dates. Uses the browser's built-in Hebrew calendar; each row is the civil (daytime) date, not sunset-based. Very old browsers without Intl Hebrew calendar support hide these features.
+- **Prettier map:** CARTO Voyager tiles (OpenStreetMap data, no key, free for non-commercial use). A Map / Satellite switch appears when a MapTiler key restricted to the site's address is set in `MAPTILER_KEY` in `preview.template.html`. As with OpenStreetMap, the tile provider sees viewed map areas and IP address; tiles load only after opening the map.
 - **Kollel preset:** Nigla Beis corrected to 15:30–19:00 to match the printed form.
 
 Once a design is chosen it will replace `index.template.html` and these folders will be removed. The live app at the site root is unchanged.
