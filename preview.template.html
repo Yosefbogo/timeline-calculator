@@ -25,6 +25,10 @@ details.help,details.more{background:#fff;border:1px solid var(--line);border-ra
 label.field{display:block;font-weight:650;font-size:12.5px;margin:12px 0 6px}.txt{width:100%;padding:12px;border:1px solid #cdd7cc;border-radius:10px;background:#fff;font-size:16px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pair>*{min-width:0}
 .hint{font-size:12.5px;line-height:1.5;color:#68796e;margin:8px 0;overflow-wrap:anywhere}.fine{font-size:12px;line-height:1.5;color:#7b887d;margin:14px 2px 0}
 /* Step 3 */
+.drop{position:relative}.dropBtn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--ink)}.dropTxt{flex:1;min-width:0}.dropMain{display:block;font-weight:700;font-size:15.5px}.dropSub{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}.chev{color:#93a397;flex:none;transition:transform .2s}.dropBtn[aria-expanded=true]{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}.dropBtn[aria-expanded=true] .chev{transform:rotate(180deg)}
+.dropMenu.up{top:auto;bottom:calc(100% + 6px)}.dropMenu{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 36px #0003;overflow:auto;overscroll-behavior:contain;padding:6px;animation:fade .15s}
+.dropItem{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:none;border:0;border-radius:10px;padding:12px;text-align:left;color:var(--ink)}.dropItem:hover,.dropItem:focus-visible{background:#f2f6f1;outline:0}.dropItem.on{background:var(--mintBg)}.dropItemMain{font-weight:650;font-size:15px}.dropItemSub{font-size:12px;color:var(--muted);text-align:right;white-space:nowrap}.dropItem.on .dropItemSub{color:#1f5a46;font-weight:650}
+.dropGroup{font-size:11px;font-weight:750;letter-spacing:.5px;text-transform:uppercase;color:#7a8a80;padding:12px 12px 4px}
 .block{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 14px 14px 18px;margin-bottom:10px;position:relative;overflow:hidden}.block:before{content:'';position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c)}.block.off{opacity:.6}.blockTop{display:flex;align-items:center;gap:10px}.blockName{flex:1;border:0;border-bottom:1px dashed transparent;font-weight:700;font-size:16px;padding:6px 0;background:none;min-width:0}.blockName:focus{outline:0;border-bottom-color:#9db5a6}
 .switch{position:relative;width:48px;height:28px;flex:none}.switch input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}.switch span{position:absolute;inset:0;border-radius:20px;background:#cfd8cf;transition:.2s}.switch span:after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px #0003}.switch input:checked+span{background:var(--green)}.switch input:checked+span:after{left:23px}.switch input:focus-visible+span{outline:3px solid #7fb3a3}
 .times{display:flex;align-items:center;gap:8px;margin-top:8px}.times input{flex:1;padding:10px 6px;min-width:0;border:1px solid #d6ded5;border-radius:10px;background:#f9fbf8;font-size:16px}.times span{color:var(--muted);font-size:13px}.rm{background:none;border:0;color:#93a397;font-size:18px;padding:4px 6px}.rm:disabled{visibility:hidden}
@@ -91,7 +95,7 @@ dialog#editor{border:0;border-radius:20px;width:min(100vw,560px);max-width:100vw
 <div id="schedules"></div><div class="rowLinks"><button id="addBlock" class="linkBtn">+ Add time block</button><button id="kollelPreset" class="linkBtn">Use kollel preset</button></div>
 <div class="lbl">Days</div><div id="days" class="dayChips"></div>
 <label class="checkRow"><input id="fridayMorningOnly" type="checkbox"> Fridays: count the first time block only</label>
-<div class="hebrewMonthWrap"><div class="lbl">Hebrew month</div><select id="hebrewMonth" class="txt" aria-label="Hebrew month"></select></div><details class="more"><summary>Dates: <span id="rangeSummary">all dates in file</span></summary><div><div class="pair"><div><label class="field" for="from">From</label><input id="from" class="txt" type="date"></div><div><label class="field" for="to">Through</label><input id="to" class="txt" type="date"></div></div></div></details>
+<div class="lbl" id="datesLabel">Dates</div><div class="drop" id="monthDrop"><button id="monthBtn" type="button" class="dropBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="datesLabel monthMain"><span class="dropTxt"><span class="dropMain" id="monthMain">All dates in file</span><span class="dropSub" id="monthSub"></span></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div id="monthMenu" class="dropMenu hidden" role="listbox" aria-labelledby="datesLabel"></div></div><select id="hebrewMonth" hidden aria-hidden="true" tabindex="-1"></select><div id="customDates" class="pair hidden" style="margin-top:10px"><div><label class="field" for="from">From</label><input id="from" class="txt" type="date"></div><div><label class="field" for="to">Through</label><input id="to" class="txt" type="date"></div></div>
 <details class="more"><summary>Advanced: timezone, GPS, settings</summary><div><label class="field" for="timezone">Timezone</label><input id="timezone" class="txt" value="America/New_York"><label class="field" for="maxGap">Maximum gap between GPS points (minutes)</label><input id="maxGap" class="txt" type="number" min="1" value="5"><label class="field" for="maxAccuracy">Maximum reported GPS uncertainty (meters)</label><input id="maxAccuracy" class="txt" type="number" min="1" value="100"><p class="hint">Longer GPS gaps are excluded unless a matching Timeline visit covers them. Saved settings contain your chosen coordinates, never your history.</p><div class="smallBtns"><button id="exportSettings">Export settings</button><label>Import settings<input id="importSettings" type="file" accept=".json"></label><button id="reset">Reset saved settings</button></div></div></details></div></div></section>
 
 <section id="s4" class="step" data-step="4"><div class="rail"><b>4</b><i></i></div><div class="stepMain">
@@ -172,6 +176,34 @@ for(const id of ['lat','lon'])$(id).addEventListener('paste',e=>{const c=Kollel.
 window.mapCompact=true;let topPlace=null;window.mapDefaultView=()=>topPlace?{center:[topPlace.lat,topPlace.lon],zoom:16}:null;
 /*MAP_CONTROLS*/
 /*HEBREW*/
+// Custom dates dropdown: native selects are cluttered on Android. The hidden #hebrewMonth select holds the state.
+var customDates=false;
+const shortDate=k=>new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'short',day:'numeric'}).format(new Date(k+'T12:00Z'));
+function monthChoice(){const v=$('hebrewMonth').value;if(v)return {kind:'month',value:v};if(customDates||$('from').value||$('to').value)return {kind:'custom'};return {kind:'all'}}
+function refreshMonthBtn(){if(!$('monthMain'))return;const c=monthChoice();let main='All dates in file',sub='Every day in your Timeline',rtl=false;
+if(c.kind==='month'){const [f,t]=c.value.split('|'),h=Kollel.hebrewDate(f);main=`${h.monthHe} ${h.yearText}`;sub=`${shortDate(f)} – ${shortDate(t)}, ${t.slice(0,4)}`;rtl=true}
+else if(c.kind==='custom'){const f=$('from').value,t=$('to').value;main='Custom dates';sub=f||t?`${f?shortDate(f):'Start'} – ${t?shortDate(t)+', '+t.slice(0,4):'end'}`:'Choose a start and end date'}
+$('monthMain').textContent=main;$('monthMain').dir=rtl?'rtl':'ltr';$('monthMain').style.textAlign='left';$('monthSub').textContent=sub;$('customDates').classList.toggle('hidden',c.kind!=='custom')}
+function setRange(from,to){$('from').value=from;$('to').value=to;window.syncHebrewMonth?.();$('from').dispatchEvent(new Event('change',{bubbles:true}));refreshMonthBtn()}
+function closeMonthMenu(focus){$('monthMenu').classList.add('hidden');$('monthBtn').setAttribute('aria-expanded','false');if(focus)$('monthBtn').focus()}
+function openMonthMenu(){const c=monthChoice(),rows=[];
+const add=(main,sub,selected,pick,rtl)=>{const b=el('button',{type:'button',class:'dropItem'+(selected?' on':''),role:'option','aria-selected':String(selected)},el('span',{class:'dropItemMain',textContent:main,dir:rtl?'rtl':'ltr'}),el('span',{class:'dropItemSub',textContent:sub}));b.onclick=()=>{closeMonthMenu(true);pick()};rows.push(b)};
+add('All dates in file','Everything',c.kind==='all',()=>{customDates=false;setRange('','')});
+const opts=[...$('hebrewMonth').options].filter(o=>o.value);if(opts.length)rows.push(el('div',{class:'dropGroup',textContent:'Hebrew month',role:'presentation'}));
+opts.forEach((o,i)=>{const [f,t]=o.value.split('|'),h=Kollel.hebrewDate(f);add(`${h.monthHe} ${h.yearText}`,(i===0?'This month · ':'')+`${shortDate(f)} – ${shortDate(t)}`,c.value===o.value,()=>{customDates=false;setRange(f,t)},true)});
+rows.push(el('div',{class:'dropGroup',textContent:'Other',role:'presentation'}));
+add('Custom dates…','Pick start & end',c.kind==='custom',()=>{customDates=true;if($('hebrewMonth').value)setRange('','');else refreshMonthBtn();setTimeout(()=>$('from').focus(),60)});
+$('monthMenu').replaceChildren(...rows);$('monthMenu').classList.remove('hidden');$('monthBtn').setAttribute('aria-expanded','true');
+placeMonthMenu();const on=$('monthMenu').querySelector('.on')||$('monthMenu').querySelector('.dropItem');on.scrollIntoView({block:'nearest'});on.focus({preventScroll:true})}
+// Open downward or upward, whichever has more room between the header area and the fixed bottom bar.
+function placeMonthMenu(){const menu=$('monthMenu'),btn=$('monthBtn').getBoundingClientRect(),barTop=$('bar').getBoundingClientRect().top,below=barTop-btn.bottom-14,above=btn.top-14,up=below<260&&above>below;
+menu.classList.toggle('up',up);menu.style.maxHeight=Math.max(160,Math.min(380,up?above:below))+'px'}
+$('monthBtn').onclick=()=>$('monthMenu').classList.contains('hidden')?openMonthMenu():closeMonthMenu();
+document.addEventListener('pointerdown',e=>{if(!$('monthMenu').classList.contains('hidden')&&!$('monthDrop').contains(e.target))closeMonthMenu()});
+$('monthMenu').addEventListener('keydown',e=>{const items=[...$('monthMenu').querySelectorAll('.dropItem')],i=items.indexOf(document.activeElement);
+if(e.key==='Escape'){e.preventDefault();closeMonthMenu(true)}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();items[Math.max(0,Math.min(items.length-1,i+(e.key==='ArrowDown'?1:-1)))].focus()}else if(e.key==='Tab')closeMonthMenu()});
+for(const id of ['from','to'])$(id).addEventListener('change',refreshMonthBtn);
+refreshMonthBtn();
 // Collapse the place step (layout B) once a location is applied from the map.
 $('mapApply').addEventListener('click',()=>{if(!$('mapDialog').open){open[2]=false;updateUI()}});
 $('addBlock').onclick=()=>{const current=config().schedule;if(current.length>=12){status('Up to 12 time blocks are supported.',true);return}current.push({name:'Block '+(current.length+1),enabled:true,start:'19:00',end:'20:00'});drawSchedules(current);settingsChanged()};
@@ -214,7 +246,7 @@ function go(n){if(!reachable(n))return;step=n;updateUI();window.scrollTo(0,0)}
 function updateUI(){
 const done={1:loaded,2:hasLocation(),3:!!result};
 $('sum1').textContent=loaded?`${fileLabel} — ${$('fileInfo').textContent}`:'';
-const sch=document.getElementById('name0')?config():null;if(sch){const on=sch.schedule.filter(s=>s.enabled);const d=sch.days.map(i=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][i]).join(', ');$('sum3').textContent=`${on.length} time block${on.length===1?'':'s'}: ${on.map(s=>s.name).join(', ')} · ${d||'no days'}`;const hm=$('hebrewMonth')?.selectedOptions[0];$('rangeSummary').textContent=hm&&hm.value?hm.text.split(' · ')[0]:sch.from||sch.to?`${sch.from||'start'} → ${sch.to||'end'}`:'all dates in file'}
+const sch=document.getElementById('name0')?config():null;if(sch){const on=sch.schedule.filter(s=>s.enabled);const d=sch.days.map(i=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][i]).join(', ');$('sum3').textContent=`${on.length} time block${on.length===1?'':'s'}: ${on.map(s=>s.name).join(', ')} · ${d||'no days'}`;refreshMonthBtn()}
 const back=$('barBack'),next=$('barNext');
 if(LAYOUT==='a'){
 for(const s of document.querySelectorAll('.step'))s.classList.toggle('active',+s.dataset.step===step);
