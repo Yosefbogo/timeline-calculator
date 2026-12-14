@@ -5,9 +5,3 @@ const embed=template=>template.replace('/*ENGINE*/',()=>read('core.js')).replace
 fs.writeFileSync(__dirname+'/index.html',embed(read('index.template.html')));
 fs.copyFileSync(__dirname+'/index.html',__dirname+'/Timeline-Calculator.html');
 console.log('Built index.html and Timeline-Calculator.html');
-// Design previews (temporary): same engine and map code, two mobile-first layouts.
-if(fs.existsSync(__dirname+'/preview.template.html'))for(const layout of ['a','b']){
-  fs.mkdirSync(__dirname+'/preview-'+layout,{recursive:true});
-  fs.writeFileSync(__dirname+`/preview-${layout}/index.html`,embed(read('preview.template.html')).replace("/*LAYOUT*/'a'",()=>JSON.stringify(layout)));
-  console.log(`Built preview-${layout}/index.html`);
-}

@@ -2,7 +2,7 @@
 
 [Source repository](https://github.com/Yosefbogo/timeline-calculator) · [Download the single-file app](https://github.com/Yosefbogo/timeline-calculator/raw/refs/heads/main/Timeline-Calculator.html)
 
-Version 1.3.0 — local processing, custom time blocks, CSV exports, optional offline app.
+Version 2.0.0 — mobile-first four-step app, printable Hebrew monthly form, Hebrew months, local processing, CSV exports, optional offline app.
 
 
 A standalone browser app that turns Google Timeline JSON into location hours CSV files. No AI, backend, API keys, account, npm install, or paid service required. The optional street map needs internet; calculation stays local. Choose any location, radius, timezone, weekdays, and 1–12 named time blocks. A kollel preset is included.
@@ -11,12 +11,12 @@ A standalone browser app that turns Google Timeline JSON into location hours CSV
 
 1. Unzip this folder.
 2. Open `index.html` in Chrome, Edge, Firefox, or Safari. Desktop Chrome is recommended for large exports. If your browser blocks local background workers, serve the folder with `python3 -m http.server 8765` and open `http://localhost:8765`.
-3. Click **Try with demo data**, then **Calculate hours** to see fictional examples.
-4. Choose your own Timeline JSON file. Choose a detected place or enter latitude/longitude from a Google Maps dropped pin.
-5. Set radius, seder hours, weekdays, timezone, and optional date range. Calculate hours.
-6. Review each day, correct credited intervals if necessary, and download CSV.
+3. **1 File:** choose your Timeline JSON file, or tap **Try it with demo data** for fictional examples.
+4. **2 Place:** tap **Choose on map** and tap your building, pick a frequent place from your file, or enter coordinates.
+5. **3 Hours:** set your time blocks (or **Use kollel preset**), days, and dates (a Hebrew month, all dates, or custom). Tap **Calculate hours**.
+6. **4 Results:** tap any day to review or correct it, then **Print monthly form** (Save as PDF) or download CSV.
 
-The file is read locally. The app does not send location history anywhere. The original JSON file is unchanged. There are no analytics. Leaflet 1.9.4 is bundled with the app (BSD-2-Clause; see vendor/LEAFLET-LICENSE). Street tiles load from OpenStreetMap only after clicking Choose on map. The tile provider sees viewed map areas and IP address; Timeline history is never sent. Settings, including kollel coordinates, are saved in your browser when you calculate with real data. History and review edits live only in the open tab: export your results before reloading or closing it. Clear loaded history terminates the worker and removes loaded history/results from the UI. Reset saved settings removes the saved settings.
+The file is read locally. The app does not send location history anywhere. The original JSON file is unchanged. There are no analytics. Leaflet 1.9.4 is bundled with the app (BSD-2-Clause; see vendor/LEAFLET-LICENSE). Street tiles load from OpenStreetMap only after opening the map. The tile provider sees viewed map areas and IP address; Timeline history is never sent. Settings, including kollel coordinates, are saved in your browser when you calculate with real data. History and review edits live only in the open tab: export your results before reloading or closing it. Clear loaded history terminates the worker and removes loaded history/results from the UI. Reset saved settings removes the saved settings.
 
 ## Publish on GitHub Pages later
 
@@ -34,10 +34,10 @@ Only `index.html` is required to host the app. `Timeline-Calculator.html` is the
 
 - Chassidus: 08:00–09:00
 - Nigla Aleph: 11:00–14:00
-- Nigla Beis: 15:00–19:00 **(provisional default; confirm your actual start time)**
+- Nigla Beis: 15:30–19:00 (as printed on the kollel's monthly form)
 - Sunday–Friday; Friday counts Chassidus only
 - America/New_York timezone, including DST
-- 80 meter matching radius; 5 minute maximum gap for GPS interpolation; 100 meter maximum reported GPS uncertainty
+- 20 meter default matching radius (the app's general default); 5 minute maximum gap for GPS interpolation; 100 meter maximum reported GPS uncertainty
 
 The general default names are Morning, Midday, and Afternoon; the Friday exception is off until selected. All names and times are editable. Schedules must be non-overlapping and within one calendar day. This version supports 1–12 named time blocks, shared across enabled weekdays, with an optional Friday first-block-only exception. It does not yet support separate schedules for every weekday or overnight blocks. Holidays and other exceptions can be corrected during daily review.
 
@@ -77,7 +77,7 @@ The user's original export was not supplied. Compatibility is based on implement
 
 JSON parsing, normalization, and calculations run in a background Web Worker so the main UI stays responsive. The full JSON is parsed in memory, not streamed. Large files require more memory than their on-disk size; on memory-constrained phones, use a computer. The normalized history stays in the worker so changing a radius or schedule does not reread the file.
 
-Validated with 21 automated tests and the demo import → calculate → review workflow in Chrome. A synthetic 76.9 MiB file containing 240,000 timed points parsed and calculated in approximately 0.42 seconds on the development machine. This is not a phone benchmark or a guarantee for real exports; file layout and hardware affect time and memory.
+Validated with 22 automated tests and the demo import → calculate → review workflow in Chrome. A synthetic 76.9 MiB file containing 240,000 timed points parsed and calculated in approximately 0.42 seconds on the development machine. This is not a phone benchmark or a guarantee for real exports; file layout and hardware affect time and memory.
 
 ## Develop
 
@@ -124,13 +124,15 @@ Edit map-controls.js for picker behavior. build.js embeds it and the vendored Le
 - Fixed: **Zoom to selection** failed for circles; **Try with demo data** produced no hours if a rectangle was saved; build.js could corrupt the app when embedded code contained `$'`-style text.
 
 
-### Design previews (temporary)
+### 2.0.0 — mobile-first redesign
 
-Two mobile-first redesigns are published next to the live app for comparison: `/preview-a/` (one step per screen with a progress bar) and `/preview-b/` (one page where finished steps fold into summaries). Both use the same engine, map picker and privacy rules as the live app; only the layout differs. They are built from `preview.template.html` by `node build.js`. The previews also add:
+The former design preview A is now the app at the site root. `/preview-a/` and `/preview-b/` redirect to it.
 
-- **Printable monthly form (Save as PDF):** after calculating, *Print monthly form* produces the kollel's monthly report sheet (בחודש, בשבוע, then כניסה / יציאה / הסיבה for each seder, למדתי החודש, and both signature lines), pre-filled with credited arrival/departure times. One landscape Letter page per Hebrew month; breaks inside a seder are noted in הסיבה. Choose *Save as PDF* in the print window (iPhone: Share → Save to Files). Your name, form title and subtitle are saved on the device; *Use kollel preset* fills the kollel's title. CSV downloads are unchanged.
-- **Hebrew dates:** a Hebrew month picker fills the date range with that month's civil dates, and results show Hebrew dates. Uses the browser's built-in Hebrew calendar; each row is the civil (daytime) date, not sunset-based. Very old browsers without Intl Hebrew calendar support hide these features.
-- **Map styles:** OpenStreetMap's standard map by default (no key). Setting a free MapTiler key, restricted to the site's address, in `MAPTILER_KEY` in `preview.template.html` switches to MapTiler Streets and adds a Map / Satellite switch. CARTO basemaps were tried but now require their own API key. Tile providers see viewed map areas and IP address; tiles load only after opening the map.
+- **Four steps, one per screen:** File → Place → Hours → Results, with a progress bar and a main button pinned to the bottom of the screen that always does the next step.
+- **Place:** a single place card (no decorative map), your three most frequent Timeline places as tappable rows, and a full-screen map with a short bottom panel. The map opens on your most frequent place; dropping a pin zooms to street level.
+- **Radius:** the default is now **20 m** (was 80 m). The map slider is logarithmic: 4 m at the left, 20 m in the middle, 100 m at the right; larger values can be typed or dragged on the map. Saved settings keep their previous radius. A small circle can miss Timeline visits that Google recorded at the place's own point a few dozen meters away; if a calculation finds nothing and a frequent place lies just outside the circle, the app says so.
+- **Printable monthly form (Save as PDF):** *Print monthly form* produces the kollel's monthly report sheet (בחודש, בשבוע, then כניסה / יציאה / הסיבה for each seder, למדתי החודש, and both signature lines), pre-filled with credited arrival/departure times. One landscape Letter page per Hebrew month; breaks inside a seder are noted in הסיבה. Choose *Save as PDF* in the print window (iPhone: Share → Save to Files). Your name, form title and subtitle are saved on the device; *Use kollel preset* fills the kollel's title. Print layout can vary slightly between browsers, especially iPhone Safari.
+- **Hebrew dates:** a custom Dates dropdown (All dates, Hebrew months, Custom dates) fills the date range with a Hebrew month's civil dates, and results show Hebrew dates. Uses the browser's built-in Hebrew calendar; each row is the civil (daytime) date, not sunset-based. Very old browsers without Intl Hebrew calendar support hide these features.
+- **Map styles:** OpenStreetMap's standard map by default (no key). Setting a free MapTiler key, restricted to the site's address, in `MAPTILER_KEY` in `index.template.html` switches to MapTiler Streets and adds a Map / Satellite switch. Tile providers see viewed map areas and IP address; tiles load only after opening the map.
 - **Kollel preset:** Nigla Beis corrected to 15:30–19:00 to match the printed form.
-
-Once a design is chosen it will replace `index.template.html` and these folders will be removed. The live app at the site root is unchanged.
+- CSV exports, settings export/import, offline download and the counting rules are unchanged.
