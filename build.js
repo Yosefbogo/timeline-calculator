@@ -1,5 +1,7 @@
 const fs=require('node:fs');
-fs.writeFileSync(__dirname+'/index.html',fs.readFileSync(__dirname+'/index.template.html','utf8').replace('/*ENGINE*/',fs.readFileSync(__dirname+'/core.js','utf8')).replace('/*MAP_CSS*/',fs.readFileSync(__dirname+'/vendor/leaflet.css','utf8')).replace('/*MAP_JS*/',()=>fs.readFileSync(__dirname+'/vendor/leaflet.js','utf8')).replace('/*MAP_CONTROLS*/',()=>fs.readFileSync(__dirname+'/map-controls.js','utf8')));
+const read=name=>fs.readFileSync(__dirname+'/'+name,'utf8');
+// Function replacers: a string replacement would expand `$'`, `$&` etc. found in the embedded source.
+const html=read('index.template.html').replace('/*ENGINE*/',()=>read('core.js')).replace('/*MAP_CSS*/',()=>read('vendor/leaflet.css')).replace('/*MAP_JS*/',()=>read('vendor/leaflet.js')).replace('/*MAP_CONTROLS*/',()=>read('map-controls.js'));
+fs.writeFileSync(__dirname+'/index.html',html);
 fs.copyFileSync(__dirname+'/index.html',__dirname+'/Timeline-Calculator.html');
 console.log('Built index.html and Timeline-Calculator.html');
-
