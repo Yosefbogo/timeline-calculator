@@ -126,9 +126,10 @@ Edit map-controls.js for picker behavior. build.js embeds it and the vendored Le
 
 ### 2.0.0 — mobile-first redesign
 
-The former design preview A is now the app at the site root. `/preview-a/` and `/preview-b/` redirect to it.
+The former design preview B is now the app at the site root. `/preview-a/` and `/preview-b/` redirect to it.
 
-- **Four steps, one per screen:** File → Place → Hours → Results, with a progress bar and a main button pinned to the bottom of the screen that always does the next step.
+- **Four steps on one page:** File → Place → Hours → Results. Finished steps fold into a one-line summary with a *Change* link, and a main button pinned to the bottom of the screen always does the next step.
+- **Uniform icons:** emoji icons were replaced with built-in drawn icons, so buttons look the same on Android, iPhone and computers.
 - **Place:** a single place card (no decorative map), your three most frequent Timeline places as tappable rows, and a full-screen map with a short bottom panel. The map opens on your most frequent place; dropping a pin zooms to street level.
 - **Radius:** the default is now **20 m** (was 80 m). The map slider is logarithmic: 4 m at the left, 20 m in the middle, 100 m at the right; larger values can be typed or dragged on the map. Saved settings keep their previous radius. A small circle can miss Timeline visits that Google recorded at the place's own point a few dozen meters away; if a calculation finds nothing and a frequent place lies just outside the circle, the app says so.
 - **Printable monthly form (Save as PDF):** *Print monthly form* produces the kollel's monthly report sheet (בחודש, בשבוע, then כניסה / יציאה / הסיבה for each seder, למדתי החודש, and both signature lines), pre-filled with credited arrival/departure times. One landscape Letter page per Hebrew month; breaks inside a seder are noted in הסיבה. Choose *Save as PDF* in the print window (iPhone: Share → Save to Files). Your name, form title and subtitle are saved on the device; *Use kollel preset* fills the kollel's title. Print layout can vary slightly between browsers, especially iPhone Safari.
