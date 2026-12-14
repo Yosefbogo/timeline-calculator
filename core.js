@@ -5,6 +5,17 @@ const HEADERS=['Day','Chassidus Start','Chassidus End','Nigla Aleph Start','Nigl
 const ms=v=>{if(v==null)return NaN;return /^\d+$/.test(String(v))?Number(v):Date.parse(v)};
 function coord(v){if(!v)return null;if(typeof v==='string'){const n=v.match(/[-+]?\d+(?:\.\d+)?/g);return n&&n.length>=2?valid(+n[0],+n[1]):null}if(v.latitudeE7!=null)return valid(v.latitudeE7/1e7,v.longitudeE7/1e7);if(v.latE7!=null)return valid(v.latE7/1e7,v.lngE7/1e7);return valid(Number(v.latitude??v.lat),Number(v.longitude??v.lng??v.lon))}
 function valid(lat,lon){return Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180?{lat,lon}:null}
+function parseLocation(text){
+// Reads coordinates people copy from map apps: "40.67, -73.94", geo: URIs, DMS ("40°40'12.0\"N 73°56'24.0\"W") and Google Maps URLs.
+let s=String(text??'').trim();if(!s)return null;try{s=decodeURIComponent(s)}catch{}
+const num='([-+]?\\d+(?:\\.\\d+)?)';let m;
+if((m=s.match(new RegExp('!3d'+num+'!4d'+num))))return valid(+m[1],+m[2]);
+if((m=s.match(new RegExp('[?&](?:q|query|ll|sll|center|destination|daddr)=(?:loc:)?\\s*'+num+'\\s*,\\s*'+num,'i'))))return valid(+m[1],+m[2]);
+if((m=s.match(new RegExp('@'+num+','+num))))return valid(+m[1],+m[2]);
+const dms=[...s.matchAll(/(\d+(?:\.\d+)?)\s*°\s*(?:(\d+(?:\.\d+)?)\s*['′]\s*)?(?:(\d+(?:\.\d+)?)\s*(?:"|″|'')\s*)?([NSEW])/gi)];
+if(dms.length===2){const v={};for(const [,d,mi,se,h] of dms){const x=(+d+(+mi||0)/60+(+se||0)/3600)*(/[SW]/i.test(h)?-1:1);v[/[NS]/i.test(h)?'lat':'lon']=x}return v.lat!=null&&v.lon!=null?valid(v.lat,v.lon):null}
+if((m=s.replace(/^geo:/i,'').match(new RegExp('^\\(?\\s*'+num+'\\s*°?\\s*(?:,|\\s)\\s*'+num+'\\s*°?\\s*\\)?(?:[;?].*)?$'))))return valid(+m[1],+m[2]);
+return null}
 function distance(a,b){const r=Math.PI/180,dlat=(b.lat-a.lat)*r,dlon=(b.lon-a.lon)*r;const x=Math.sin(dlat/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dlon/2)**2;return 6371000*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))}
 function normalize(data){const visits=[],points=[],places=new Map();let recognized=0;
 function point(p,t,accuracy){const c=coord(p),time=ms(t);if(c&&Number.isFinite(time)){points.push({...c,t:time,accuracy:Number(accuracy)||0});recognized++}}
@@ -40,6 +51,6 @@ for(let day=begin;day<=finish;day+=86400000){const date=new Date(day).toISOStrin
 if(sessions.every(s=>!s))notes.add('No matching location evidence in scheduled hours; review');rows.push({date,sessions,minutes:sessions.reduce((n,s)=>n+(s?.minutes||0),0),notes:[...notes].join('; ')});}
 return {rows,stays:stays.length,from,to};}
 function csv(rows,tz,detail=false,names=['Chassidus','Nigla Aleph','Nigla Beis']){const escape=x=>{let s=String(x??'');if(/^[=+@\-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};const lines=[detail?['Date','Seder','Credited start','Credited end','Minutes','Notes']:["Day",...names.flatMap(n=>[n+' Start',n+' End']),...names.flatMap(n=>[n+' Actual Arrive',n+' Actual Leave']),'Notes']];for(const row of rows){const day=new Date(row.date+'T12:00:00Z');if(detail){row.sessions.forEach((s,i)=>s?.intervals.forEach(v=>lines.push([row.date,names[i],timeText(v.start,tz),timeText(v.end,tz),((v.end-v.start)/60000).toFixed(2),row.notes])));continue}const credited=row.sessions.flatMap(s=>s?[timeText(s.start,tz),timeText(s.end,tz)]:['','']);const actual=row.sessions.flatMap(s=>s?[timeText(s.actualStart,tz),timeText(s.actualEnd,tz)]:['','']);lines.push([new Intl.DateTimeFormat('en-US',{weekday:'short',timeZone:'UTC'}).format(day)+' '+`${day.getUTCMonth()+1}/${day.getUTCDate()}/${day.getUTCFullYear()}`,...credited,...actual,row.notes])}return '\ufeff'+lines.map(r=>r.map(escape).join(',')).join('\r\n')}
-const api={containsLocation,validateArea,HEADERS,coord,distance,normalize,union,parts,dateKey,localTime,timeText,analyze,csv};if(typeof module!=='undefined')module.exports=api;else root.Kollel=api;
+const api={parseLocation,containsLocation,validateArea,HEADERS,coord,distance,normalize,union,parts,dateKey,localTime,timeText,analyze,csv};if(typeof module!=='undefined')module.exports=api;else root.Kollel=api;
 })(globalThis);
 

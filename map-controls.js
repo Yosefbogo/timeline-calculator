@@ -1,20 +1,86 @@
 // Map loads only on explicit request. No Timeline points are displayed or transmitted.
-let pickerMap=null,pickerLayers=null,draftPin=null,draftBounds=null,firstCorner=null;
+let pickerMap=null,pickerLayers=null,draftPin=null,draftBounds=null,firstCorner=null,previewRect=null,lastEdited='pin';
+const SELECTION_STYLE={color:'#173f38',weight:2,fillOpacity:.18,interactive:false};
+const METERS_PER_DEGREE=6371000*Math.PI/180;
+function mapMode(){return document.querySelector('input[name=mapShape]:checked').value}
+function setMapMode(mode){document.querySelector(`input[name=mapShape][value="${mode}"]`).checked=true}
+function mapRadius(){const r=Number($('mapRadiusNumber').value);return r>0?r:80}
+function setMapRadius(r){r=Math.max(1,Math.min(100000,Math.round(r)));$('mapRadiusNumber').value=r;$('mapRadius').value=Math.min(1000,r)}
 function cleanPoint(p){return L.latLng(Math.max(-85,Math.min(85,p.lat)),((p.lng+180)%360+360)%360-180)}
-function mapHandle(point,onMove){const marker=L.marker(point,{draggable:true,icon:L.divIcon({className:'',html:'<div class="map-handle"></div>',iconSize:[20,20],iconAnchor:[10,10]}),keyboard:true,autoPan:true}).addTo(pickerLayers);marker.on('dragend',()=>onMove(cleanPoint(marker.getLatLng())));return marker}
-function paintSelection(){pickerLayers.clearLayers();const rectangle=$('mapMode').value==='rectangle';$('mapRadiusNumber').disabled=$('mapRadius').disabled=rectangle;
-if(rectangle){if(draftBounds){const b=draftBounds;L.rectangle([[b.south,b.west],[b.north,b.east]],{color:'#173f38',weight:2,fillOpacity:.2,interactive:false}).addTo(pickerLayers);const a=L.latLng(b.south,b.west),z=L.latLng(b.north,b.east);mapHandle(a,p=>setRectangle(p,z));mapHandle(z,p=>setRectangle(a,p));$('mapMessage').textContent='Rectangle selected. Drag either corner to resize it.';}else if(firstCorner){mapHandle(firstCorner,p=>{firstCorner=p;paintSelection()});$('mapMessage').textContent='Now tap the opposite corner.';}else $('mapMessage').textContent='Tap the first corner of your rectangle.';}
-else{if(draftPin){L.circle(draftPin,{radius:Number($('mapRadiusNumber').value)||80,color:'#173f38',fillOpacity:.18,interactive:false}).addTo(pickerLayers);mapHandle(draftPin,p=>{draftPin=p;paintSelection()});}$('mapMessage').textContent='Tap to drop a pin. Drag the pin to move it; adjust the radius above.';}}
-function setRectangle(a,b){draftBounds={south:Math.min(a.lat,b.lat),north:Math.max(a.lat,b.lat),west:Math.min(a.lng,b.lng),east:Math.max(a.lng,b.lng)};firstCorner=null;paintSelection()}
+function mapNote(text,error=false){$('mapMessage').textContent=text;$('mapMessage').classList.toggle('error',error)}
+function metersText(m){return m>=1000?(m/1000).toFixed(m>=10000?0:1)+' km':Math.round(m)+' m'}
+function makeBounds(a,b){return {south:Math.min(a.lat,b.lat),north:Math.max(a.lat,b.lat),west:Math.min(a.lng,b.lng),east:Math.max(a.lng,b.lng)}}
+function boundsOf(b){return L.latLngBounds([b.south,b.west],[b.north,b.east])}
+function centerOf(b){return L.latLng((b.south+b.north)/2,(b.west+b.east)/2)}
+function lngDegrees(meters,lat){return meters/(METERS_PER_DEGREE*Math.max(.01,Math.cos(lat*Math.PI/180)))}
+function squareAround(p,meters){const dLat=meters/METERS_PER_DEGREE,dLng=lngDegrees(meters,p.lat);return makeBounds(cleanPoint(L.latLng(p.lat-dLat,p.lng-dLng)),cleanPoint(L.latLng(p.lat+dLat,p.lng+dLng)))}
+function edgePoint(p,meters){return L.latLng(p.lat,p.lng+lngDegrees(meters,p.lat))}
+// Large invisible touch area around a small visible dot, so handles are easy to grab on phones.
+function mapHandle(point,kind,title,onDrag,onStart){const marker=L.marker(point,{draggable:true,title,alt:title,keyboard:false,autoPan:true,icon:L.divIcon({className:'map-handle '+kind,iconSize:[40,40],iconAnchor:[20,20]})}).addTo(pickerLayers);if(onStart)marker.on('dragstart',onStart);marker.on('drag',()=>onDrag(cleanPoint(marker.getLatLng()),marker));marker.on('dragend',paintSelection);return marker}
+function describeSelection(){
+if(mapMode()==='rectangle'){if(draftBounds){const b=draftBounds,mid=centerOf(b);const w=pickerMap.distance([mid.lat,b.west],[mid.lat,b.east]),h=pickerMap.distance([b.south,mid.lng],[b.north,mid.lng]);return `Rectangle about ${metersText(w)} × ${metersText(h)}. Drag a corner dot to resize it, or the middle handle to move it.`}return firstCorner?'Now tap the opposite corner of the area.':'Tap one corner of the area, then the opposite corner.'}
+if(draftPin)return `${metersText(mapRadius())} circle around ${draftPin.lat.toFixed(5)}, ${draftPin.lng.toFixed(5)}. Tap elsewhere or drag the pin to move it; drag the white edge dot to resize.`;
+return 'Tap your building on the map to drop a pin.'}
+function paintSelection(){
+pickerLayers.clearLayers();previewRect=null;const rectangle=mapMode()==='rectangle';
+$('mapRadiusRow').classList.toggle('hidden',rectangle);$('mapCanvas').classList.toggle('drawing',!rectangle||!draftBounds);
+$('mapApply').disabled=rectangle?!draftBounds:!draftPin;$('mapZoomSelection').disabled=$('mapRestart').disabled=rectangle?!draftBounds&&!firstCorner:!draftPin;
+if(rectangle&&draftBounds){
+const shape=L.rectangle(boundsOf(draftBounds),SELECTION_STYLE).addTo(pickerLayers);
+const corners=()=>{const b=draftBounds;return [[b.south,b.west],[b.south,b.east],[b.north,b.east],[b.north,b.west]].map(c=>L.latLng(c))};
+const handles=[];let mover=null,start=null;
+const sync=skip=>{shape.setBounds(boundsOf(draftBounds));corners().forEach((c,i)=>{if(handles[i]!==skip)handles[i].setLatLng(c)});if(mover!==skip)mover.setLatLng(centerOf(draftBounds));mapNote(describeSelection())};
+corners().forEach((c,i)=>{const opposite=corners()[(i+2)%4];handles[i]=mapHandle(c,'corner','Drag to resize',(p,m)=>{draftBounds=makeBounds(p,opposite);lastEdited='rect';sync(m)})});
+mover=mapHandle(centerOf(draftBounds),'mover','Drag to move the rectangle',(p,m)=>{const from=centerOf(start),dLat=p.lat-from.lat,dLng=p.lng-from.lng;draftBounds={south:start.south+dLat,north:start.north+dLat,west:start.west+dLng,east:start.east+dLng};lastEdited='rect';sync(m)},()=>{start={...draftBounds}});
+}else if(rectangle&&firstCorner)L.circleMarker(firstCorner,{radius:7,color:'#fff',weight:3,fillColor:'#173f38',fillOpacity:1,interactive:false}).addTo(pickerLayers);
+else if(!rectangle&&draftPin){
+const circle=L.circle(draftPin,{...SELECTION_STYLE,radius:mapRadius()}).addTo(pickerLayers);let edge=null;
+mapHandle(draftPin,'pin','Drag to move',p=>{draftPin=p;lastEdited='pin';circle.setLatLng(p);edge.setLatLng(edgePoint(p,mapRadius()));mapNote(describeSelection())});
+edge=mapHandle(edgePoint(draftPin,mapRadius()),'edge','Drag to change the radius',p=>{setMapRadius(pickerMap.distance(draftPin,p));circle.setRadius(mapRadius());mapNote(describeSelection())});
+}
+mapNote(describeSelection())}
+function zoomToSelection(){if(mapMode()==='rectangle'&&draftBounds)pickerMap.fitBounds(boundsOf(draftBounds),{padding:[40,40],maxZoom:19});else if(mapMode()==='circle'&&draftPin)pickerMap.fitBounds(draftPin.toBounds(mapRadius()*2),{padding:[40,40],maxZoom:19});else if(firstCorner)pickerMap.panTo(firstCorner)}
+function goTo(p,note){p=cleanPoint(p);if(mapMode()==='rectangle'){draftBounds=squareAround(p,mapRadius());firstCorner=null;lastEdited='rect'}else{draftPin=p;lastEdited='pin'}paintSelection();zoomToSelection();mapNote(note+' '+describeSelection())}
 $('openMap').onclick=()=>{
 // file:// documents cannot supply the Referer required by the public street-tile service.
-if(!/^https?:$/.test(location.protocol)){status('For the street map, open the published website. Coordinates, radius, and saved rectangle settings still work in the offline app.',true);return}
-try{$('mapDialog').showModal();if(!pickerMap){pickerMap=L.map('mapCanvas',{worldCopyJump:true,maxBounds:[[-85,-180],[85,180]],minZoom:2,maxZoom:19});L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>',referrerPolicy:'strict-origin-when-cross-origin'}).addTo(pickerMap).on('tileerror',()=>{$('mapMessage').textContent='Some map tiles could not load. Check your internet connection. You can cancel and enter coordinates instead.'});pickerLayers=L.layerGroup().addTo(pickerMap);pickerMap.on('click',e=>{const p=cleanPoint(e.latlng);if($('mapMode').value==='rectangle'){if(!firstCorner){firstCorner=p;draftBounds=null;paintSelection()}else setRectangle(firstCorner,p)}else{draftPin=p;paintSelection()}})}
-const hasPin=$('lat').value.trim()!==''&&$('lon').value.trim()!=='';draftPin=hasPin?L.latLng(Number($('lat').value),Number($('lon').value)):null;draftBounds=selectionBounds?{...selectionBounds}:null;firstCorner=null;$('mapMode').value=areaMode;$('mapRadiusNumber').value=$('radius').value||80;$('mapRadius').value=Math.min(1000,Number($('radius').value)||80);pickerMap.invalidateSize();if(draftBounds&&areaMode==='rectangle')pickerMap.fitBounds([[draftBounds.south,draftBounds.west],[draftBounds.north,draftBounds.east]],{padding:[30,30]});else pickerMap.setView(draftPin||[40.67,-73.94],hasPin?17:12);paintSelection();requestAnimationFrame(()=>pickerMap.invalidateSize());}catch(e){$('mapDialog').close();status('Map could not open: '+e.message,true)}};
-$('mapMode').onchange=()=>{firstCorner=null;paintSelection()};
-$('mapRadius').oninput=()=>{$('mapRadiusNumber').value=$('mapRadius').value;paintSelection()};
-$('mapRadiusNumber').oninput=()=>{$('mapRadius').value=Math.min(1000,Number($('mapRadiusNumber').value)||10);paintSelection()};
-$('mapRestart').onclick=()=>{draftPin=null;draftBounds=null;firstCorner=null;paintSelection()};
-$('mapZoomSelection').onclick=()=>{if($('mapMode').value==='rectangle'&&draftBounds){const b=draftBounds;pickerMap.fitBounds([[b.south,b.west],[b.north,b.east]],{padding:[30,30]})}else if(draftPin){pickerMap.fitBounds(L.circle(draftPin,{radius:Number($('mapRadiusNumber').value)||80}).getBounds(),{padding:[30,30],maxZoom:19})}};
-$('mapCancel').onclick=()=>$('mapDialog').close();
-$('mapApply').onclick=()=>{try{const mode=$('mapMode').value;let pin=draftPin;if(mode==='rectangle'){Kollel.validateArea({areaMode:'rectangle',bounds:draftBounds});pin=L.latLng((draftBounds.south+draftBounds.north)/2,(draftBounds.west+draftBounds.east)/2)}else if(!pin)throw Error('Tap the map to select a location first.');const radius=Number($('mapRadiusNumber').value);if(!(radius>0&&radius<=100000))throw Error('Enter a radius between 1 and 100,000 meters.');areaMode=mode;selectionBounds=mode==='rectangle'?{...draftBounds}:null;$('lat').value=pin.lat.toFixed(7);$('lon').value=pin.lng.toFixed(7);$('radius').value=radius;refreshArea();invalidate();status('Area selected. Calculate hours to use it.');$('mapDialog').close()}catch(e){$('mapMessage').textContent=e.message}};
+if(!/^https?:$/.test(location.protocol)){status('For the street map, open the published website. In this offline copy, paste coordinates or a Google Maps link into the latitude field, or import settings saved on the website.',true);return}
+try{$('mapDialog').showModal();
+if(!pickerMap){pickerMap=L.map('mapCanvas',{worldCopyJump:true,maxBounds:[[-85,-180],[85,180]],minZoom:2,maxZoom:19});
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>',referrerPolicy:'strict-origin-when-cross-origin'}).addTo(pickerMap).on('tileerror',()=>$('mapTileNote').classList.remove('hidden'));
+pickerLayers=L.layerGroup().addTo(pickerMap);
+pickerMap.on('click',e=>{const p=cleanPoint(e.latlng);
+if(mapMode()==='circle'){draftPin=p;lastEdited='pin';paintSelection();return}
+if(draftBounds){mapNote('A rectangle is already selected. Drag its dots to adjust it, or press Start over to draw a new one.');return}
+if(!firstCorner){firstCorner=p;paintSelection();return}
+if(pickerMap.latLngToContainerPoint(firstCorner).distanceTo(e.containerPoint)<12)return;
+draftBounds=makeBounds(firstCorner,p);firstCorner=null;lastEdited='rect';paintSelection()});
+// Desktop preview: the rectangle follows the pointer after the first corner.
+pickerMap.on('mousemove',e=>{if(mapMode()!=='rectangle'||!firstCorner||draftBounds)return;const b=boundsOf(makeBounds(firstCorner,cleanPoint(e.latlng)));if(previewRect)previewRect.setBounds(b);else previewRect=L.rectangle(b,{...SELECTION_STYLE,dashArray:'6 6',fillOpacity:.08}).addTo(pickerLayers)})}
+const hasPin=$('lat').value.trim()!==''&&$('lon').value.trim()!=='';
+draftPin=hasPin?cleanPoint(L.latLng(Number($('lat').value),Number($('lon').value))):null;
+draftBounds=areaMode==='rectangle'&&selectionBounds?{...selectionBounds}:null;firstCorner=null;lastEdited=areaMode==='rectangle'?'rect':'pin';
+$('mapTileNote').classList.add('hidden');setMapMode(areaMode);setMapRadius(Number($('radius').value)||80);$('mapFindText').value='';
+pickerMap.invalidateSize();
+if(draftBounds||draftPin)pickerMap.setView(draftPin||centerOf(draftBounds),17);else pickerMap.setView([40.67,-73.94],12);
+paintSelection();requestAnimationFrame(()=>{pickerMap.invalidateSize();zoomToSelection()});
+}catch(e){$('mapDialog').close();status('Map could not open: '+e.message,true)}};
+for(const radio of document.querySelectorAll('input[name=mapShape]'))radio.onchange=()=>{
+// Carry the current selection over to the other shape instead of starting from nothing.
+if(mapMode()==='rectangle'){if(draftPin&&(!draftBounds||lastEdited==='pin'))draftBounds=squareAround(draftPin,mapRadius())}
+else if(draftBounds&&(!draftPin||lastEdited==='rect'))draftPin=centerOf(draftBounds);
+firstCorner=null;paintSelection()};
+$('mapRadius').oninput=()=>{setMapRadius(Number($('mapRadius').value));paintSelection()};
+$('mapRadiusNumber').oninput=()=>{$('mapRadius').value=Math.min(1000,mapRadius());paintSelection()};
+$('mapRestart').onclick=()=>{if(mapMode()==='rectangle'){draftBounds=null;firstCorner=null}else draftPin=null;paintSelection()};
+$('mapZoomSelection').onclick=zoomToSelection;
+$('mapFind').onsubmit=e=>{e.preventDefault();const c=Kollel.parseLocation($('mapFindText').value);if(!c){mapNote('Could not find coordinates in that text. Paste something like 40.67, -73.94, or a full Google Maps link. Short share links (maps.app.goo.gl) do not contain coordinates.',true);return}goTo(L.latLng(c.lat,c.lon),'Moved to the pasted coordinates.')};
+$('mapLocate').onclick=()=>{if(!navigator.geolocation){mapNote('This browser cannot provide your location. Pan the map or paste coordinates instead.',true);return}
+mapNote('Finding your location on this device…');$('mapLocate').disabled=true;
+navigator.geolocation.getCurrentPosition(pos=>{$('mapLocate').disabled=false;if($('mapDialog').open)goTo(L.latLng(pos.coords.latitude,pos.coords.longitude),`Located within about ${metersText(pos.coords.accuracy)}. Check that the selection covers your building.`)},
+err=>{$('mapLocate').disabled=false;mapNote(err.code===1?'Location permission was denied. Pan the map or paste coordinates instead.':'Your location could not be found. Pan the map or paste coordinates instead.',true)},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})};
+$('mapCancel').onclick=$('mapClose').onclick=()=>$('mapDialog').close();
+$('mapApply').onclick=()=>{try{const mode=mapMode();let pin=draftPin;
+if(mode==='rectangle'){Kollel.validateArea({areaMode:'rectangle',bounds:draftBounds});pin=centerOf(draftBounds)}else if(!pin)throw Error('Tap the map to select a location first.');
+const radius=Number($('mapRadiusNumber').value);if(mode==='circle'&&!(radius>0&&radius<=100000))throw Error('Enter a radius between 1 and 100,000 meters.');
+areaMode=mode;selectionBounds=mode==='rectangle'?{...draftBounds}:null;$('lat').value=pin.lat.toFixed(7);$('lon').value=pin.lng.toFixed(7);if(mode==='circle')$('radius').value=radius;
+refreshArea();invalidate();status(loaded?'Area selected. Calculate hours to use it.':'Area selected. Choose your Timeline file, then calculate hours.');$('mapDialog').close()}catch(e){mapNote(e.message,true)}};

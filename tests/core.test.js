@@ -23,3 +23,9 @@ test('rectangle edges included; nearby points outside excluded',()=>{const c={..
 test('rectangle matching uses bounds rather than radius',()=>{const c={...config(),radius:1,areaMode:'rectangle',bounds:{south:40.66,north:40.68,west:-73.95,east:-73.93}};const v=visit('08:00','09:00');v.visit.topCandidate.placeLocation='geo:40.675,-73.94';assert.equal(run([v],c).rows[0].minutes,60);c.bounds={south:40.6701,north:40.671,west:-73.9401,east:-73.9399};assert.equal(run([visit('08:00','09:00')],c).rows[0].minutes,0)});
 test('invalid, zero-size and date-line rectangles rejected',()=>{for(const b of [null,{south:40,north:40,west:0,east:1},{south:40,north:41,west:170,east:-170},{south:-99,north:41,west:0,east:1}])assert.throws(()=>K.validateArea({areaMode:'rectangle',bounds:b}))});
 test('saved rectangle survives JSON settings round trip',()=>{const c={...config(),areaMode:'rectangle',bounds:{south:40.66,north:40.68,west:-73.95,east:-73.93}};assert.equal(run([visit('08:00','09:00')],JSON.parse(JSON.stringify(c))).rows[0].minutes,60)});
+test('pasted coordinates and Google Maps links are read for location selection',()=>{const near=(c,lat,lon)=>{assert.ok(c);assert.ok(Math.abs(c.lat-lat)<1e-6&&Math.abs(c.lon-lon)<1e-6,JSON.stringify(c))};
+near(K.parseLocation('40.6694, -73.9422'),40.6694,-73.9422);near(K.parseLocation('(40.6694 -73.9422)'),40.6694,-73.9422);near(K.parseLocation('geo:40.67,-73.94'),40.67,-73.94);
+near(K.parseLocation(`40°40'12.0"N 73°56'24.0"W`),40.67,-73.94);
+near(K.parseLocation('https://www.google.com/maps/place/X/@40.6690,-73.9400,17z/data=!3m1!4b1!4m6!3m5!3d40.6694!4d-73.9422'),40.6694,-73.9422);
+near(K.parseLocation('https://www.google.com/maps/@40.669,-73.94,18z'),40.669,-73.94);near(K.parseLocation('https://maps.google.com/?q=40.67%2C-73.94'),40.67,-73.94);
+for(const bad of ['','40.67','hello','https://maps.app.goo.gl/abc123','95, 10','40.67, -200'])assert.equal(K.parseLocation(bad),null,bad)});

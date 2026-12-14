@@ -2,7 +2,7 @@
 
 [Source repository](https://github.com/Yosefbogo/timeline-calculator) · [Download the single-file app](https://github.com/Yosefbogo/timeline-calculator/raw/refs/heads/main/Timeline-Calculator.html)
 
-Version 1.2.0 — local processing, custom time blocks, CSV exports, optional offline app.
+Version 1.3.0 — local processing, custom time blocks, CSV exports, optional offline app.
 
 
 A standalone browser app that turns Google Timeline JSON into location hours CSV files. No AI, backend, API keys, account, npm install, or paid service required. The optional street map needs internet; calculation stays local. Choose any location, radius, timezone, weekdays, and 1–12 named time blocks. A kollel preset is included.
@@ -77,7 +77,7 @@ The user's original export was not supplied. Compatibility is based on implement
 
 JSON parsing, normalization, and calculations run in a background Web Worker so the main UI stays responsive. The full JSON is parsed in memory, not streamed. Large files require more memory than their on-disk size; on memory-constrained phones, use a computer. The normalized history stays in the worker so changing a radius or schedule does not reread the file.
 
-Validated with 20 automated tests and the demo import → calculate → review workflow in Chrome. A synthetic 76.9 MiB file containing 240,000 timed points parsed and calculated in approximately 0.42 seconds on the development machine. This is not a phone benchmark or a guarantee for real exports; file layout and hardware affect time and memory.
+Validated with 21 automated tests and the demo import → calculate → review workflow in Chrome. A synthetic 76.9 MiB file containing 240,000 timed points parsed and calculated in approximately 0.42 seconds on the development machine. This is not a phone benchmark or a guarantee for real exports; file layout and hardware affect time and memory.
 
 ## Develop
 
@@ -110,3 +110,15 @@ Rectangles use exact latitude/longitude bounds for visits and raw GPS; circle mo
 Street-map loading is enabled on HTTP/HTTPS pages only because the public tile provider requires a web Referer. For downloaded file:// copies, select the area on the website, export settings, and import them into the offline copy; both circles and rectangles calculate offline. No bulk tile downloading, prefetch, or offline street-map caching is provided.
 
 Edit map-controls.js for picker behavior. build.js embeds it and the vendored Leaflet code/CSS into both generated HTML files.
+
+
+### 1.3.0 — easier map selection
+
+- Shape is a one-tap Circle / Rectangle toggle. Switching shapes keeps your spot: a pin becomes a square around it, and a rectangle becomes a circle at its center.
+- Circle: tap to drop or move the pin, drag the white edge dot to resize, or use the slider/meter field. The size and coordinates are shown live.
+- Rectangle: tap one corner, then the opposite one (on a computer a dashed preview follows the pointer). Drag any of the four corners to resize, or the middle handle to move it. Stray taps no longer erase a finished rectangle; use **Start over**.
+- **Paste coordinates or a Google Maps link** to jump there. Accepts `40.67, -73.94`, degrees/minutes/seconds, `geo:` links and full Google Maps URLs. Short `maps.app.goo.gl` share links contain no coordinates and are not supported. The text is read on your device and not sent anywhere.
+- **My location** uses your device's location (with permission) to place the selection; it is not sent anywhere, though tiles for that area then load from OpenStreetMap as usual. Requires the HTTPS site.
+- Larger drag handles for phones; the map fills the screen on small devices.
+- Pasting coordinates or a Google Maps link into the Latitude or Longitude field fills both, which also works in the offline file:// copy where the street map is unavailable.
+- Fixed: **Zoom to selection** failed for circles; **Try with demo data** produced no hours if a rectangle was saved; build.js could corrupt the app when embedded code contained `$'`-style text.
