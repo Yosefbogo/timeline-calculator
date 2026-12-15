@@ -2,7 +2,7 @@
 
 [Source repository](https://github.com/Yosefbogo/timeline-calculator) · [Download the single-file app](https://github.com/Yosefbogo/timeline-calculator/raw/refs/heads/main/Timeline-Calculator.html)
 
-Version 2.1.0 — built-in guide, privacy and terms page; mobile-first four-step app, printable Hebrew monthly form, Hebrew months, local processing, CSV exports, optional offline app.
+Version 2.2.0 — monthly form downloads as a PDF; built-in guide, privacy and terms page; mobile-first four-step app, printable Hebrew monthly form, Hebrew months, local processing, CSV exports, optional offline app.
 
 
 A standalone browser app that turns Google Timeline JSON into location hours CSV files. No AI, backend, API keys, account, npm install, or paid service required. The optional street map needs internet; calculation stays local. Choose any location, radius, timezone, weekdays, and 1–12 named time blocks. A kollel preset is included.
@@ -14,7 +14,7 @@ A standalone browser app that turns Google Timeline JSON into location hours CSV
 3. **1 File:** choose your Timeline JSON file, or tap **Try it with demo data** for fictional examples.
 4. **2 Place:** tap **Choose on map** and tap your building, pick a frequent place from your file, or enter coordinates.
 5. **3 Hours:** set your time blocks (or **Use kollel preset**), days, and dates (a Hebrew month, all dates, or custom). Tap **Calculate hours**.
-6. **4 Results:** tap any day to review or correct it, then **Print monthly form** (Save as PDF) or download CSV.
+6. **4 Results:** tap any day to review or correct it, then **Download monthly form (PDF)** or download CSV.
 
 The file is read locally. The app does not send location history anywhere. The original JSON file is unchanged. There are no analytics. Leaflet 1.9.4 is bundled with the app (BSD-2-Clause; see vendor/LEAFLET-LICENSE). Street tiles load from OpenStreetMap only after opening the map. The tile provider sees viewed map areas and IP address; Timeline history is never sent. Settings, including kollel coordinates, are saved in your browser when you calculate with real data. History and review edits live only in the open tab: export your results before reloading or closing it. Clear loaded history terminates the worker and removes loaded history/results from the UI. Reset saved settings removes the saved settings.
 
@@ -146,3 +146,8 @@ The former design preview B is now the app at the site root. `/preview-a/` and `
 - Each of the four steps has its own subtle color (green, blue, sand, lavender) so it is clear which step you are in.
 - A small **Clear** link next to Your place removes the chosen place, including from saved settings.
 - The terms state that results are estimates provided without warranty (MIT License), that users are responsible for what they submit, and that the app is not affiliated with Google, any kollel, OpenStreetMap or MapTiler. They are plain-language terms, not reviewed by a lawyer.
+
+### 2.2.0 — monthly form downloads as a PDF
+
+- **Download monthly form (PDF)** replaces *Print monthly form*. The PDF is drawn and assembled on your device (no library, no upload) and saved straight to your downloads: one landscape Letter page per Hebrew month, named like `monthly-form-2026-11-02-to-2026-11-06.pdf`.
+- Each page is a high-resolution image (about 216 dpi, lossless grayscale), so it prints sharply but its text cannot be selected or searched. Browsers without CompressionStream (older Safari before 16.4) get a high-quality JPEG page instead. A typical month is about 80–100 KB.

@@ -781,7 +781,7 @@ dialog#editor{border:0;border-radius:20px;width:min(100vw,560px);max-width:100vw
 <div id="resultsEmpty" class="emptyState">Your timesheet will appear here.</div>
 <div id="resultsWrap" class="hidden"><div class="hero"><small id="rangeText"></small><div class="big"><b id="hours">—</b> <span>hours</span></div><div class="heroRow"><span><b id="dayCount">—</b> days counted</span><span><b id="reviewCount">—</b> to review</span></div></div>
 <div id="legend" class="legend"></div><label class="checkRow" style="margin:6px 0 12px"><input id="onlyReview" type="checkbox"> Only show days needing review</label>
-<div id="results"></div><div class="downloads"><button id="printForm" class="btn pri">Print monthly form / Save PDF</button><button id="sheetCsv" class="btn" disabled>Download sheet CSV</button><button id="detailCsv" class="btn" disabled>Download detailed intervals</button></div>
+<div id="results"></div><div class="downloads"><button id="printForm" class="btn pri">Download monthly form (PDF)</button><button id="sheetCsv" class="btn" disabled>Download sheet CSV</button><button id="detailCsv" class="btn" disabled>Download detailed intervals</button></div>
 <details class="more"><summary>Form details: name &amp; title</summary><div><label class="field" for="formName">Your name (שם)</label><input id="formName" class="txt" dir="auto" autocomplete="name"><label class="field" for="formTitle">Form title</label><input id="formTitle" class="txt" dir="rtl"><label class="field" for="formSubtitle">Subtitle</label><input id="formSubtitle" class="txt" dir="rtl"></div></details><p class="fine">Results are an estimate from your phone's location data. Check each day before submitting. <button class="linkBtn inl" data-guide="g-count">How hours are counted</button></p></div></div></div></section>
 </main>
 <footer id="footer"><nav class="footLinks"><button class="linkBtn" data-guide="g-use">Guide</button><span>·</span><button class="linkBtn" data-guide="g-privacy">Privacy</button><span>·</span><button class="linkBtn" data-guide="g-terms">Terms</button><span>·</span><button id="offline" class="linkBtn">Download offline app</button></nav></footer>
@@ -792,8 +792,8 @@ dialog#editor{border:0;border-radius:20px;width:min(100vw,560px);max-width:100vw
 <section id="g-use"><h3>How to use</h3><ol>
 <li><b>File.</b> Choose your Google Timeline export. It is read on your device; nothing is uploaded. <i>Try demo data</i> shows fictional examples.</li>
 <li><b>Place.</b> Tap <i>Choose on map</i>, then tap your building. Drag the pin to move it and the white dot to change the circle size. Or pick one of your frequent places, or paste coordinates or a Google Maps link. <i>Rectangle</i> lets you outline the building instead.</li>
-<li><b>Hours.</b> Set the time blocks that count (tap a name to rename it), the days, and the dates: a Hebrew month, all dates, or custom dates. The switch on a block turns it off without deleting it: it isn't counted and is left off the printed form until you turn it back on. <i>Use kollel preset</i> fills in the kollel's sedarim.</li>
-<li><b>Results.</b> Tap any day to check or correct it, then print the monthly form or download CSV.</li></ol></section>
+<li><b>Hours.</b> Set the time blocks that count (tap a name to rename it), the days, and the dates: a Hebrew month, all dates, or custom dates. The switch on a block turns it off without deleting it: it isn't counted and is left off the monthly form until you turn it back on. <i>Use kollel preset</i> fills in the kollel's sedarim.</li>
+<li><b>Results.</b> Tap any day to check or correct it, then download the monthly form (PDF) or CSV.</li></ol></section>
 <section id="g-file"><h3>Getting your Timeline file</h3><ol>
 <li><b>Android:</b> Settings → Location → Location services → Timeline → <i>Export Timeline data</i>.</li>
 <li><b>iPhone:</b> Google Maps → your profile picture → Your Timeline → ⋯ → Location and privacy settings → <i>Export Timeline data</i>.</li>
@@ -808,7 +808,7 @@ dialog#editor{border:0;border-radius:20px;width:min(100vw,560px);max-width:100vw
 <li>Every day starts unreviewed. A day with no evidence is marked <i>No location evidence</i>; that is not proof you were absent. Tap a day to enter the correct times and mark it reviewed.</li>
 <li>Being inside the circle does not prove you were in the building or learning. Timeline can mislabel visits and miss departures. <b>Check uncertain days before submitting.</b></li></ul></section>
 <section id="g-out"><h3>Monthly form &amp; CSV</h3><ul>
-<li><b>Print monthly form</b> fills the kollel's monthly report with your arrival and departure times, one landscape Letter page per Hebrew month, with breaks noted in הסיבה. In the print window choose <i>Save as PDF</i> (iPhone: Share → Save to Files). Your name and the form title are set under <i>Form details</i> and saved on this device.</li>
+<li><b>Download monthly form (PDF)</b> fills the kollel's monthly report with your arrival and departure times, one landscape Letter page per Hebrew month, with breaks noted in הסיבה. The PDF is made on your device and saved to your downloads (iPhone: the Files app, Downloads). Your name and the form title are set under <i>Form details</i> and saved on this device.</li>
 <li>Hebrew dates use your browser's Hebrew calendar. Each row is the daytime date; the date does not change at sunset.</li>
 <li><b>Sheet CSV</b> has the first and last credited time of each block. With a break inside a block, subtracting those overcounts; use the totals on screen or the <b>detailed intervals CSV</b>, which lists each uninterrupted interval.</li></ul></section>
 <section id="g-privacy"><h3>Privacy</h3><ul>
@@ -1065,7 +1065,7 @@ const radius=Number($('mapRadiusNumber').value);if(mode==='circle'&&!(radius>0&&
 areaMode=mode;selectionBounds=mode==='rectangle'?{...draftBounds}:null;$('lat').value=pin.lat.toFixed(7);$('lon').value=pin.lng.toFixed(7);if(mode==='circle')$('radius').value=radius;
 refreshArea();invalidate();status(loaded?'Area selected. Calculate hours to use it.':'Area selected. Choose your Timeline file, then calculate hours.');$('mapDialog').close()}catch(e){mapNote(e.message,true)}};
 
-// Hebrew calendar UI and the printable monthly attendance form (print → Save as PDF).
+// Hebrew calendar UI and the monthly attendance form, downloaded as a PDF.
 // Built on demand from results already in this tab; nothing is uploaded.
 const FORM_KEY='timeline-calculator-form-v1';
 const KOLLEL_FORM={formTitle:'דו״ח חודשי להנהלת כולל מנחם',formSubtitle:'שע״י מזכירות כ״ק אדמו״ר'};
@@ -1088,48 +1088,80 @@ select.replaceChildren(new Option('Choose a Hebrew month…',''),...months.map(m
 const sync=()=>{const v=$('from').value+'|'+$('to').value;select.value=[...select.options].some(o=>o.value===v)?v:''};
 select.onchange=()=>{if(!select.value)return;const [from,to]=select.value.split('|');$('from').value=from;$('to').value=to;$('from').dispatchEvent(new Event('change',{bubbles:true}))};
 for(const id of ['from','to'])$(id).addEventListener('change',sync);window.syncHebrewMonth=sync;sync()})();
-function node(tag,cls,...kids){const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids.filter(k=>k!=null&&k!==false));return e}
-function cell(tag,text,cls){const e=node(tag,cls);e.textContent=text??'';return e}
-function buildForm(res,cfg,demo){
-const rows=new Map(res.rows.map(r=>[r.date,r])),f=formSettings(),tz=cfg.timezone;
-const blocks=cfg.schedule.map((s,i)=>({...s,i})).filter(s=>s.enabled);
-const area=node('div','');area.id='printArea';
-for(const m of Kollel.hebrewMonthsBetween(res.from,res.to)){
-const page=node('section','pf-page');page.dir='rtl';page.lang='he';
-const month=node('div','pf-r',cell('span','בס״ד'),node('span','',document.createTextNode('חודש '),cell('u',m.monthHe),document.createTextNode(' '+m.yearText)));
-const title=node('div','pf-c',cell('b',f.formTitle),f.formSubtitle?cell('div',f.formSubtitle):null);
-const name=node('div','pf-l',document.createTextNode('שם '),cell('u',f.formName||' '.repeat(28)));
-page.append(node('div','pf-head',month,title,name));
-const table=node('table','pf-t'),head1=node('tr',''),head2=node('tr','');
-const cols=node('colgroup','');const day=3.2,entry=7.3,reason=(100-2*day)/Math.max(1,blocks.length)-2*entry;cols.append(...[day,day].map(w=>Object.assign(document.createElement('col'),{style:`width:${w}%`})));for(const b of blocks)cols.append(...[entry,entry,reason].map(w=>Object.assign(document.createElement('col'),{style:`width:${w}%`})));table.append(cols);
-const dh=node('th','pf-vert',cell('span','בחודש'));dh.rowSpan=2;const wh=node('th','pf-vert',cell('span','בשבוע'));wh.rowSpan=2;head1.append(dh,wh);
-for(const b of blocks){const th=node('th','pf-block',document.createTextNode((SEDER_HE[b.name.trim().toLowerCase()]||b.name)+' '));const range=cell('bdi',`${h12(b.start)}-${h12(b.end)}`);range.dir='ltr';th.append(range);th.colSpan=3;head1.append(th);head2.append(cell('th','כניסה'),cell('th','יציאה'),cell('th','הסיבה','pf-reason'))}
-table.append(node('thead','',head1,head2));const body=node('tbody','');
-for(let d=1;d<=30;d++){const info=m.days[d-1],row=info&&rows.get(info.key),weekday=info?new Date(info.key+'T12:00Z').getUTCDay():null;
-const tr=node('tr',(d%2?'pf-odd':'')+(info?'':' pf-none'),cell('td',Kollel.gematria(d),'pf-dnum'),cell('td',info?WEEKDAY_HE[weekday]:'','pf-day'));
-for(const b of blocks){const s=row?.sessions[b.i];const gaps=s?s.intervals.slice(1).map((v,j)=>`\u2066${shortTime(s.intervals[j].end,tz)}–${shortTime(v.start,tz)}\u2069`):[];
-tr.append(cell('td',s?shortTime(s.start,tz):''),cell('td',s?shortTime(s.end,tz):''),cell('td',gaps.length?'הפסקה '+gaps.join(', '):'','pf-reason'))}
-body.append(tr)}
-table.append(body);page.append(table);
-page.append(node('div','pf-foot',node('div','pf-line',cell('span','למדתי החודש:')),node('div','pf-line'),node('div','pf-line'),node('div','pf-sig',cell('span','חתימת ראש הכולל'),cell('span','חתימת חבר הכולל'))));
-if(demo)page.append(cell('div','DEMO · FICTIONAL DATA','pf-demo'));
-area.append(page)}
-return area}
-const printCss=`@media screen{#printArea{display:none}}
-@media print{@page{size:letter landscape;margin:7mm}html,body{background:#fff!important}body>*:not(#printArea){display:none!important}#printArea{display:block!important}
-.pf-page{display:flex;flex-direction:column;font-family:Arial,'Noto Sans Hebrew',sans-serif;color:#000;page-break-after:always;break-after:page;position:relative;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pf-page:last-child{page-break-after:auto;break-after:auto}
-.pf-head{display:flex;justify-content:space-between;align-items:flex-start;font-size:11pt;margin:0 4mm 3mm}.pf-r,.pf-l{width:32%;display:flex;gap:7mm;padding-top:1mm}.pf-l{justify-content:flex-end}.pf-c{text-align:center;font-size:11pt;line-height:1.35}.pf-c b{font-size:14pt}.pf-head u{text-decoration:none;border-bottom:1px solid #000;padding:0 4mm;min-width:28mm;text-align:center;display:inline-block}
-.pf-t{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9pt;border:2px solid #000}.pf-t th,.pf-t td{border:1px solid #000;text-align:center;padding:0 1mm;height:4.4mm;line-height:1;white-space:nowrap;overflow:hidden}.pf-t thead th{background:#d9d9d9;font-weight:normal;height:5.5mm;font-size:10pt}.pf-t th.pf-block{font-weight:bold;font-size:11pt;height:9mm}.pf-t th.pf-vert{width:auto}.pf-vert span{writing-mode:vertical-rl;transform:rotate(180deg);display:inline-block;font-size:9.5pt}
-.pf-t tr.pf-odd td{background:#d9d9d9}.pf-t .pf-dnum{text-align:right;padding-right:1.5mm}.pf-t td.pf-reason{font-size:7.5pt;text-align:right}.pf-t td:nth-child(3n+2),.pf-t thead tr:first-child th:not(:first-child){border-left-width:2px}.pf-t thead tr:last-child th:nth-child(3n){border-left-width:2px}.pf-none td:not(.pf-dnum){background:#fff}
-.pf-foot{margin:3mm 8mm 0;font-size:11pt}.pf-line{border-bottom:1px solid #000;height:7mm;display:flex;align-items:flex-end}.pf-line span{background:#fff;padding-left:3mm;transform:translateY(2px)}.pf-sig{display:flex;justify-content:space-around;margin-top:9mm;break-inside:avoid}.pf-sig span{border-top:1px solid #000;padding:1mm 16mm 0;font-size:11pt}
-.pf-demo{position:absolute;top:40%;left:0;right:0;text-align:center;font-size:48pt;color:#0002;transform:rotate(-12deg);pointer-events:none}}`;
-document.head.append(Object.assign(document.createElement('style'),{textContent:printCss}));
-function printHebrewForm(){try{if(!result)throw Error('Calculate hours first.');if(!Kollel.hebrewSupported())throw Error('This browser does not support the Hebrew calendar. Try an up-to-date Chrome, Safari, Edge or Firefox.');
-$('printArea')?.remove();document.body.append(buildForm(result,activeConfig,isDemo));
-status('Choose “Save as PDF” in the print window.');
-setTimeout(()=>window.print(),50)}catch(e){status(e.message,true)}}
-window.addEventListener('afterprint',()=>$('printArea')?.remove());
-if($('printForm'))$('printForm').onclick=printHebrewForm;
+// ---- Monthly form as a PDF ----
+// Each Hebrew month is drawn on a canvas (one landscape Letter page) and packed into a PDF
+// file right here in the browser. No library, no upload.
+const PW=792,PH=612,SC=3,FONT="Arial,'Noto Sans Hebrew','Segoe UI',sans-serif";
+function drawFormPage(m,rows,blocks,f,tz,demo){
+const cv=document.createElement('canvas');cv.width=PW*SC;cv.height=PH*SC;const g=cv.getContext('2d');g.scale(SC,SC);
+g.fillStyle='#fff';g.fillRect(0,0,PW,PH);g.fillStyle='#000';g.strokeStyle='#000';g.textBaseline='middle';
+const font=(pt,b)=>g.font=`${b?'bold ':''}${pt}px ${FONT}`;
+const text=(t,x,y,{align='center',dir='rtl',pt=9,bold=false,maxW}={})=>{font(pt,bold);g.direction=dir;g.textAlign=align;maxW?g.fillText(t,x,y,maxW):g.fillText(t,x,y);return g.measureText(t).width};
+const line=(x1,y1,x2,y2,w=.75)=>{g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()};
+const X0=20,X1=PW-20,W=X1-X0;
+// header
+let y=34;text('בס״ד',X1-4,y,{align:'right',pt:11});
+const lab=text('חודש',X1-60,y,{align:'right',pt:11}),mt=`${m.monthHe} ${m.yearText}`;font(11);const mw=g.measureText(mt).width+20,mx=X1-60-lab-8;
+text(mt,mx-mw/2,y,{pt:11});line(mx-mw,y+8,mx,y+8);
+text(f.formTitle||'',PW/2,30,{pt:14,bold:true,maxW:300});if(f.formSubtitle)text(f.formSubtitle,PW/2,48,{pt:11,maxW:300});
+const nl=text('שם',X0+190,y,{align:'right',pt:11});line(X0+4,y+8,X0+184-nl,y+8);if(f.formName)text(f.formName,(X0+184-nl+X0+4)/2,y,{pt:11,maxW:170-nl});
+// columns, right to left
+const pct=[3.2,3.2],entry=7.3,reason=(100-6.4)/Math.max(1,blocks.length)-2*entry;for(const b of blocks)pct.push(entry,entry,reason);
+const xs=[X1];for(const v of pct)xs.push(xs.at(-1)-W*v/100);
+const T=66,H1=24,H2=15,RH=12.6,B=T+H1+H2,bottom=B+30*RH;
+g.fillStyle='#d9d9d9';g.fillRect(X0,T,W,H1+H2);
+for(let d=1;d<=30;d++)if(d%2&&m.days[d-1]){g.fillRect(xs[2],B+(d-1)*RH,xs[0]-xs[2],RH);g.fillRect(X0,B+(d-1)*RH,xs[2]-X0,RH)}
+g.fillStyle='#000';
+// vertical day headers (read bottom to top)
+for(const [k,t] of [[0,'בחודש'],[1,'בשבוע']]){g.save();g.translate((xs[k]+xs[k+1])/2,T+(H1+H2)/2);g.rotate(-Math.PI/2);text(t,0,0,{pt:9});g.restore()}
+blocks.forEach((b,j)=>{const r=xs[2+j*3],l=xs[5+j*3],c=(r+l)/2,name=(SEDER_HE[b.name.trim().toLowerCase()]||b.name)+' ',range=`${h12(b.start)}-${h12(b.end)}`;
+font(11,true);const wn=g.measureText(name).width,wr=g.measureText(range).width,tot=wn+wr;
+text(name,c+tot/2,T+H1/2,{align:'right',pt:11,bold:true});text(range,c-tot/2,T+H1/2,{align:'left',dir:'ltr',pt:11,bold:true});
+['כניסה','יציאה','הסיבה'].forEach((t,k)=>text(t,(xs[2+j*3+k]+xs[3+j*3+k])/2,T+H1+H2/2,{pt:9.5}))});
+// body
+for(let d=1;d<=30;d++){const info=m.days[d-1],row=info&&rows.get(info.key),cy=B+(d-.5)*RH;
+text(Kollel.gematria(d),xs[0]-4,cy,{align:'right',pt:9});if(info)text(WEEKDAY_HE[new Date(info.key+'T12:00Z').getUTCDay()],(xs[1]+xs[2])/2,cy,{pt:9});
+blocks.forEach((b,j)=>{const s=row?.sessions[b.i];if(!s)return;const k=2+j*3;
+text(shortTime(s.start,tz),(xs[k]+xs[k+1])/2,cy,{dir:'ltr',pt:9});text(shortTime(s.end,tz),(xs[k+1]+xs[k+2])/2,cy,{dir:'ltr',pt:9});
+const gaps=s.intervals.slice(1).map((v,i)=>`${shortTime(s.intervals[i].end,tz)}–${shortTime(v.start,tz)}`);
+if(gaps.length){const r=xs[k+2]-3,l=xs[k+3]+3;g.save();g.beginPath();g.rect(l,cy-RH/2,r-l,RH);g.clip();const w=text('הפסקה',r,cy,{align:'right',pt:7.5});text(gaps.join(', '),r-w-3,cy,{align:'right',dir:'ltr',pt:7.5});g.restore()}})}
+// grid
+for(let i=1;i<30;i++)line(X0,B+i*RH,X1,B+i*RH)
+line(xs[2],T+H1,X0,T+H1);line(X0,B,X1,B);
+xs.forEach((x,i)=>{if(i===0||i===xs.length-1)return;const groupEdge=i===2||(i>2&&(i-2)%3===0);line(x,groupEdge?T:(i<2?T:T+H1),x,bottom,groupEdge?2:.75)});
+g.lineWidth=2;g.strokeRect(X0,T,W,bottom-T);
+// footer
+const fy=bottom+20;const fl=text('למדתי החודש:',X1-22,fy-3,{align:'right',pt:11});line(X0+22,fy+2,X1-28-fl,fy+2);line(X0+22,fy+22,X1-22,fy+22);line(X0+22,fy+42,X1-22,fy+42);
+const sy=PH-26;for(const [cx,t] of [[X1-W*.25,'חתימת ראש הכולל'],[X0+W*.25,'חתימת חבר הכולל']]){line(cx-95,sy-9,cx+95,sy-9);text(t,cx,sy,{pt:11})}
+if(demo){g.save();g.translate(PW/2,PH/2);g.rotate(-.21);g.fillStyle='rgba(0,0,0,.13)';text('DEMO · FICTIONAL DATA',0,0,{dir:'ltr',pt:48});g.restore()}
+return cv}
+async function canvasImage(cv){
+// Lossless grayscale, deflate-compressed, where the browser supports it; otherwise high-quality JPEG.
+if(typeof CompressionStream==='function'){const {data}=cv.getContext('2d').getImageData(0,0,cv.width,cv.height),gray=new Uint8Array(cv.width*cv.height);
+for(let i=0,j=0;j<gray.length;i+=4,j++)gray[j]=(data[i]*77+data[i+1]*150+data[i+2]*29)>>8;
+const bytes=new Uint8Array(await new Response(new Blob([gray]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+return {bytes,dict:`/ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode`}}
+const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));return {bytes:new Uint8Array(await blob.arrayBuffer()),dict:`/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode`}}
+function buildPdf(images,w,h){
+const enc=new TextEncoder(),parts=[],offsets=[];let size=0;const put=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);size+=b.length};
+const n=images.length,kids=images.map((_,i)=>`${3+i*3} 0 R`).join(' ');
+put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');const obj=(id,body)=>{offsets[id]=size;put(`${id} 0 obj\n`);for(const b of [].concat(body))put(b);put('\nendobj\n')};
+obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,`<< /Type /Pages /Kids [${kids}] /Count ${n} >>`);
+images.forEach((im,i)=>{const p=3+i*3,c=`q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
+obj(p,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 ${p+2} 0 R >> >> /Contents ${p+1} 0 R >>`);
+obj(p+1,[`<< /Length ${c.length} >>\nstream\n`,c,'\nendstream']);
+obj(p+2,[`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} ${im.dict} /Length ${im.bytes.length} >>\nstream\n`,im.bytes,'\nendstream'])});
+const count=3+n*3,xref=size;put(`xref\n0 ${count}\n0000000000 65535 f \n`);for(let id=1;id<count;id++)put(String(offsets[id]).padStart(10,'0')+' 00000 n \n');
+put(`trailer\n<< /Size ${count} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);return new Blob(parts,{type:'application/pdf'})}
+let pdfBusy=false;
+async function downloadHebrewForm(){if(pdfBusy)return;try{if(!result)throw Error('Calculate hours first.');if(!Kollel.hebrewSupported())throw Error('This browser does not support the Hebrew calendar. Try an up-to-date Chrome, Safari, Edge or Firefox.');
+pdfBusy=true;status('Making your PDF…');const res=result,cfg=activeConfig,f=formSettings(),rows=new Map(res.rows.map(r=>[r.date,r]));
+const blocks=cfg.schedule.map((s,i)=>({...s,i})).filter(s=>s.enabled),images=[];
+for(const m of Kollel.hebrewMonthsBetween(res.from,res.to)){const cv=drawFormPage(m,rows,blocks,f,cfg.timezone,isDemo);images.push(await canvasImage(cv));cv.width=cv.height=0}
+const blob=buildPdf(images,PW*SC,PH*SC),url=URL.createObjectURL(blob),a=Object.assign(document.createElement('a'),{href:url,download:`monthly-form-${res.from}-to-${res.to}${isDemo?'-demo':''}.pdf`});
+document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);status(`PDF downloaded: ${images.length} page${images.length===1?'':'s'}.`)}
+catch(e){status(e.message,true)}finally{pdfBusy=false}}
+if($('printForm'))$('printForm').onclick=downloadHebrewForm;
 
 // Custom dates dropdown: native selects are cluttered on Android. The hidden #hebrewMonth select holds the state.
 var customDates=false;
@@ -1214,7 +1246,7 @@ $('footer').classList.toggle('show',step===1);back.classList.toggle('hidden',ste
 if(step===1){next.disabled=running;next.textContent=loaded?'Next: choose your place →':'Choose Timeline file';next.onclick=()=>loaded?go(2):$('file').click()}
 else if(step===2){next.disabled=false;next.textContent=hasLocation()?'Next: set your hours →':'Choose on map';next.onclick=()=>hasLocation()?go(3):$('openMap').click()}
 else if(step===3){next.disabled=running;next.textContent=running?'Calculating…':'Calculate hours →';next.onclick=calculate}
-else{next.disabled=!result;next.textContent='Print monthly form';next.onclick=printHebrewForm}
+else{next.disabled=!result;next.textContent='Download monthly form (PDF)';next.onclick=downloadHebrewForm}
 }else{
 back.classList.add('hidden');
 for(const s of document.querySelectorAll('.step')){const n=+s.dataset.step,isDone=n<4&&done[n];s.classList.toggle('done',!!isDone);s.classList.toggle('collapsed',!!isDone&&n<4&&!open[n]);s.classList.toggle('todo',n===4&&!result);s.querySelector('.rail b').innerHTML=isDone||(n===4&&result)?ICON.check:n}
@@ -1222,7 +1254,7 @@ next.disabled=running;
 if(!loaded){next.textContent=running?'Reading file…':'Choose Timeline file';next.onclick=()=>$('file').click()}
 else if(!hasLocation()){next.textContent='Choose your place on the map';next.onclick=()=>$('openMap').click()}
 else if(!result){next.textContent=running?'Calculating…':'Calculate hours →';next.onclick=calculate}
-else{next.textContent='Print monthly form';next.onclick=printHebrewForm}}}
+else{next.textContent='Download monthly form (PDF)';next.onclick=downloadHebrewForm}}}
 document.addEventListener('input',e=>{if(e.target.closest('#s3'))updateUI()});
 for(const s of document.querySelectorAll('.step'))if(LAYOUT==='b')open[s.dataset.step]=true;
 if(hasLocation())open[2]=false;

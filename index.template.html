@@ -120,7 +120,7 @@ dialog#editor{border:0;border-radius:20px;width:min(100vw,560px);max-width:100vw
 <div id="resultsEmpty" class="emptyState">Your timesheet will appear here.</div>
 <div id="resultsWrap" class="hidden"><div class="hero"><small id="rangeText"></small><div class="big"><b id="hours">—</b> <span>hours</span></div><div class="heroRow"><span><b id="dayCount">—</b> days counted</span><span><b id="reviewCount">—</b> to review</span></div></div>
 <div id="legend" class="legend"></div><label class="checkRow" style="margin:6px 0 12px"><input id="onlyReview" type="checkbox"> Only show days needing review</label>
-<div id="results"></div><div class="downloads"><button id="printForm" class="btn pri">Print monthly form / Save PDF</button><button id="sheetCsv" class="btn" disabled>Download sheet CSV</button><button id="detailCsv" class="btn" disabled>Download detailed intervals</button></div>
+<div id="results"></div><div class="downloads"><button id="printForm" class="btn pri">Download monthly form (PDF)</button><button id="sheetCsv" class="btn" disabled>Download sheet CSV</button><button id="detailCsv" class="btn" disabled>Download detailed intervals</button></div>
 <details class="more"><summary>Form details: name &amp; title</summary><div><label class="field" for="formName">Your name (שם)</label><input id="formName" class="txt" dir="auto" autocomplete="name"><label class="field" for="formTitle">Form title</label><input id="formTitle" class="txt" dir="rtl"><label class="field" for="formSubtitle">Subtitle</label><input id="formSubtitle" class="txt" dir="rtl"></div></details><p class="fine">Results are an estimate from your phone's location data. Check each day before submitting. <button class="linkBtn inl" data-guide="g-count">How hours are counted</button></p></div></div></div></section>
 </main>
 <footer id="footer"><nav class="footLinks"><button class="linkBtn" data-guide="g-use">Guide</button><span>·</span><button class="linkBtn" data-guide="g-privacy">Privacy</button><span>·</span><button class="linkBtn" data-guide="g-terms">Terms</button><span>·</span><button id="offline" class="linkBtn">Download offline app</button></nav></footer>
@@ -131,8 +131,8 @@ dialog#editor{border:0;border-radius:20px;width:min(100vw,560px);max-width:100vw
 <section id="g-use"><h3>How to use</h3><ol>
 <li><b>File.</b> Choose your Google Timeline export. It is read on your device; nothing is uploaded. <i>Try demo data</i> shows fictional examples.</li>
 <li><b>Place.</b> Tap <i>Choose on map</i>, then tap your building. Drag the pin to move it and the white dot to change the circle size. Or pick one of your frequent places, or paste coordinates or a Google Maps link. <i>Rectangle</i> lets you outline the building instead.</li>
-<li><b>Hours.</b> Set the time blocks that count (tap a name to rename it), the days, and the dates: a Hebrew month, all dates, or custom dates. The switch on a block turns it off without deleting it: it isn't counted and is left off the printed form until you turn it back on. <i>Use kollel preset</i> fills in the kollel's sedarim.</li>
-<li><b>Results.</b> Tap any day to check or correct it, then print the monthly form or download CSV.</li></ol></section>
+<li><b>Hours.</b> Set the time blocks that count (tap a name to rename it), the days, and the dates: a Hebrew month, all dates, or custom dates. The switch on a block turns it off without deleting it: it isn't counted and is left off the monthly form until you turn it back on. <i>Use kollel preset</i> fills in the kollel's sedarim.</li>
+<li><b>Results.</b> Tap any day to check or correct it, then download the monthly form (PDF) or CSV.</li></ol></section>
 <section id="g-file"><h3>Getting your Timeline file</h3><ol>
 <li><b>Android:</b> Settings → Location → Location services → Timeline → <i>Export Timeline data</i>.</li>
 <li><b>iPhone:</b> Google Maps → your profile picture → Your Timeline → ⋯ → Location and privacy settings → <i>Export Timeline data</i>.</li>
@@ -147,7 +147,7 @@ dialog#editor{border:0;border-radius:20px;width:min(100vw,560px);max-width:100vw
 <li>Every day starts unreviewed. A day with no evidence is marked <i>No location evidence</i>; that is not proof you were absent. Tap a day to enter the correct times and mark it reviewed.</li>
 <li>Being inside the circle does not prove you were in the building or learning. Timeline can mislabel visits and miss departures. <b>Check uncertain days before submitting.</b></li></ul></section>
 <section id="g-out"><h3>Monthly form &amp; CSV</h3><ul>
-<li><b>Print monthly form</b> fills the kollel's monthly report with your arrival and departure times, one landscape Letter page per Hebrew month, with breaks noted in הסיבה. In the print window choose <i>Save as PDF</i> (iPhone: Share → Save to Files). Your name and the form title are set under <i>Form details</i> and saved on this device.</li>
+<li><b>Download monthly form (PDF)</b> fills the kollel's monthly report with your arrival and departure times, one landscape Letter page per Hebrew month, with breaks noted in הסיבה. The PDF is made on your device and saved to your downloads (iPhone: the Files app, Downloads). Your name and the form title are set under <i>Form details</i> and saved on this device.</li>
 <li>Hebrew dates use your browser's Hebrew calendar. Each row is the daytime date; the date does not change at sunset.</li>
 <li><b>Sheet CSV</b> has the first and last credited time of each block. With a break inside a block, subtracting those overcounts; use the totals on screen or the <b>detailed intervals CSV</b>, which lists each uninterrupted interval.</li></ul></section>
 <section id="g-privacy"><h3>Privacy</h3><ul>
@@ -320,7 +320,7 @@ $('footer').classList.toggle('show',step===1);back.classList.toggle('hidden',ste
 if(step===1){next.disabled=running;next.textContent=loaded?'Next: choose your place →':'Choose Timeline file';next.onclick=()=>loaded?go(2):$('file').click()}
 else if(step===2){next.disabled=false;next.textContent=hasLocation()?'Next: set your hours →':'Choose on map';next.onclick=()=>hasLocation()?go(3):$('openMap').click()}
 else if(step===3){next.disabled=running;next.textContent=running?'Calculating…':'Calculate hours →';next.onclick=calculate}
-else{next.disabled=!result;next.textContent='Print monthly form';next.onclick=printHebrewForm}
+else{next.disabled=!result;next.textContent='Download monthly form (PDF)';next.onclick=downloadHebrewForm}
 }else{
 back.classList.add('hidden');
 for(const s of document.querySelectorAll('.step')){const n=+s.dataset.step,isDone=n<4&&done[n];s.classList.toggle('done',!!isDone);s.classList.toggle('collapsed',!!isDone&&n<4&&!open[n]);s.classList.toggle('todo',n===4&&!result);s.querySelector('.rail b').innerHTML=isDone||(n===4&&result)?ICON.check:n}
@@ -328,7 +328,7 @@ next.disabled=running;
 if(!loaded){next.textContent=running?'Reading file…':'Choose Timeline file';next.onclick=()=>$('file').click()}
 else if(!hasLocation()){next.textContent='Choose your place on the map';next.onclick=()=>$('openMap').click()}
 else if(!result){next.textContent=running?'Calculating…':'Calculate hours →';next.onclick=calculate}
-else{next.textContent='Print monthly form';next.onclick=printHebrewForm}}}
+else{next.textContent='Download monthly form (PDF)';next.onclick=downloadHebrewForm}}}
 document.addEventListener('input',e=>{if(e.target.closest('#s3'))updateUI()});
 for(const s of document.querySelectorAll('.step'))if(LAYOUT==='b')open[s.dataset.step]=true;
 if(hasLocation())open[2]=false;
