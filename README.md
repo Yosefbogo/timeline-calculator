@@ -143,4 +143,5 @@ The former design preview B is now the app at the site root. `/preview-a/` and `
 
 - Explanations, warnings and privacy notes that were scattered across the page now live in one **Guide, privacy & terms** sheet, opened from the footer links (Guide · Privacy · Terms), from *How do I get this file?* in step 1, and from *How hours are counted* under the results. It also works in the offline app. Direct links: `#guide`, `#privacy`, `#terms`.
 - The steps keep only their headings and controls; status and map messages are shorter.
+- Each of the four steps has its own subtle color (green, blue, sand, lavender) so it is clear which step you are in.
 - The terms state that results are estimates provided without warranty (MIT License), that users are responsible for what they submit, and that the app is not affiliated with Google, any kollel, OpenStreetMap or MapTiler. They are plain-language terms, not reviewed by a lawyer.
