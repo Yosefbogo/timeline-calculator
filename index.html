@@ -745,6 +745,7 @@ dialog#editor{border:0;border-radius:20px;width:min(100vw,560px);max-width:100vw
 .layout-b .step .rail i{background:var(--accSoft)}.layout-b .step.collapsed .rail i{display:none}
 .layout-b .step .stepHead .kick{color:var(--acc)}.layout-b .step .change{color:var(--acc)}.layout-b .step.collapsed .stepMain{padding-bottom:14px}.layout-b .step.collapsed .summary{border-color:var(--edge)}
 .layout-b .step .stepBody .linkBtn{color:var(--acc)}
+.layout-b .stepHead .clearBtn{font-size:13px;font-weight:650;padding:6px 0;color:var(--muted)!important;margin-right:4px}.layout-b .stepHead .clearBtn.hidden{display:none}
 </style></head><body>
 <header class="appHead"><div class="headRow"><div class="brand">Timeline Calculator<span>.</span></div><span class="pill"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Stays on your device</span></div>
 <nav id="stepper" class="stepper" aria-label="Steps"><button data-go="1"><i></i><span>1 File</span></button><button data-go="2"><i></i><span>2 Place</span></button><button data-go="3"><i></i><span>3 Hours</span></button><button data-go="4"><i></i><span>4 Results</span></button></nav></header>
@@ -758,7 +759,7 @@ dialog#editor{border:0;border-radius:20px;width:min(100vw,560px);max-width:100vw
 </div></div></section>
 
 <section id="s2" class="step" data-step="2"><div class="rail"><b>2</b><i></i></div><div class="stepMain">
-<div class="stepHead"><div class="kick">YOUR PLACE</div><button class="linkBtn change" data-open="2">Change</button></div><div class="summary" id="sum2"></div>
+<div class="stepHead"><div class="kick">YOUR PLACE</div><button id="clearPlace" class="linkBtn clearBtn hidden" type="button">Clear</button><button class="linkBtn change" data-open="2">Change</button></div><div class="summary" id="sum2"></div>
 <div class="stepBody"><div class="kick stepKick">STEP 2 OF 4</div><h1>Where should time count?</h1>
 <button id="openMap" class="placeCard" aria-describedby="placeSub"><span class="placeIcon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><span class="placeText"><b id="placeTitle">Choose on map</b><small id="placeSub">Tap your building on a street map</small></span><span class="placeGo" id="placeGo"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
 <div id="placeWrap" class="hidden"><div class="lbl">Or a frequent place in your Timeline</div><div id="placeList" class="placeList"></div><select id="place" class="hidden" aria-hidden="true" tabindex="-1"></select></div>
@@ -954,7 +955,7 @@ function refreshArea(){const rect=areaMode==='rectangle'&&selectionBounds,set=ha
 let title='Choose on map',sub='Tap your building on a street map';
 if(rect){const b=selectionBounds,midLat=(b.south+b.north)/2,midLon=(b.west+b.east)/2;const w=Kollel.distance({lat:midLat,lon:b.west},{lat:midLat,lon:b.east}),h=Kollel.distance({lat:b.south,lon:midLon},{lat:b.north,lon:midLon});title=`Rectangle · about ${Math.round(w)} × ${Math.round(h)} m`;sub=`Centered on ${midLat.toFixed(5)}, ${midLon.toFixed(5)}`}
 else if(set){title=`${Number($('radius').value)||0} m around your pin`;sub=`${Number($('lat').value).toFixed(5)}, ${Number($('lon').value).toFixed(5)}`}
-$('placeTitle').textContent=title;$('placeSub').textContent=sub;$('openMap').classList.toggle('set',set);$('placeGo').innerHTML=set?'Edit':ICON.chev;$('sum2').textContent=set?`${title} · ${sub}`:'No location chosen yet.';
+$('placeTitle').textContent=title;$('placeSub').textContent=sub;$('openMap').classList.toggle('set',set);$('clearPlace').classList.toggle('hidden',!set);$('placeGo').innerHTML=set?'Edit':ICON.chev;$('sum2').textContent=set?`${title} · ${sub}`:'No location chosen yet.';
 for(const row of document.querySelectorAll('.placeRow'))row.classList.toggle('on',!rect&&set&&Math.abs(row._p.lat-Number($('lat').value))<1e-6&&Math.abs(row._p.lon-Number($('lon').value))<1e-6);updateUI()}
 for(const id of ['lat','lon'])$(id).addEventListener('change',()=>{areaMode='circle';selectionBounds=null;refreshArea()});
 $('radius').addEventListener('input',refreshArea);
@@ -1230,4 +1231,5 @@ function openGuide(id){const d=$('guide');if(!d.open)d.showModal();const t=id&&d
 document.addEventListener('click',e=>{const b=e.target.closest('[data-guide]');if(b){e.preventDefault();openGuide(b.dataset.guide)}const a=e.target.closest('.gToc a');if(a){e.preventDefault();openGuide(a.getAttribute('href').slice(1))}});
 $('guideClose').onclick=()=>$('guide').close();$('guide').addEventListener('click',e=>{if(e.target.id==='guide')$('guide').close()});
 if(/^#(guide|privacy|terms)$/.test(location.hash))openGuide({'#guide':'g-use','#privacy':'g-privacy','#terms':'g-terms'}[location.hash]);
+$('clearPlace').onclick=()=>{$('lat').value='';$('lon').value='';areaMode='circle';selectionBounds=null;try{const k='timeline-calculator-v1',c=JSON.parse(localStorage.getItem(k)||'null');if(c){c.lat='';c.lon='';c.areaMode='circle';c.bounds=null;localStorage.setItem(k,JSON.stringify(c))}}catch{}refreshArea();invalidate();open[2]=true;updateUI();status('Place cleared.')};
 </script></body></html>
