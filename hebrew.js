@@ -59,7 +59,7 @@ const printCss=`@media screen{#printArea{display:none}}
 document.head.append(Object.assign(document.createElement('style'),{textContent:printCss}));
 function printHebrewForm(){try{if(!result)throw Error('Calculate hours first.');if(!Kollel.hebrewSupported())throw Error('This browser does not support the Hebrew calendar. Try an up-to-date Chrome, Safari, Edge or Firefox.');
 $('printArea')?.remove();document.body.append(buildForm(result,activeConfig,isDemo));
-status('In the print window, choose “Save as PDF” (on iPhone: Share → Save to Files) or print directly.');
+status('Choose “Save as PDF” in the print window.');
 setTimeout(()=>window.print(),50)}catch(e){status(e.message,true)}}
 window.addEventListener('afterprint',()=>$('printArea')?.remove());
 if($('printForm'))$('printForm').onclick=printHebrewForm;

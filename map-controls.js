@@ -50,7 +50,7 @@ function zoomToSelection(){if(mapMode()==='rectangle'&&draftBounds)pickerMap.fit
 function goTo(p,note){p=cleanPoint(p);if(mapMode()==='rectangle'){draftBounds=squareAround(p,mapRadius());firstCorner=null;lastEdited='rect'}else{draftPin=p;lastEdited='pin'}paintSelection();zoomToSelection();mapNote(note+' '+describeSelection())}
 $('openMap').onclick=()=>{
 // file:// documents cannot supply the Referer required by the public street-tile service.
-if(!/^https?:$/.test(location.protocol)&&!window.mapTilesWorkOffline){status('For the street map, open the published website. In this offline copy, paste coordinates or a Google Maps link into the latitude field, or import settings saved on the website.',true);return}
+if(!/^https?:$/.test(location.protocol)&&!window.mapTilesWorkOffline){status('The map needs the website. Offline, paste coordinates or a Google Maps link under Enter coordinates instead.',true);return}
 try{$('mapDialog').showModal();
 if(!pickerMap){pickerMap=L.map('mapCanvas',{worldCopyJump:true,maxBounds:[[-85,-180],[85,180]],minZoom:2,maxZoom:19});
 // A page may supply its own tile layers (window.mapTileLayers); the first is the default. Otherwise OpenStreetMap's standard tiles.
@@ -62,7 +62,7 @@ const styleSwitch=$('mapStyle');if(styleSwitch&&tileLayers.length>1){styleSwitch
 pickerLayers=L.layerGroup().addTo(pickerMap);
 pickerMap.on('click',e=>{const p=cleanPoint(e.latlng);
 if(mapMode()==='circle'){draftPin=p;lastEdited='pin';paintSelection();if(window.mapCompact&&pickerMap.getZoom()<16)pickerMap.setView(p,17);return}
-if(draftBounds){mapNote('A rectangle is already selected. Drag its dots to adjust it, or press Start over to draw a new one.');return}
+if(draftBounds){mapNote('Drag the dots to adjust, or tap Reset to draw again.');return}
 if(!firstCorner){firstCorner=p;paintSelection();return}
 if(pickerMap.latLngToContainerPoint(firstCorner).distanceTo(e.containerPoint)<12)return;
 draftBounds=makeBounds(firstCorner,p);firstCorner=null;lastEdited='rect';paintSelection()});
@@ -85,7 +85,7 @@ $('mapRadius').oninput=()=>{setMapRadius(sliderToRadius(Number($('mapRadius').va
 $('mapRadiusNumber').oninput=()=>{$('mapRadius').value=radiusToSlider(mapRadius());paintSelection()};
 $('mapRestart').onclick=()=>{if(mapMode()==='rectangle'){draftBounds=null;firstCorner=null}else draftPin=null;paintSelection()};
 $('mapZoomSelection').onclick=zoomToSelection;
-$('mapFind').onsubmit=e=>{e.preventDefault();const c=Kollel.parseLocation($('mapFindText').value);if(!c){mapNote('Could not find coordinates in that text. Paste something like 40.67, -73.94, or a full Google Maps link. Short share links (maps.app.goo.gl) do not contain coordinates.',true);return}goTo(L.latLng(c.lat,c.lon),'Moved to the pasted coordinates.')};
+$('mapFind').onsubmit=e=>{e.preventDefault();const c=Kollel.parseLocation($('mapFindText').value);if(!c){mapNote('No coordinates found. Paste e.g. 40.67, -73.94 or a full Google Maps link (short maps.app.goo.gl links don\'t work).',true);return}goTo(L.latLng(c.lat,c.lon),'Moved to the pasted coordinates.')};
 $('mapLocate').onclick=()=>{if(!navigator.geolocation){mapNote('This browser cannot provide your location. Pan the map or paste coordinates instead.',true);return}
 mapNote('Finding your location on this device…');$('mapLocate').disabled=true;
 navigator.geolocation.getCurrentPosition(pos=>{$('mapLocate').disabled=false;if($('mapDialog').open)goTo(L.latLng(pos.coords.latitude,pos.coords.longitude),`Located within about ${metersText(pos.coords.accuracy)}. Check that the selection covers your building.`)},

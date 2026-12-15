@@ -2,7 +2,7 @@
 
 [Source repository](https://github.com/Yosefbogo/timeline-calculator) · [Download the single-file app](https://github.com/Yosefbogo/timeline-calculator/raw/refs/heads/main/Timeline-Calculator.html)
 
-Version 2.0.0 — mobile-first four-step app, printable Hebrew monthly form, Hebrew months, local processing, CSV exports, optional offline app.
+Version 2.1.0 — built-in guide, privacy and terms page; mobile-first four-step app, printable Hebrew monthly form, Hebrew months, local processing, CSV exports, optional offline app.
 
 
 A standalone browser app that turns Google Timeline JSON into location hours CSV files. No AI, backend, API keys, account, npm install, or paid service required. The optional street map needs internet; calculation stays local. Choose any location, radius, timezone, weekdays, and 1–12 named time blocks. A kollel preset is included.
@@ -137,3 +137,10 @@ The former design preview B is now the app at the site root. `/preview-a/` and `
 - **Map styles:** OpenStreetMap's standard map by default (no key). Setting a free MapTiler key, restricted to the site's address, in `MAPTILER_KEY` in `index.template.html` switches to MapTiler Streets and adds a Map / Satellite switch. Tile providers see viewed map areas and IP address; tiles load only after opening the map.
 - **Kollel preset:** Nigla Beis corrected to 15:30–19:00 to match the printed form.
 - CSV exports, settings export/import, offline download and the counting rules are unchanged.
+
+
+### 2.1.0 — guide, privacy & terms
+
+- Explanations, warnings and privacy notes that were scattered across the page now live in one **Guide, privacy & terms** sheet, opened from the footer links (Guide · Privacy · Terms), from *How do I get this file?* in step 1, and from *How hours are counted* under the results. It also works in the offline app. Direct links: `#guide`, `#privacy`, `#terms`.
+- The steps keep only their headings and controls; status and map messages are shorter.
+- The terms state that results are estimates provided without warranty (MIT License), that users are responsible for what they submit, and that the app is not affiliated with Google, any kollel, OpenStreetMap or MapTiler. They are plain-language terms, not reviewed by a lawyer.
