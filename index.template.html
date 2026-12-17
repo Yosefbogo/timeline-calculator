@@ -228,7 +228,7 @@ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(b.dataset.
 $('days').replaceChildren(...['Su','Mo','Tu','We','Th','Fr','Sa'].map((d,i)=>el('label',{title:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][i]},el('input',{type:'checkbox',id:'day'+i,checked:i!==6,'aria-label':['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][i]}),el('span',{textContent:d}))));
 const settingsIds=['lat','lon','radius','timezone','from','to','maxGap','maxAccuracy','fridayMorningOnly'];
 function config(){const c={areaMode,bounds:selectionBounds};for(const id of settingsIds)c[id]=$(id).type==='checkbox'?$(id).checked:$(id).value;for(const k of ['lat','lon','radius','maxGap','maxAccuracy'])c[k]=Number(c[k]);c.days=Array.from({length:7},(_,i)=>i).filter(i=>$('day'+i).checked);c.schedule=names.map((name,i)=>({name:$('name'+i).value.trim()||'Block '+(i+1),enabled:$('enabled'+i).checked,start:$('start'+i).value,end:$('end'+i).value}));c.mode=mode;return c}
-function apply(c){if(!c||!Array.isArray(c.schedule)||c.schedule.length<1||c.schedule.length>12||!Array.isArray(c.days))throw Error('Invalid settings file.');for(const id of settingsIds)if(c[id]!==undefined){if($(id).type==='checkbox')$(id).checked=!!c[id];else $(id).value=c[id]}areaMode=c.areaMode==='rectangle'?'rectangle':'circle';selectionBounds=c.bounds||null;refreshArea();drawSchedules(c.schedule);for(let i=0;i<7;i++)$('day'+i).checked=c.days.includes(i);window.syncHebrewMonth?.();setMode(c.mode||(sameBlocks(c.schedule,KOLLEL_BLOCKS)?'kollel':'hours'),false)}
+function apply(c){if(!c||!Array.isArray(c.schedule)||c.schedule.length<1||c.schedule.length>12||!Array.isArray(c.days))throw Error('Invalid settings file.');for(const id of settingsIds)if(c[id]!==undefined){if($(id).type==='checkbox')$(id).checked=!!c[id];else $(id).value=c[id]}areaMode=c.areaMode==='rectangle'?'rectangle':'circle';selectionBounds=c.bounds||null;if(areaMode==='rectangle'&&selectionBounds&&selectionBounds.south===40.66845&&selectionBounds.north===40.6688&&selectionBounds.west===-73.9418&&selectionBounds.east===-73.94135){const K=kmPlace();areaMode='circle';selectionBounds=null;$('lat').value=K.lat;$('lon').value=K.lon;$('radius').value=K.radius}refreshArea();drawSchedules(c.schedule);for(let i=0;i<7;i++)$('day'+i).checked=c.days.includes(i);window.syncHebrewMonth?.();setMode(c.mode||(sameBlocks(c.schedule,KOLLEL_BLOCKS)?'kollel':'hours'),false)}
 try{const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;if(tz){Kollel.parts(Date.now(),tz);$('timezone').value=tz}}catch{}
 try{const stored=localStorage.getItem('timeline-calculator-v1');if(stored)apply(JSON.parse(stored))}catch{}
 let toastTimer=null;
@@ -248,7 +248,7 @@ worker.onerror=()=>{status('Stopped: the file may be too large for this device. 
 function setBusy(b){$('file').disabled=$('demo').disabled=b;updateUI()}
 function showFile(label){fileLabel=label||'';$('uploadBox').classList.toggle('hidden',!!label);$('fileCard').classList.toggle('hidden',!label);$('fileName').textContent=label||'';if(!label){$('file').value=''}}
 function load(file,demo,label){loaded=false;invalidate();showFile(label);$('fileCard').classList.add('loading');$('fileIcon').textContent='…';$('fileInfo').textContent='Reading on your device…';setBusy(true);newWorker();worker.postMessage({type:'load',file,demo})}
-function refreshArea(){const rect=areaMode==='rectangle'&&selectionBounds,set=hasLocation();$('radius').disabled=!!rect;
+function refreshArea(){const rect=areaMode==='rectangle'&&selectionBounds,set=hasLocation();
 $('kmPreset')?.classList.toggle('on',isKM());let title='Choose on map',sub='Tap your building on a street map';
 if(isKM()){title='Kollel Menachem';sub='21 m around Kingston Ave & Union St'}
 else if(rect){const b=selectionBounds,midLat=(b.south+b.north)/2,midLon=(b.west+b.east)/2;const w=Kollel.distance({lat:midLat,lon:b.west},{lat:midLat,lon:b.east}),h=Kollel.distance({lat:b.south,lon:midLon},{lat:b.north,lon:midLon});title=`Rectangle · about ${Math.round(w)} × ${Math.round(h)} m`;sub=`Centered on ${midLat.toFixed(5)}, ${midLon.toFixed(5)}`}
@@ -256,7 +256,8 @@ else if(set){title=`${Number($('radius').value)||0} m around your pin`;sub=`${Nu
 $('placeTitle').textContent=title;$('placeSub').textContent=sub;$('openMap').classList.toggle('set',set);$('clearPlace').classList.toggle('hidden',!set);$('placeGo').innerHTML=set?'Edit':ICON.chev;$('sum2').textContent=set?`${title}, ${sub}`:'No location chosen yet.';
 for(const row of document.querySelectorAll('#placeList .placeRow'))row.classList.toggle('on',!rect&&set&&Math.abs(row._p.lat-Number($('lat').value))<1e-6&&Math.abs(row._p.lon-Number($('lon').value))<1e-6);updateUI()}
 for(const id of ['lat','lon'])$(id).addEventListener('change',()=>{areaMode='circle';selectionBounds=null;refreshArea()});
-$('radius').addEventListener('input',refreshArea);
+// Typing a radius always means a circle: a saved rectangle becomes a circle around its center.
+$('radius').addEventListener('input',()=>{if(areaMode==='rectangle'){areaMode='circle';selectionBounds=null}refreshArea()});
 for(const id of ['lat','lon'])$(id).addEventListener('paste',e=>{const c=Kollel.parseLocation(e.clipboardData?.getData('text'));if(!c)return;e.preventDefault();$('lat').value=c.lat;$('lon').value=c.lon;areaMode='circle';selectionBounds=null;refreshArea();invalidate();status('Pasted coordinates filled in latitude and longitude.')});
 window.mapCompact=true;
 // Map tiles. Without a key: OpenStreetMap's standard map (free, no account).

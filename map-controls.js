@@ -79,7 +79,7 @@ paintSelection();requestAnimationFrame(()=>{pickerMap.invalidateSize();zoomToSel
 for(const radio of document.querySelectorAll('input[name=mapShape]'))radio.onchange=()=>{
 // Carry the current selection over to the other shape instead of starting from nothing.
 if(mapMode()==='rectangle'){if(draftPin&&(!draftBounds||lastEdited==='pin'))draftBounds=squareAround(draftPin,mapRadius())}
-else if(draftBounds&&(!draftPin||lastEdited==='rect'))draftPin=centerOf(draftBounds);
+else if(draftBounds&&(!draftPin||lastEdited==='rect')){draftPin=centerOf(draftBounds);const b=draftBounds;setMapRadius(Math.max(pickerMap.distance([draftPin.lat,b.west],[draftPin.lat,b.east]),pickerMap.distance([b.south,draftPin.lng],[b.north,draftPin.lng]))/2)}
 firstCorner=null;paintSelection()};
 $('mapRadius').oninput=()=>{setMapRadius(sliderToRadius(Number($('mapRadius').value)));paintSelection()};
 $('mapRadiusNumber').oninput=()=>{$('mapRadius').value=radiusToSlider(mapRadius());paintSelection()};
