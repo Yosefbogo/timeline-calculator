@@ -80,7 +80,7 @@ The user's original export was not supplied. Compatibility is based on implement
 
 JSON parsing, normalization, and calculations run in a background Web Worker so the main UI stays responsive. The full JSON is parsed in memory, not streamed. Large files require more memory than their on-disk size; on memory-constrained phones, use a computer. The normalized history stays in the worker so changing a radius or schedule does not reread the file.
 
-Validated with 22 automated tests and the demo import → calculate → review workflow in Chrome. A synthetic 76.9 MiB file containing 240,000 timed points parsed and calculated in approximately 0.42 seconds on the development machine. This is not a phone benchmark or a guarantee for real exports; file layout and hardware affect time and memory.
+Validated with 23 automated tests and the demo import → calculate → review workflow in Chrome. A synthetic 76.9 MiB file containing 240,000 timed points parsed and calculated in approximately 0.42 seconds on the development machine. This is not a phone benchmark or a guarantee for real exports; file layout and hardware affect time and memory.
 
 ## Develop
 
@@ -169,6 +169,7 @@ The former design preview B is now the app at the site root. `/preview-a/` and `
 - Compatibility: like the monthly form, the English PDF is an image, so its text cannot be selected or searched.
 - Monthly form: all 30 rows stay. Cells that are not counted are shaded with diagonal lines: unselected days (Shabbos), Friday's later sedarim when only the first counts, and ל in a 29-day month. A plain blank cell now only means no attendance was found. Days of the month outside the chosen dates stay blank.
 - Phones: the step number sits beside each heading instead of in its own column with a line, and the side margins are narrower, so time blocks, day rows and buttons use the full width.
+- Fix: CSV files began with an invisible marker (byte-order mark) that some apps show as "ï»¿" with stray quotes in the first cell. It is now left out unless the file contains non-English text such as Hebrew block names (where Excel needs it), and times use a plain space before AM/PM.
 - **Map search:** the box at the top of the map now searches addresses with OpenStreetMap's Nominatim when you tap Go (it still accepts pasted coordinates and Google Maps links). Only the typed words, the visible map area (to favour nearby results) and, as with any website, your IP address are sent; never history, results or names. No search-as-you-type, at most one search per second, results cached for the page. Needs the website and internet, like the street map.
 - Radius is shown and entered in feet (map, step 2 summary, and Enter coordinates). Saved settings still store meters, so earlier settings keep working; the GPS uncertainty limit under Advanced settings stays in meters, as Google reports it. Demo data always uses New York time, which it was recorded in.
 - **Kollel Menachem preset** in step 2: a 19 m (62 ft) circle at 40.66863, -73.94208 (Kingston Ave & Union St), as placed on the map by a kollel member. Saved settings from the earlier estimated pin are moved to it. Choosing Kollel mode with no place set selects it. The street map now opens on Kollel Menachem (or, in Regular hours mode, on the most visited place in your file) instead of a zoomed-out view of Brooklyn.

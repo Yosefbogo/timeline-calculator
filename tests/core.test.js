@@ -35,3 +35,4 @@ for(const [n,t] of [[15,'ט״ו'],[16,'ט״ז'],[30,'ל׳'],[28,'כ״ח'],[5784,
 const m=K.hebrewMonth('2026-12-05');assert.equal(m.start,'2026-11-11');assert.equal(m.end,'2026-12-10');assert.equal(m.days.length,30);assert.equal(m.label,'כסלו ה׳תשפ״ז');
 assert.equal(K.hebrewDate('2024-03-10').monthHe,'אדר א׳');
 assert.deepEqual(K.hebrewMonthsBetween('2026-11-20','2026-12-15').map(x=>x.month),['Kislev','Tevet'])});
+test('CSV starts with the Day header, no byte-order mark unless non-ASCII text needs it',()=>{const row=run([visit('08:00','09:00')]).rows[0];const csv=K.csv([row],'America/New_York');assert.ok(csv.startsWith('"Day"'));assert.ok(!/[^\x00-\x7f]/.test(csv));const heb=K.csv([row],'America/New_York',false,['חסידות','Nigla Aleph','Nigla Beis']);assert.ok(heb.startsWith('\ufeff"Day"'))});
