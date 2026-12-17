@@ -771,7 +771,7 @@ details.adv{margin-top:18px}details.adv summary{cursor:pointer;list-style:none;f
 <div class="stepHead"><div class="kick">Your place</div><button id="clearPlace" class="linkBtn clearBtn hidden" type="button">Clear</button><button class="linkBtn change" data-open="2">Change</button></div><div class="summary" id="sum2"></div>
 <div class="stepBody"><div class="kick stepKick">STEP 2 OF 4</div><h1>Where should time count?</h1>
 <button id="openMap" class="placeCard" aria-describedby="placeSub"><span class="placeIcon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><span class="placeText"><b id="placeTitle">Choose on map</b><small id="placeSub">Tap your building on a street map</small></span><span class="placeGo" id="placeGo"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
-<div class="placeList presetList"><button id="coloPreset" type="button" class="placeRow"><span class="dot"></span><span><b>COLO</b><small>Kingston Ave &amp; Union St, northeast corner building</small></span></button></div>
+<div class="placeList presetList"><button id="kmPreset" type="button" class="placeRow"><span class="dot"></span><span><b>Kollel Menachem</b><small>Kingston Ave &amp; Union St, 21 m circle</small></span></button></div>
 <div id="placeWrap" class="hidden"><div class="lbl">Or a frequent place in your Timeline</div><div id="placeList" class="placeList"></div><select id="place" class="hidden" aria-hidden="true" tabindex="-1"></select></div>
 <details class="more"><summary>Enter coordinates instead</summary><div><div class="pair"><div><label class="field" for="lat">Latitude</label><input id="lat" class="txt" type="number" step="any" placeholder="40.67000" min="-90" max="90"></div><div><label class="field" for="lon">Longitude</label><input id="lon" class="txt" type="number" step="any" placeholder="-73.94000" min="-180" max="180"></div></div><label class="field" for="radius">Radius (meters)</label><input id="radius" class="txt" type="number" value="20" min="1"></div></details>
 </div></div></section>
@@ -950,7 +950,7 @@ const sameBlocks=(a,b)=>a.length===b.length&&a.every((x,i)=>x.name===b[i].name&&
 let mode='hours',uiReady=false;
 function setMode(m,fill){m=m==='kollel'?'kollel':'hours';const changed=m!==mode;mode=m;const k=mode==='kollel';
 document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.mode===mode)));
-if(fill&&changed){if(k){drawSchedules(KOLLEL_BLOCKS.map(b=>({...b})));$('fridayMorningOnly').checked=true;$('timezone').value='America/New_York';setFormSettings(KOLLEL_FORM);if(!hasLocation())useColo(true)}else if(sameBlocks(config().schedule,KOLLEL_BLOCKS)){drawSchedules(DEFAULT_BLOCKS.map(b=>({...b})));$('fridayMorningOnly').checked=false}}
+if(fill&&changed){if(k){drawSchedules(KOLLEL_BLOCKS.map(b=>({...b})));$('fridayMorningOnly').checked=true;$('timezone').value='America/New_York';setFormSettings(KOLLEL_FORM);if(!hasLocation())useKM(true)}else if(sameBlocks(config().schedule,KOLLEL_BLOCKS)){drawSchedules(DEFAULT_BLOCKS.map(b=>({...b})));$('fridayMorningOnly').checked=false}}
 const d=$('downloads');if(d){if(k)d.append($('printForm'),$('sheetCsv'),$('detailCsv'),$('plainPdf'));else d.append($('sheetCsv'),$('plainPdf'),$('detailCsv'),$('printForm'));
 $('printForm').classList.toggle('hidden',!k);$('plainPdf').classList.toggle('hidden',k);$('sheetCsv').classList.toggle('pri',!k);$('sheetCsv').textContent=k?'Download sheet CSV':'Download CSV';
 $('formNameLabel').textContent=k?'Your name on the form (שם)':'Name on the report';$('formNameHint').textContent=k?'Printed next to שם on the monthly form. Saved on this device.':'Optional. Printed at the top of the PDF. Saved on this device.';$('formDetails').classList.toggle('hidden',!k)}
@@ -980,12 +980,12 @@ function setBusy(b){$('file').disabled=$('demo').disabled=b;updateUI()}
 function showFile(label){fileLabel=label||'';$('uploadBox').classList.toggle('hidden',!!label);$('fileCard').classList.toggle('hidden',!label);$('fileName').textContent=label||'';if(!label){$('file').value=''}}
 function load(file,demo,label){loaded=false;invalidate();showFile(label);$('fileCard').classList.add('loading');$('fileIcon').textContent='…';$('fileInfo').textContent='Reading on your device…';setBusy(true);newWorker();worker.postMessage({type:'load',file,demo})}
 function refreshArea(){const rect=areaMode==='rectangle'&&selectionBounds,set=hasLocation();$('radius').disabled=!!rect;
-$('coloPreset')?.classList.toggle('on',isColo());let title='Choose on map',sub='Tap your building on a street map';
-if(rect&&isColo()){title='COLO';sub='Kingston Ave & Union St, northeast corner building'}
+$('kmPreset')?.classList.toggle('on',isKM());let title='Choose on map',sub='Tap your building on a street map';
+if(isKM()){title='Kollel Menachem';sub='21 m around Kingston Ave & Union St'}
 else if(rect){const b=selectionBounds,midLat=(b.south+b.north)/2,midLon=(b.west+b.east)/2;const w=Kollel.distance({lat:midLat,lon:b.west},{lat:midLat,lon:b.east}),h=Kollel.distance({lat:b.south,lon:midLon},{lat:b.north,lon:midLon});title=`Rectangle · about ${Math.round(w)} × ${Math.round(h)} m`;sub=`Centered on ${midLat.toFixed(5)}, ${midLon.toFixed(5)}`}
 else if(set){title=`${Number($('radius').value)||0} m around your pin`;sub=`${Number($('lat').value).toFixed(5)}, ${Number($('lon').value).toFixed(5)}`}
 $('placeTitle').textContent=title;$('placeSub').textContent=sub;$('openMap').classList.toggle('set',set);$('clearPlace').classList.toggle('hidden',!set);$('placeGo').innerHTML=set?'Edit':ICON.chev;$('sum2').textContent=set?`${title}, ${sub}`:'No location chosen yet.';
-for(const row of document.querySelectorAll('.placeRow'))row.classList.toggle('on',!rect&&set&&Math.abs(row._p.lat-Number($('lat').value))<1e-6&&Math.abs(row._p.lon-Number($('lon').value))<1e-6);updateUI()}
+for(const row of document.querySelectorAll('#placeList .placeRow'))row.classList.toggle('on',!rect&&set&&Math.abs(row._p.lat-Number($('lat').value))<1e-6&&Math.abs(row._p.lon-Number($('lon').value))<1e-6);updateUI()}
 for(const id of ['lat','lon'])$(id).addEventListener('change',()=>{areaMode='circle';selectionBounds=null;refreshArea()});
 $('radius').addEventListener('input',refreshArea);
 for(const id of ['lat','lon'])$(id).addEventListener('paste',e=>{const c=Kollel.parseLocation(e.clipboardData?.getData('text'));if(!c)return;e.preventDefault();$('lat').value=c.lat;$('lon').value=c.lon;areaMode='circle';selectionBounds=null;refreshArea();invalidate();status('Pasted coordinates filled in latitude and longitude.')});
@@ -994,7 +994,7 @@ window.mapCompact=true;
 // With a free MapTiler key (restricted to the site's address): MapTiler Streets plus a Map / Satellite switch.
 const MAPTILER_KEY='';
 if(MAPTILER_KEY){const k=encodeURIComponent(MAPTILER_KEY),attr='<a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener">&copy; MapTiler</a> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">&copy; OpenStreetMap contributors</a>';
-window.mapTileLayers=[{name:'Map',url:'https://api.maptiler.com/maps/streets-v2/256/{z}/{x}/{y}.png?key='+k,attribution:attr},{name:'Satellite',url:'https://api.maptiler.com/maps/satellite/256/{z}/{x}/{y}.jpg?key='+k,attribution:attr}]}let topPlace=null;window.mapDefaultView=()=>topPlace?{center:[topPlace.lat,topPlace.lon],zoom:16}:null;
+window.mapTileLayers=[{name:'Map',url:'https://api.maptiler.com/maps/streets-v2/256/{z}/{x}/{y}.png?key='+k,attribution:attr},{name:'Satellite',url:'https://api.maptiler.com/maps/satellite/256/{z}/{x}/{y}.jpg?key='+k,attribution:attr}]}let topPlace=null;window.mapDefaultView=()=>topPlace&&mode!=='kollel'?{center:[topPlace.lat,topPlace.lon],zoom:16}:{center:[kmPlace().lat,kmPlace().lon],zoom:17};
 // Map loads only on explicit request. No Timeline points are displayed or transmitted.
 let pickerMap=null,pickerLayers=null,draftPin=null,draftBounds=null,firstCorner=null,previewRect=null,lastEdited='pin';
 const SELECTION_STYLE={color:'#173f38',weight:2,fillOpacity:.18,interactive:false};
@@ -1284,12 +1284,12 @@ const box=$('uploadBox');box.ondragover=e=>{e.preventDefault();box.classList.add
 $('demo').onclick=()=>{isDemo=true;const c=config();c.lat=40.67;c.lon=-73.94;c.radius=20;c.areaMode='circle';c.bounds=null;c.from='2026-11-02';c.to='2026-11-06';apply(c);open[2]=false;const v=(d,s,e)=>({startTime:`2026-11-${d}T${s}:00-05:00`,endTime:`2026-11-${d}T${e}:00-05:00`,visit:{topCandidate:{placeLocation:'geo:40.67,-73.94',semanticType:'Demo Location'}}});load(null,{semanticSegments:[v('02','08:12','14:16'),v('02','15:10','16:00'),v('02','16:15','19:05'),v('03','08:00','10:10'),v('03','11:20','13:50'),v('04','08:05','14:20'),v('06','08:00','10:15')]},'Demo data')};
 function placeName(n){const t=String(n||'');if(/HOME/i.test(t))return 'Home';if(/WORK/i.test(t))return 'Work';if(!t||/^(UNKNOWN|Timeline place|Demo Location)$/i.test(t))return 'Frequent place';return /^[A-Z_]+$/.test(t)?t.charAt(0)+t.slice(1).toLowerCase().replaceAll('_',' '):t}
 var filePlaces=[];function showPlaces(places){filePlaces=places;topPlace=places[0]||null;$('placeList').replaceChildren(...places.slice(0,3).map(p=>{const row=el('button',{type:'button',class:'placeRow'},el('span',{class:'dot'}),el('span',{},el('b',{textContent:placeName(p.name)}),el('small',{textContent:`${p.count} visit${p.count===1?'':'s'} · ${p.lat.toFixed(4)}, ${p.lon.toFixed(4)}`})));row._p=p;row.onclick=()=>{$('place').replaceChildren(new Option('',JSON.stringify(p)));$('place').value=JSON.stringify(p);$('place').onchange()};return row}));$('placeWrap').classList.toggle('hidden',!places.length);refreshArea()}
-// COLO: the rectangle building on the northeast corner of Kingston Ave and Union St, Crown Heights.
+// Kollel Menachem, Kingston Ave & Union St, Crown Heights: a 21 m circle on the building at the northeast corner.
 // Function declarations (hoisted): refreshArea runs while saved settings load, before this point.
-function coloBounds(){return {south:40.66845,north:40.66880,west:-73.94180,east:-73.94135}}
-function isColo(){const C=coloBounds();return areaMode==='rectangle'&&!!selectionBounds&&['south','north','west','east'].every(k=>Math.abs(selectionBounds[k]-C[k])<1e-7)}
-function useColo(quiet){const C=coloBounds();areaMode='rectangle';selectionBounds=C;$('lat').value=((C.south+C.north)/2).toFixed(7);$('lon').value=((C.west+C.east)/2).toFixed(7);refreshArea();invalidate();open[2]=false;updateUI();if(!quiet)status('COLO selected: the building at Kingston Ave & Union St.')}
-$('coloPreset').onclick=()=>useColo();
+function kmPlace(){return {lat:40.66876,lon:-73.94163,radius:21}}
+function isKM(){const K=kmPlace();return areaMode==='circle'&&hasLocation()&&Math.abs(Number($('lat').value)-K.lat)<1e-6&&Math.abs(Number($('lon').value)-K.lon)<1e-6&&Number($('radius').value)===K.radius}
+function useKM(quiet){const K=kmPlace();areaMode='circle';selectionBounds=null;$('lat').value=K.lat;$('lon').value=K.lon;$('radius').value=K.radius;refreshArea();invalidate();open[2]=false;updateUI();if(!quiet)status('Kollel Menachem selected.')}
+$('kmPreset').onclick=()=>useKM();
 $('place').onchange=()=>{if(!$('place').value)return;const p=JSON.parse($('place').value);$('lat').value=p.lat;$('lon').value=p.lon;areaMode='circle';selectionBounds=null;refreshArea();invalidate();open[2]=false;updateUI();status('Place selected from your file.')};
 // A small circle can miss visits that Google recorded a few meters away (it stores the place's own point, not where you tapped).
 function nearMissHint(){if(!result||result.rows.some(r=>r.minutes>0)||areaMode==='rectangle'||!hasLocation())return;const pin={lat:Number($('lat').value),lon:Number($('lon').value)},radius=Number($('radius').value)||0;
