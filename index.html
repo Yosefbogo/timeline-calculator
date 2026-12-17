@@ -723,6 +723,7 @@ dialog#editor{border:0;border-radius:20px;width:min(100vw,560px);max-width:100vw
 .mapTop{position:absolute;z-index:1001;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 12px 0;display:flex;gap:8px;max-width:760px;margin:auto}.fab{width:48px;height:48px;border-radius:14px;background:#fff;border:0;box-shadow:0 2px 10px #0003;font-size:19px;font-weight:700;flex:none;display:grid;place-items:center}.fab:disabled{opacity:.5}
 .mapStyle{position:absolute;z-index:1001;right:12px;top:calc(68px + env(safe-area-inset-top));display:flex;background:#fff;border-radius:12px;box-shadow:0 2px 10px #0003;padding:3px}.mapStyle button{border:0;background:none;padding:7px 11px;border-radius:9px;font-weight:650;font-size:13px}.mapStyle button[aria-pressed=true]{background:var(--green);color:#fff}
 .mapFind{flex:1;display:flex;min-width:0;background:#fff;border-radius:14px;box-shadow:0 2px 10px #0003;overflow:hidden}.mapFind input{flex:1;border:0;padding:0 12px;font-size:16px;min-width:0;background:none}.mapFind input:focus{outline:0}.mapFind button{border:0;background:none;font-weight:750;padding:0 14px;color:#1f6b55}
+.mapResults{position:absolute;z-index:1002;left:12px;right:12px;top:calc(68px + env(safe-area-inset-top));max-width:736px;margin:auto;background:#fff;border-radius:14px;box-shadow:0 6px 24px #0004;overflow:hidden;max-height:50vh;overflow-y:auto}.mapResults button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 14px;color:var(--ink);font-size:14px;line-height:1.35}.mapResults button b{display:block;font-size:14.5px}.mapResults button small{color:var(--muted);font-size:12px}.mapResults button:focus-visible{outline:2px solid #7fb3a3;outline-offset:-2px}.mapResults p{margin:0;padding:12px 14px;font-size:13px;color:var(--muted)}.mapResults .credit{font-size:11px;padding:7px 14px;color:#7a887d}.mapResults .credit a{color:inherit}
 .mapSheet{position:relative;z-index:1001;margin-top:-20px;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px #0002;padding:10px 18px calc(16px + env(safe-area-inset-bottom))}.mapSheet>*{max-width:560px;margin-left:auto;margin-right:auto}.grab{width:40px;height:5px;border-radius:5px;background:#d5dbd4;margin:0 auto 10px}.sheetHead{display:flex;justify-content:space-between;align-items:center}.sheetHead h2{margin:0;font-size:16px}.sheetHead .linkBtn{min-width:56px}.sheetHead .linkBtn:last-child{text-align:right}.sheetHead .linkBtn:disabled{opacity:.35}@media(pointer:coarse){#mapDialog .leaflet-control-zoom{display:none}}
 #mapMessage{text-align:center;margin:6px 0 12px;min-height:20px;font-size:13px;line-height:1.45;color:var(--muted)}#mapMessage.error,#mapTileNote{color:var(--err)}#mapTileNote{font-size:12px;margin:-4px 0 8px}
 .segmented{display:flex;background:#eef2ec;border-radius:12px;padding:4px}.segmented label{flex:1;margin:0;cursor:pointer}.segmented input{position:absolute;opacity:0;width:1px;height:1px}.segmented span{display:block;text-align:center;padding:9px;font-weight:650;font-size:14px;border-radius:9px;color:var(--green)}.segmented input:checked+span{background:#fff;box-shadow:0 1px 4px #0002}.segmented input:focus-visible+span{outline:3px solid #7fb3a3}
@@ -831,6 +832,7 @@ details.adv{margin-top:18px}details.adv summary{cursor:pointer;list-style:none;f
 <li>Your browser saves your settings (place coordinates, circle size, time blocks, form name and title) so you don't have to re-enter them. <i>Advanced settings → Reset saved settings</i> deletes them. Exported settings files contain your coordinates, never your history.</li>
 <li>The street map loads only when you open it. Map pictures come from OpenStreetMap (or MapTiler, if the site owner enabled it), which see the map area you view and your IP address, as any website would. <i>Use my location</i> asks permission and only moves the map; it is not sent anywhere else.</li>
 <li>Pasted coordinates and Google Maps links are read on your device; Google is not contacted.</li>
+<li><b>Map search.</b> When you type an address in the map and tap <i>Go</i>, only those words are sent to OpenStreetMap's search service (Nominatim), along with your IP address as with any website. Nothing is sent while you type, and your Timeline history, results and name are never included.</li>
 <li>The offline app is a clean copy of this page with none of your data in it. It calculates without internet; the map needs internet.</li></ul></section>
 <section id="g-files"><h3>Supported files</h3><p>Google Timeline exports with <i>semanticSegments</i>, older <i>timelineObjects</i> / placeVisit exports, raw <i>locations</i> (Records.json), <i>rawSignals</i> positions, and record arrays with visits or path points. Other files show an error rather than a made-up result. Very large files need a lot of memory; on a phone that struggles, use a computer.</p></section>
 <section id="g-terms"><h3>Terms</h3><ul>
@@ -842,7 +844,7 @@ details.adv{margin-top:18px}details.adv summary{cursor:pointer;list-style:none;f
 </div></dialog>
 <dialog id="editor"><form id="editForm"><h2 id="editTitle">Review day</h2><p>24-hour times, e.g. <b>15:00-16:00, 16:15-19:00</b>. Empty means none.</p><div id="editFields"></div><label class="field" for="editNotes">Notes</label><textarea id="editNotes"></textarea><p id="editError" role="alert"></p><div class="dialogEnd"><button type="button" id="cancelEdit" class="btn">Cancel</button><button type="submit" class="btn pri">Save & mark reviewed</button></div></form></dialog>
 <dialog id="mapDialog" aria-labelledby="mapTitle"><div id="mapCanvas" aria-label="Location selection map"></div>
-<div class="mapTop"><button id="mapClose" class="fab" aria-label="Close map"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><form id="mapFind" class="mapFind"><input id="mapFindText" autocomplete="off" placeholder="Paste coordinates" aria-label="Coordinates or Google Maps link"><button type="submit">Go</button></form><button id="mapLocate" type="button" class="fab" aria-label="Use my location" title="Use my location"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div><div id="mapStyle" class="mapStyle hidden" role="group" aria-label="Map style"></div>
+<div class="mapTop"><button id="mapClose" class="fab" aria-label="Close map"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><form id="mapFind" class="mapFind"><input id="mapFindText" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search address or paste coordinates" aria-label="Search for an address, or paste coordinates or a Google Maps link"><button type="submit">Go</button></form><button id="mapLocate" type="button" class="fab" aria-label="Use my location" title="Use my location"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div><div id="mapResults" class="mapResults hidden" role="listbox" aria-label="Search results"></div><div id="mapStyle" class="mapStyle hidden" role="group" aria-label="Map style"></div>
 <div class="mapSheet"><div class="grab"></div><div class="sheetHead"><button id="mapCancel" class="linkBtn">Cancel</button><h2 id="mapTitle">Your location</h2><button id="mapRestart" class="linkBtn">Reset</button></div><p id="mapMessage" role="status" aria-live="polite"></p><p id="mapTileNote" class="hidden">Some map tiles could not load. Check your connection, or cancel and enter coordinates instead.</p>
 <div class="segmented" role="radiogroup" aria-label="Selection shape"><label><input type="radio" name="mapShape" value="circle" checked><span>Circle</span></label><label><input type="radio" name="mapShape" value="rectangle"><span>Rectangle</span></label></div>
 <div id="mapRadiusRow" class="mapRadiusRow"><input id="mapRadius" type="range" min="0" max="1000" step="1" value="500" aria-label="Radius"><input id="mapRadiusNumber" type="number" min="3" max="300000" value="66" aria-label="Radius in feet"><span>ft</span></div>
@@ -1000,6 +1002,7 @@ const MAPTILER_KEY='';
 if(MAPTILER_KEY){const k=encodeURIComponent(MAPTILER_KEY),attr='<a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener">&copy; MapTiler</a> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">&copy; OpenStreetMap contributors</a>';
 window.mapTileLayers=[{name:'Map',url:'https://api.maptiler.com/maps/streets-v2/256/{z}/{x}/{y}.png?key='+k,attribution:attr},{name:'Satellite',url:'https://api.maptiler.com/maps/satellite/256/{z}/{x}/{y}.jpg?key='+k,attribution:attr}]}let topPlace=null;window.mapDefaultView=()=>topPlace&&mode!=='kollel'?{center:[topPlace.lat,topPlace.lon],zoom:16}:{center:[kmPlace().lat,kmPlace().lon],zoom:17};
 // Map loads only on explicit request. No Timeline points are displayed or transmitted.
+// Network use: map tiles, and address search (Nominatim) only when the user taps Go.
 let pickerMap=null,pickerLayers=null,draftPin=null,draftBounds=null,firstCorner=null,previewRect=null,lastEdited='pin';
 const SELECTION_STYLE={color:'#173f38',weight:2,fillOpacity:.18,interactive:false};
 const METERS_PER_DEGREE=6371000*Math.PI/180;
@@ -1062,7 +1065,7 @@ tileLayers[0].addTo(pickerMap);
 // Optional Map / Satellite switch when more than one layer is configured.
 const styleSwitch=$('mapStyle');if(styleSwitch&&tileLayers.length>1){styleSwitch.classList.remove('hidden');styleSwitch.replaceChildren(...tileLayers.map((layer,i)=>{const b=document.createElement('button');b.type='button';b.textContent=window.mapTileLayers[i].name;b.setAttribute('aria-pressed',String(i===0));b.onclick=()=>{for(const other of tileLayers)pickerMap.removeLayer(other);layer.addTo(pickerMap);styleSwitch.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};return b}))}
 pickerLayers=L.layerGroup().addTo(pickerMap);
-pickerMap.on('click',e=>{const p=cleanPoint(e.latlng);
+pickerMap.on('click',e=>{if(!$('mapResults').classList.contains('hidden')){hideResults();return}const p=cleanPoint(e.latlng);
 if(mapMode()==='circle'){draftPin=p;lastEdited='pin';paintSelection();if(window.mapCompact&&pickerMap.getZoom()<16)pickerMap.setView(p,17);return}
 if(draftBounds){mapNote('Drag the dots to adjust, or tap Reset to draw again.');return}
 if(!firstCorner){firstCorner=p;paintSelection();return}
@@ -1073,7 +1076,7 @@ pickerMap.on('mousemove',e=>{if(mapMode()!=='rectangle'||!firstCorner||draftBoun
 const hasPin=$('lat').value.trim()!==''&&$('lon').value.trim()!=='';
 draftPin=hasPin?cleanPoint(L.latLng(Number($('lat').value),Number($('lon').value))):null;
 draftBounds=areaMode==='rectangle'&&selectionBounds?{...selectionBounds}:null;firstCorner=null;lastEdited=areaMode==='rectangle'?'rect':'pin';
-$('mapTileNote').classList.add('hidden');setMapMode(areaMode);setMapRadius((Number($('radius').value)||66)/3.28084);$('mapFindText').value='';
+$('mapTileNote').classList.add('hidden');setMapMode(areaMode);setMapRadius((Number($('radius').value)||66)/3.28084);$('mapFindText').value='';hideResults();
 pickerMap.invalidateSize();
 if(draftBounds||draftPin)pickerMap.setView(draftPin||centerOf(draftBounds),17);else{const v=window.mapDefaultView?.();if(v)pickerMap.setView(v.center,v.zoom);else pickerMap.setView([40.67,-73.94],12)}
 paintSelection();requestAnimationFrame(()=>{pickerMap.invalidateSize();zoomToSelection()});
@@ -1087,12 +1090,36 @@ $('mapRadius').oninput=()=>{setMapRadius(sliderToRadius(Number($('mapRadius').va
 $('mapRadiusNumber').oninput=()=>{$('mapRadius').value=radiusToSlider(mapRadius());paintSelection()};
 $('mapRestart').onclick=()=>{if(mapMode()==='rectangle'){draftBounds=null;firstCorner=null}else draftPin=null;paintSelection()};
 $('mapZoomSelection').onclick=zoomToSelection;
-$('mapFind').onsubmit=e=>{e.preventDefault();const c=Kollel.parseLocation($('mapFindText').value);if(!c){mapNote('No coordinates found. Paste e.g. 40.67, -73.94 or a full Google Maps link (short maps.app.goo.gl links don\'t work).',true);return}goTo(L.latLng(c.lat,c.lon),'Moved to the pasted coordinates.')};
+// Address search: OpenStreetMap Nominatim, only when the user taps Go (no search-as-you-type), at most one request
+// per second, results cached for this page, favouring the area on screen. Only the typed words are sent.
+const searchCache=new Map();let lastSearchAt=0,searchSeq=0;
+function hideResults(){$('mapResults').classList.add('hidden');$('mapResults').replaceChildren()}
+function showResults(items,q){const box=$('mapResults'),rows=[];
+if(!items.length)rows.push(Object.assign(document.createElement('p'),{textContent:`No places found for “${q}”. Try a street and cross street, or add the city.`}));
+for(const it of items){const b=document.createElement('button');b.type='button';b.setAttribute('role','option');const parts=it.display_name.split(', ');
+const main=document.createElement('b');main.textContent=parts.slice(0,2).join(', ');const sub=document.createElement('small');sub.textContent=parts.slice(2,5).join(', ');b.append(main,sub);
+b.onclick=()=>{hideResults();goTo(L.latLng(Number(it.lat),Number(it.lon)),'Moved to '+main.textContent+'.')};rows.push(b)}
+const credit=document.createElement('div');credit.className='credit';credit.innerHTML='Search by <a href="https://nominatim.openstreetmap.org/" target="_blank" rel="noopener">Nominatim</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>';rows.push(credit);
+box.replaceChildren(...rows);box.classList.remove('hidden');box.querySelector('button')?.focus({preventScroll:true})}
+async function searchPlaces(q){const b=pickerMap.getBounds(),key=q.toLowerCase();if(searchCache.has(key))return searchCache.get(key);
+const wait=1100-(Date.now()-lastSearchAt);if(wait>0)await new Promise(r=>setTimeout(r,wait));lastSearchAt=Date.now();
+const url='https://nominatim.openstreetmap.org/search?'+new URLSearchParams({q,format:'jsonv2',limit:'5',addressdetails:'0','accept-language':'en',viewbox:[b.getWest(),b.getNorth(),b.getEast(),b.getSouth()].map(x=>x.toFixed(4)).join(',')});
+const res=await fetch(url,{headers:{Accept:'application/json'},referrerPolicy:'strict-origin-when-cross-origin',credentials:'omit'});if(!res.ok)throw Error(res.status===429?'Too many searches. Wait a moment and try again.':'Search is unavailable right now.');
+const items=(await res.json()).filter(it=>isFinite(Number(it.lat))&&isFinite(Number(it.lon)));searchCache.set(key,items);return items}
+$('mapFind').onsubmit=async e=>{e.preventDefault();const text=$('mapFindText').value.trim();hideResults();if(!text)return;
+const c=Kollel.parseLocation(text);if(c){goTo(L.latLng(c.lat,c.lon),'Moved to the pasted coordinates.');return}
+if(/^https?:\/\//i.test(text)){mapNote('That link has no coordinates. Paste a full Google Maps link (short maps.app.goo.gl links don\'t work) or search for the address.',true);return}
+if(text.length<3){mapNote('Type at least 3 letters to search.',true);return}
+const seq=++searchSeq;mapNote('Searching OpenStreetMap…');
+try{const items=await searchPlaces(text);if(seq!==searchSeq||!$('mapDialog').open)return;mapNote(describeSelection());showResults(items,text)}
+catch(err){if(seq===searchSeq)mapNote(err instanceof TypeError?'Search needs an internet connection.':err.message,true)}};
+$('mapFindText').addEventListener('input',()=>{if(!$('mapFindText').value)hideResults()});
+$('mapFindText').addEventListener('keydown',e=>{if(e.key==='Escape')hideResults()});
 $('mapLocate').onclick=()=>{if(!navigator.geolocation){mapNote('This browser cannot provide your location. Pan the map or paste coordinates instead.',true);return}
 mapNote('Finding your location on this device…');$('mapLocate').disabled=true;
 navigator.geolocation.getCurrentPosition(pos=>{$('mapLocate').disabled=false;if($('mapDialog').open)goTo(L.latLng(pos.coords.latitude,pos.coords.longitude),`Located within about ${metersText(pos.coords.accuracy)}. Check that the selection covers your building.`)},
 err=>{$('mapLocate').disabled=false;mapNote(err.code===1?'Location permission was denied. Pan the map or paste coordinates instead.':'Your location could not be found. Pan the map or paste coordinates instead.',true)},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})};
-$('mapCancel').onclick=$('mapClose').onclick=()=>$('mapDialog').close();
+$('mapCancel').onclick=$('mapClose').onclick=()=>{hideResults();$('mapDialog').close()};
 $('mapApply').onclick=()=>{try{const mode=mapMode();let pin=draftPin;
 if(mode==='rectangle'){Kollel.validateArea({areaMode:'rectangle',bounds:draftBounds});pin=centerOf(draftBounds)}else if(!pin)throw Error('Tap the map to select a location first.');
 const radius=Number($('mapRadiusNumber').value);if(mode==='circle'&&!(radius>=3&&radius<=300000))throw Error('Enter a radius between 3 and 300,000 feet.');

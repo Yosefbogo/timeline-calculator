@@ -1,4 +1,5 @@
 // Map loads only on explicit request. No Timeline points are displayed or transmitted.
+// Network use: map tiles, and address search (Nominatim) only when the user taps Go.
 let pickerMap=null,pickerLayers=null,draftPin=null,draftBounds=null,firstCorner=null,previewRect=null,lastEdited='pin';
 const SELECTION_STYLE={color:'#173f38',weight:2,fillOpacity:.18,interactive:false};
 const METERS_PER_DEGREE=6371000*Math.PI/180;
@@ -61,7 +62,7 @@ tileLayers[0].addTo(pickerMap);
 // Optional Map / Satellite switch when more than one layer is configured.
 const styleSwitch=$('mapStyle');if(styleSwitch&&tileLayers.length>1){styleSwitch.classList.remove('hidden');styleSwitch.replaceChildren(...tileLayers.map((layer,i)=>{const b=document.createElement('button');b.type='button';b.textContent=window.mapTileLayers[i].name;b.setAttribute('aria-pressed',String(i===0));b.onclick=()=>{for(const other of tileLayers)pickerMap.removeLayer(other);layer.addTo(pickerMap);styleSwitch.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};return b}))}
 pickerLayers=L.layerGroup().addTo(pickerMap);
-pickerMap.on('click',e=>{const p=cleanPoint(e.latlng);
+pickerMap.on('click',e=>{if(!$('mapResults').classList.contains('hidden')){hideResults();return}const p=cleanPoint(e.latlng);
 if(mapMode()==='circle'){draftPin=p;lastEdited='pin';paintSelection();if(window.mapCompact&&pickerMap.getZoom()<16)pickerMap.setView(p,17);return}
 if(draftBounds){mapNote('Drag the dots to adjust, or tap Reset to draw again.');return}
 if(!firstCorner){firstCorner=p;paintSelection();return}
@@ -72,7 +73,7 @@ pickerMap.on('mousemove',e=>{if(mapMode()!=='rectangle'||!firstCorner||draftBoun
 const hasPin=$('lat').value.trim()!==''&&$('lon').value.trim()!=='';
 draftPin=hasPin?cleanPoint(L.latLng(Number($('lat').value),Number($('lon').value))):null;
 draftBounds=areaMode==='rectangle'&&selectionBounds?{...selectionBounds}:null;firstCorner=null;lastEdited=areaMode==='rectangle'?'rect':'pin';
-$('mapTileNote').classList.add('hidden');setMapMode(areaMode);setMapRadius((Number($('radius').value)||66)/3.28084);$('mapFindText').value='';
+$('mapTileNote').classList.add('hidden');setMapMode(areaMode);setMapRadius((Number($('radius').value)||66)/3.28084);$('mapFindText').value='';hideResults();
 pickerMap.invalidateSize();
 if(draftBounds||draftPin)pickerMap.setView(draftPin||centerOf(draftBounds),17);else{const v=window.mapDefaultView?.();if(v)pickerMap.setView(v.center,v.zoom);else pickerMap.setView([40.67,-73.94],12)}
 paintSelection();requestAnimationFrame(()=>{pickerMap.invalidateSize();zoomToSelection()});
@@ -86,12 +87,36 @@ $('mapRadius').oninput=()=>{setMapRadius(sliderToRadius(Number($('mapRadius').va
 $('mapRadiusNumber').oninput=()=>{$('mapRadius').value=radiusToSlider(mapRadius());paintSelection()};
 $('mapRestart').onclick=()=>{if(mapMode()==='rectangle'){draftBounds=null;firstCorner=null}else draftPin=null;paintSelection()};
 $('mapZoomSelection').onclick=zoomToSelection;
-$('mapFind').onsubmit=e=>{e.preventDefault();const c=Kollel.parseLocation($('mapFindText').value);if(!c){mapNote('No coordinates found. Paste e.g. 40.67, -73.94 or a full Google Maps link (short maps.app.goo.gl links don\'t work).',true);return}goTo(L.latLng(c.lat,c.lon),'Moved to the pasted coordinates.')};
+// Address search: OpenStreetMap Nominatim, only when the user taps Go (no search-as-you-type), at most one request
+// per second, results cached for this page, favouring the area on screen. Only the typed words are sent.
+const searchCache=new Map();let lastSearchAt=0,searchSeq=0;
+function hideResults(){$('mapResults').classList.add('hidden');$('mapResults').replaceChildren()}
+function showResults(items,q){const box=$('mapResults'),rows=[];
+if(!items.length)rows.push(Object.assign(document.createElement('p'),{textContent:`No places found for “${q}”. Try a street and cross street, or add the city.`}));
+for(const it of items){const b=document.createElement('button');b.type='button';b.setAttribute('role','option');const parts=it.display_name.split(', ');
+const main=document.createElement('b');main.textContent=parts.slice(0,2).join(', ');const sub=document.createElement('small');sub.textContent=parts.slice(2,5).join(', ');b.append(main,sub);
+b.onclick=()=>{hideResults();goTo(L.latLng(Number(it.lat),Number(it.lon)),'Moved to '+main.textContent+'.')};rows.push(b)}
+const credit=document.createElement('div');credit.className='credit';credit.innerHTML='Search by <a href="https://nominatim.openstreetmap.org/" target="_blank" rel="noopener">Nominatim</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>';rows.push(credit);
+box.replaceChildren(...rows);box.classList.remove('hidden');box.querySelector('button')?.focus({preventScroll:true})}
+async function searchPlaces(q){const b=pickerMap.getBounds(),key=q.toLowerCase();if(searchCache.has(key))return searchCache.get(key);
+const wait=1100-(Date.now()-lastSearchAt);if(wait>0)await new Promise(r=>setTimeout(r,wait));lastSearchAt=Date.now();
+const url='https://nominatim.openstreetmap.org/search?'+new URLSearchParams({q,format:'jsonv2',limit:'5',addressdetails:'0','accept-language':'en',viewbox:[b.getWest(),b.getNorth(),b.getEast(),b.getSouth()].map(x=>x.toFixed(4)).join(',')});
+const res=await fetch(url,{headers:{Accept:'application/json'},referrerPolicy:'strict-origin-when-cross-origin',credentials:'omit'});if(!res.ok)throw Error(res.status===429?'Too many searches. Wait a moment and try again.':'Search is unavailable right now.');
+const items=(await res.json()).filter(it=>isFinite(Number(it.lat))&&isFinite(Number(it.lon)));searchCache.set(key,items);return items}
+$('mapFind').onsubmit=async e=>{e.preventDefault();const text=$('mapFindText').value.trim();hideResults();if(!text)return;
+const c=Kollel.parseLocation(text);if(c){goTo(L.latLng(c.lat,c.lon),'Moved to the pasted coordinates.');return}
+if(/^https?:\/\//i.test(text)){mapNote('That link has no coordinates. Paste a full Google Maps link (short maps.app.goo.gl links don\'t work) or search for the address.',true);return}
+if(text.length<3){mapNote('Type at least 3 letters to search.',true);return}
+const seq=++searchSeq;mapNote('Searching OpenStreetMap…');
+try{const items=await searchPlaces(text);if(seq!==searchSeq||!$('mapDialog').open)return;mapNote(describeSelection());showResults(items,text)}
+catch(err){if(seq===searchSeq)mapNote(err instanceof TypeError?'Search needs an internet connection.':err.message,true)}};
+$('mapFindText').addEventListener('input',()=>{if(!$('mapFindText').value)hideResults()});
+$('mapFindText').addEventListener('keydown',e=>{if(e.key==='Escape')hideResults()});
 $('mapLocate').onclick=()=>{if(!navigator.geolocation){mapNote('This browser cannot provide your location. Pan the map or paste coordinates instead.',true);return}
 mapNote('Finding your location on this device…');$('mapLocate').disabled=true;
 navigator.geolocation.getCurrentPosition(pos=>{$('mapLocate').disabled=false;if($('mapDialog').open)goTo(L.latLng(pos.coords.latitude,pos.coords.longitude),`Located within about ${metersText(pos.coords.accuracy)}. Check that the selection covers your building.`)},
 err=>{$('mapLocate').disabled=false;mapNote(err.code===1?'Location permission was denied. Pan the map or paste coordinates instead.':'Your location could not be found. Pan the map or paste coordinates instead.',true)},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})};
-$('mapCancel').onclick=$('mapClose').onclick=()=>$('mapDialog').close();
+$('mapCancel').onclick=$('mapClose').onclick=()=>{hideResults();$('mapDialog').close()};
 $('mapApply').onclick=()=>{try{const mode=mapMode();let pin=draftPin;
 if(mode==='rectangle'){Kollel.validateArea({areaMode:'rectangle',bounds:draftBounds});pin=centerOf(draftBounds)}else if(!pin)throw Error('Tap the map to select a location first.');
 const radius=Number($('mapRadiusNumber').value);if(mode==='circle'&&!(radius>=3&&radius<=300000))throw Error('Enter a radius between 3 and 300,000 feet.');
