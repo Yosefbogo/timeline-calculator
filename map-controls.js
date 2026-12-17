@@ -4,16 +4,17 @@ const SELECTION_STYLE={color:'#173f38',weight:2,fillOpacity:.18,interactive:fals
 const METERS_PER_DEGREE=6371000*Math.PI/180;
 function mapMode(){return document.querySelector('input[name=mapShape]:checked').value}
 function setMapMode(mode){document.querySelector(`input[name=mapShape][value="${mode}"]`).checked=true}
-function mapRadius(){const r=Number($('mapRadiusNumber').value);return r>0?r:20}
-// The slider is logarithmic (positions 0–1000): 4 m at the left, 20 m in the middle, 100 m at the right.
+// The radius box shows feet; everything else works in meters.
+function mapRadius(){const f=Number($('mapRadiusNumber').value);return f>0?f/3.28084:20}
+// The slider is logarithmic (positions 0–1000): 4 m (13 ft) at the left, 20 m (66 ft) in the middle, 100 m (328 ft) at the right.
 // Fine control for building-sized circles; larger radii can still be typed or dragged on the map.
 const SLIDER_MIN=4,SLIDER_SPAN=25;
 const radiusToSlider=r=>Math.round(Math.max(0,Math.min(1000,Math.log(r/SLIDER_MIN)/Math.log(SLIDER_SPAN)*1000)));
-const sliderToRadius=p=>Math.round(SLIDER_MIN*SLIDER_SPAN**(p/1000));
-function setMapRadius(r){r=Math.max(1,Math.min(100000,Math.round(r)));$('mapRadiusNumber').value=r;$('mapRadius').value=radiusToSlider(r)}
+const sliderToRadius=p=>SLIDER_MIN*SLIDER_SPAN**(p/1000);
+function setMapRadius(r){r=Math.max(1,Math.min(100000,r));$('mapRadiusNumber').value=Math.round(r*3.28084);$('mapRadius').value=radiusToSlider(r)}
 function cleanPoint(p){return L.latLng(Math.max(-85,Math.min(85,p.lat)),((p.lng+180)%360+360)%360-180)}
 function mapNote(text,error=false){$('mapMessage').textContent=text;$('mapMessage').classList.toggle('error',error)}
-function metersText(m){return m>=1000?(m/1000).toFixed(m>=10000?0:1)+' km':Math.round(m)+' m'}
+function metersText(m){const ft=m*3.28084;return ft>=5280?(ft/5280).toFixed(ft>=52800?0:1)+' mi':Math.round(ft)+' ft'}
 function makeBounds(a,b){return {south:Math.min(a.lat,b.lat),north:Math.max(a.lat,b.lat),west:Math.min(a.lng,b.lng),east:Math.max(a.lng,b.lng)}}
 function boundsOf(b){return L.latLngBounds([b.south,b.west],[b.north,b.east])}
 function centerOf(b){return L.latLng((b.south+b.north)/2,(b.west+b.east)/2)}
@@ -71,7 +72,7 @@ pickerMap.on('mousemove',e=>{if(mapMode()!=='rectangle'||!firstCorner||draftBoun
 const hasPin=$('lat').value.trim()!==''&&$('lon').value.trim()!=='';
 draftPin=hasPin?cleanPoint(L.latLng(Number($('lat').value),Number($('lon').value))):null;
 draftBounds=areaMode==='rectangle'&&selectionBounds?{...selectionBounds}:null;firstCorner=null;lastEdited=areaMode==='rectangle'?'rect':'pin';
-$('mapTileNote').classList.add('hidden');setMapMode(areaMode);setMapRadius(Number($('radius').value)||20);$('mapFindText').value='';
+$('mapTileNote').classList.add('hidden');setMapMode(areaMode);setMapRadius((Number($('radius').value)||66)/3.28084);$('mapFindText').value='';
 pickerMap.invalidateSize();
 if(draftBounds||draftPin)pickerMap.setView(draftPin||centerOf(draftBounds),17);else{const v=window.mapDefaultView?.();if(v)pickerMap.setView(v.center,v.zoom);else pickerMap.setView([40.67,-73.94],12)}
 paintSelection();requestAnimationFrame(()=>{pickerMap.invalidateSize();zoomToSelection()});
@@ -93,6 +94,6 @@ err=>{$('mapLocate').disabled=false;mapNote(err.code===1?'Location permission wa
 $('mapCancel').onclick=$('mapClose').onclick=()=>$('mapDialog').close();
 $('mapApply').onclick=()=>{try{const mode=mapMode();let pin=draftPin;
 if(mode==='rectangle'){Kollel.validateArea({areaMode:'rectangle',bounds:draftBounds});pin=centerOf(draftBounds)}else if(!pin)throw Error('Tap the map to select a location first.');
-const radius=Number($('mapRadiusNumber').value);if(mode==='circle'&&!(radius>0&&radius<=100000))throw Error('Enter a radius between 1 and 100,000 meters.');
+const radius=Number($('mapRadiusNumber').value);if(mode==='circle'&&!(radius>=3&&radius<=300000))throw Error('Enter a radius between 3 and 300,000 feet.');
 areaMode=mode;selectionBounds=mode==='rectangle'?{...draftBounds}:null;$('lat').value=pin.lat.toFixed(7);$('lon').value=pin.lng.toFixed(7);if(mode==='circle')$('radius').value=radius;
 refreshArea();invalidate();status(loaded?'Area selected. Calculate hours to use it.':'Area selected. Choose your Timeline file, then calculate hours.');$('mapDialog').close()}catch(e){mapNote(e.message,true)}};
