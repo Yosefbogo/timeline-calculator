@@ -168,3 +168,4 @@ The former design preview B is now the app at the site root. `/preview-a/` and `
 - Fix: when a custom date range or month was saved, saved time blocks and days were not restored on reload.
 - Compatibility: like the monthly form, the English PDF is an image, so its text cannot be selected or searched.
 - Monthly form: all 30 rows stay. Cells that are not counted are shaded with diagonal lines: unselected days (Shabbos), Friday's later sedarim when only the first counts, and ל in a 29-day month. A plain blank cell now only means no attendance was found. Days of the month outside the chosen dates stay blank.
+- Phones: the step number sits beside each heading instead of in its own column with a line, and the side margins are narrower, so time blocks, day rows and buttons use the full width.
