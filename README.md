@@ -171,6 +171,9 @@ The former design preview B is now the app at the site root. `/preview-a/` and `
 
 ### 2.4.0 — Kollel Menachem preset, map search, feet
 
+- Fix: choosing Kollel Menachem in the first-visit pop-up (or switching mode, or tapping the preset) was not saved, so it was lost on the next visit. These choices are now saved right away (settings only, never history; not for demo data).
+- The dates menu now comes after the Regular hours / Kollel choice, since that choice decides whether it lists English or Hebrew months; switching mode clears the dates so they are chosen again.
+- The first-visit pop-up is centered on every screen, blurs the page behind it, and must be answered (Escape or Back brings it back).
 - **First visit:** a short pop-up asks whether you're using the app for Kollel Menachem or regular hours. Kollel Menachem sets up the sedarim, the place and the Hebrew form in one tap. It appears once per device and never for people who already have saved settings.
 - Phones: the step number sits beside each heading instead of in its own column with a line, and the side margins are narrower, so time blocks, day rows and buttons use the full width.
 - Cleaner download names. Kollel mode: `kollel-Cheshvan.pdf`, `kollel-Cheshvan.csv`, `kollel-Cheshvan-intervals.csv` (several months: `kollel-Tishrei-Cheshvan`; more than three: `kollel-Teves-to-Kislev`). Regular hours: `hours-November-2026` for a whole month, otherwise e.g. `hours-Nov-2-6-2026` or `hours-Nov-28-to-Dec-3-2026`. Demo files end in `-demo`.
