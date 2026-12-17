@@ -11,6 +11,18 @@ setFormSettings({});
 for(const id of formIds)if($(id))$(id).addEventListener('input',()=>setFormSettings({[id]:$(id).value}));
 // '8:12–9:00 AM': the shared AM/PM is written once.
 function timeRange(x,y,tz){const a=Kollel.timeText(x,tz),b=Kollel.timeText(y,tz),m=/\s(AM|PM)$/,sa=a.match(m),sb=b.match(m);return (sa&&sb&&sa[1]===sb[1]?a.replace(m,''):a)+'–'+b}
+// Download names. Kollel: kollel-Cheshvan(.pdf/.csv), or kollel-Tishrei-Cheshvan across months.
+// Regular: hours-November-2026 for a whole month, otherwise hours-Nov-2-6-2026 / hours-Nov-28-to-Dec-3-2026.
+const MONTH_EN={'Tishri':'Tishrei','Heshvan':'Cheshvan','Kislev':'Kislev','Tevet':'Teves','Shevat':'Shvat','Adar':'Adar','Adar I':'Adar-I','Adar II':'Adar-II','Nisan':'Nissan','Iyar':'Iyar','Sivan':'Sivan','Tamuz':'Tammuz','Av':'Menachem-Av','Elul':'Elul'};
+function fileName(ext,extra){const f=result.from,t=result.to,tail=(extra?'-'+extra:'')+(isDemo?'-demo':'')+'.'+ext;
+if(activeConfig.mode==='kollel'&&Kollel.hebrewSupported()){const ms=[...new Set(Kollel.hebrewMonthsBetween(f,t).map(m=>MONTH_EN[m.month]||String(m.month).replace(/\s+/g,'-')))];return 'kollel-'+(ms.length>3?ms[0]+'-to-'+ms.at(-1):ms.join('-'))+tail}
+const d=k=>new Date(k+'T12:00Z'),fm=(k,o)=>new Intl.DateTimeFormat('en-US',{timeZone:'UTC',...o}).format(d(k)),[fy,fmo,fd]=f.split('-').map(Number),[ty,tmo,td]=t.split('-').map(Number);
+const lastDay=new Date(Date.UTC(ty,tmo,0)).getUTCDate(),mon=k=>fm(k,{month:'short'});let span;
+if(fy===ty&&fmo===tmo&&fd===1&&td===lastDay)span=fm(f,{month:'long'})+'-'+fy;
+else if(fy===ty&&fmo===tmo)span=mon(f)+'-'+fd+(td!==fd?'-'+td:'')+'-'+fy;
+else if(fy===ty)span=`${mon(f)}-${fd}-to-${mon(t)}-${td}-${fy}`;
+else span=`${mon(f)}-${fd}-${fy}-to-${mon(t)}-${td}-${ty}`;
+return 'hours-'+span+tail}
 function h12(hhmm){const [h,m]=hhmm.split(':').map(Number);return `${h%12||12}:${String(m).padStart(2,'0')}`}
 function shortTime(t,tz){const p=Kollel.parts(t,tz);return h12(p.hour+':'+p.minute)}
 function hebrewLabel(key){try{return Kollel.hebrewSupported()?Kollel.hebrewDate(key).text:''}catch{return ''}}
@@ -99,7 +111,7 @@ async function downloadHebrewForm(){if(pdfBusy)return;try{if(!result)throw Error
 pdfBusy=true;status('Making your PDF…');const res=result,cfg=activeConfig,f=formSettings(),rows=new Map(res.rows.map(r=>[r.date,r]));
 const blocks=cfg.schedule.map((s,i)=>({...s,i})).filter(s=>s.enabled),images=[];
 for(const m of Kollel.hebrewMonthsBetween(res.from,res.to)){const cv=drawFormPage(m,rows,blocks,f,cfg.timezone,isDemo,cfg);images.push(await canvasImage(cv));cv.width=cv.height=0}
-const blob=buildPdf(images,PW*SC,PH*SC,PW,PH),url=URL.createObjectURL(blob),a=Object.assign(document.createElement('a'),{href:url,download:`monthly-form-${res.from}-to-${res.to}${isDemo?'-demo':''}.pdf`});
+const blob=buildPdf(images,PW*SC,PH*SC,PW,PH),url=URL.createObjectURL(blob),a=Object.assign(document.createElement('a'),{href:url,download:fileName('pdf')});
 document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);status(`PDF downloaded: ${images.length} page${images.length===1?'':'s'}.`)}
 catch(e){status(e.message,true)}finally{pdfBusy=false}}
 if($('printForm'))$('printForm').onclick=downloadHebrewForm;
@@ -141,7 +153,7 @@ if(demo){g.save();g.translate(RW/2,RH2/2);g.rotate(-.5);text('DEMO · FICTIONAL 
 return cv})}
 async function downloadPlainReport(){if(pdfBusy)return;try{if(!result)throw Error('Calculate hours first.');pdfBusy=true;status('Making your PDF…');
 const res=result,images=[];for(const cv of drawReportPages(res,activeConfig,formSettings(),isDemo)){images.push(await canvasImage(cv));cv.width=cv.height=0}
-const blob=buildPdf(images,RW*SC,RH2*SC,RW,RH2),url=URL.createObjectURL(blob),a=Object.assign(document.createElement('a'),{href:url,download:`${isDemo?'DEMO-':''}hours-report-${res.from}-to-${res.to}.pdf`});
+const blob=buildPdf(images,RW*SC,RH2*SC,RW,RH2),url=URL.createObjectURL(blob),a=Object.assign(document.createElement('a'),{href:url,download:fileName('pdf')});
 document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);status(`PDF downloaded: ${images.length} page${images.length===1?'':'s'}.`)}
 catch(e){status(e.message,true)}finally{pdfBusy=false}}
 if($('plainPdf'))$('plainPdf').onclick=downloadPlainReport;
