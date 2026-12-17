@@ -2,7 +2,7 @@
 
 [Source repository](https://github.com/Yosefbogo/timeline-calculator) · [Download the single-file app](https://github.com/Yosefbogo/timeline-calculator/raw/refs/heads/main/Timeline-Calculator.html)
 
-Version 2.2.1 — clearer layout on phones (full times, one line per block in day rows); monthly form downloads as a PDF; built-in guide, privacy and terms page; mobile-first four-step app, printable Hebrew monthly form, Hebrew months, local processing, CSV exports, optional offline app.
+Version 2.3.0 — two modes: Regular hours (CSV or a simple English PDF) and Kollel (sedarim and the Hebrew monthly form); name field above the downloads; clearer layout on phones; built-in guide, privacy and terms page; mobile-first four-step app, printable Hebrew monthly form, Hebrew months, local processing, CSV exports, optional offline app.
 
 
 A standalone browser app that turns Google Timeline JSON into location hours CSV files. No AI, backend, API keys, account, npm install, or paid service required. The optional street map needs internet; calculation stays local. Choose any location, radius, timezone, weekdays, and 1–12 named time blocks. A kollel preset is included.
@@ -13,8 +13,8 @@ A standalone browser app that turns Google Timeline JSON into location hours CSV
 2. Open `index.html` in Chrome, Edge, Firefox, or Safari. Desktop Chrome is recommended for large exports. If your browser blocks local background workers, serve the folder with `python3 -m http.server 8765` and open `http://localhost:8765`.
 3. **1 File:** choose your Timeline JSON file, or tap **Try it with demo data** for fictional examples.
 4. **2 Place:** tap **Choose on map** and tap your building, pick a frequent place from your file, or enter coordinates.
-5. **3 Hours:** set your time blocks (or **Use kollel preset**), days, and dates (a Hebrew month, all dates, or custom). Tap **Calculate hours**.
-6. **4 Results:** tap any day to review or correct it, then **Download monthly form (PDF)** or download CSV.
+5. **3 Hours:** choose **Regular hours** or **Kollel** at the top, then set your time blocks, days, and dates (a month, all dates, or custom; Kollel mode offers Hebrew months). Tap **Calculate hours**.
+6. **4 Results:** tap any day to review or correct it, type your name, then download. Regular hours: **Download CSV** or **Download PDF** (an English timesheet). Kollel: **Download monthly form (PDF)** (the Hebrew form) or the CSVs.
 
 The file is read locally. The app does not send location history anywhere. The original JSON file is unchanged. There are no analytics. Leaflet 1.9.4 is bundled with the app (BSD-2-Clause; see vendor/LEAFLET-LICENSE). Street tiles load from OpenStreetMap only after opening the map. The tile provider sees viewed map areas and IP address; Timeline history is never sent. Settings, including kollel coordinates, are saved in your browser when you calculate with real data. History and review edits live only in the open tab: export your results before reloading or closing it. Clear loaded history terminates the worker and removes loaded history/results from the UI. Reset saved settings removes the saved settings.
 
@@ -30,7 +30,10 @@ Official setup reference: https://docs.github.com/en/pages/getting-started-with-
 
 Only `index.html` is required to host the app. `Timeline-Calculator.html` is the identical standalone file with a friendly download name. The website also has a Download offline app button; it saves a clean copy of the app, excluding settings, history, results, and edits. Downloaded copies do not update themselves; download again for updates. Other files support development, tests, and licensing. No ChatGPT hosting dependency is required. The master source repository is https://github.com/Yosefbogo/timeline-calculator. Enable Pages from main / root to publish the web app. Changes committed to that publishing branch are automatically republished by GitHub.
 
-## Kollel preset (optional)
+## Kollel mode (optional)
+
+Choosing **Kollel** in step 3 fills in these sedarim and turns on the Friday rule, shows Hebrew dates and Hebrew months, and makes the PDF the kollel's Hebrew monthly form. Switching back to **Regular hours** restores the general blocks if the kollel sedarim were left unchanged. Saved settings from earlier versions that use the kollel sedarim open in Kollel mode.
+
 
 - Chassidus: 08:00–09:00
 - Nigla Aleph: 11:00–14:00
@@ -151,3 +154,16 @@ The former design preview B is now the app at the site root. `/preview-a/` and `
 
 - **Download monthly form (PDF)** replaces *Print monthly form*. The PDF is drawn and assembled on your device (no library, no upload) and saved straight to your downloads: one landscape Letter page per Hebrew month, named like `monthly-form-2026-11-02-to-2026-11-06.pdf`.
 - Each page is a high-resolution image (about 216 dpi, lossless grayscale), so it prints sharply but its text cannot be selected or searched. Browsers without CompressionStream (older Safari before 16.4) get a high-quality JPEG page instead. A typical month is about 80–100 KB.
+
+### 2.2.1 — design fixes
+
+- Full times on phones, one line per block in day rows, no duplicate download button, clearer summary labels, sentence-case labels, two-letter day buttons.
+
+### 2.3.0 — Regular hours and Kollel modes
+
+- Step 3 starts with a choice: **Regular hours** or **Kollel**. Kollel fills in the sedarim and Friday rule and replaces the old *Use kollel preset* link.
+- Regular hours: the main download is **Download CSV**; **Download PDF** makes a plain English timesheet (portrait Letter, one row per day with each block's times, hours, notes and the total), built on the device like the monthly form. Hebrew dates and Hebrew months are hidden; the dates menu lists calendar months.
+- Kollel: the main download stays **Download monthly form (PDF)**, the Hebrew form.
+- The name now has its own box above the download buttons instead of being hidden under *Form details*. In Kollel mode, downloading without a name asks once; tap again to leave it blank. The form title stays under *Form title*.
+- Fix: when a custom date range or month was saved, saved time blocks and days were not restored on reload.
+- Compatibility: like the monthly form, the English PDF is an image, so its text cannot be selected or searched.

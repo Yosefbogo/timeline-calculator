@@ -9,6 +9,8 @@ function formSettings(){let saved={};try{saved=JSON.parse(localStorage.getItem(F
 function setFormSettings(values){const f={...formSettings(),...values};for(const id of formIds)if($(id))$(id).value=f[id];try{localStorage.setItem(FORM_KEY,JSON.stringify(f))}catch{}}
 setFormSettings({});
 for(const id of formIds)if($(id))$(id).addEventListener('input',()=>setFormSettings({[id]:$(id).value}));
+// '8:12–9:00 AM': the shared AM/PM is written once.
+function timeRange(x,y,tz){const a=Kollel.timeText(x,tz),b=Kollel.timeText(y,tz),m=/\s(AM|PM)$/,sa=a.match(m),sb=b.match(m);return (sa&&sb&&sa[1]===sb[1]?a.replace(m,''):a)+'–'+b}
 function h12(hhmm){const [h,m]=hhmm.split(':').map(Number);return `${h%12||12}:${String(m).padStart(2,'0')}`}
 function shortTime(t,tz){const p=Kollel.parts(t,tz);return h12(p.hour+':'+p.minute)}
 function hebrewLabel(key){try{return Kollel.hebrewSupported()?Kollel.hebrewDate(key).text:''}catch{return ''}}
@@ -75,7 +77,7 @@ for(let i=0,j=0;j<gray.length;i+=4,j++)gray[j]=(data[i]*77+data[i+1]*150+data[i+
 const bytes=new Uint8Array(await new Response(new Blob([gray]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
 return {bytes,dict:`/ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode`}}
 const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));return {bytes:new Uint8Array(await blob.arrayBuffer()),dict:`/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode`}}
-function buildPdf(images,w,h){
+function buildPdf(images,w,h,PW=792,PH=612){
 const enc=new TextEncoder(),parts=[],offsets=[];let size=0;const put=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);size+=b.length};
 const n=images.length,kids=images.map((_,i)=>`${3+i*3} 0 R`).join(' ');
 put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');const obj=(id,body)=>{offsets[id]=size;put(`${id} 0 obj\n`);for(const b of [].concat(body))put(b);put('\nendobj\n')};
@@ -86,12 +88,55 @@ obj(p+1,[`<< /Length ${c.length} >>\nstream\n`,c,'\nendstream']);
 obj(p+2,[`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} ${im.dict} /Length ${im.bytes.length} >>\nstream\n`,im.bytes,'\nendstream'])});
 const count=3+n*3,xref=size;put(`xref\n0 ${count}\n0000000000 65535 f \n`);for(let id=1;id<count;id++)put(String(offsets[id]).padStart(10,'0')+' 00000 n \n');
 put(`trailer\n<< /Size ${count} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);return new Blob(parts,{type:'application/pdf'})}
-let pdfBusy=false;
-async function downloadHebrewForm(){if(pdfBusy)return;try{if(!result)throw Error('Calculate hours first.');if(!Kollel.hebrewSupported())throw Error('This browser does not support the Hebrew calendar. Try an up-to-date Chrome, Safari, Edge or Firefox.');
+let pdfBusy=false,nameNudged=false;
+function nudgeName(){if($('formName').value.trim()||nameNudged)return false;nameNudged=true;const box=$('formName').closest('.nameBox');box.classList.add('nudge');$('formName').focus();$('formName').addEventListener('input',()=>box.classList.remove('nudge'),{once:true});status('Add your name to the form, or tap download again to leave it blank.',true);return true}
+async function downloadHebrewForm(){if(pdfBusy)return;try{if(!result)throw Error('Calculate hours first.');if(nudgeName())return;if(!Kollel.hebrewSupported())throw Error('This browser does not support the Hebrew calendar. Try an up-to-date Chrome, Safari, Edge or Firefox.');
 pdfBusy=true;status('Making your PDF…');const res=result,cfg=activeConfig,f=formSettings(),rows=new Map(res.rows.map(r=>[r.date,r]));
 const blocks=cfg.schedule.map((s,i)=>({...s,i})).filter(s=>s.enabled),images=[];
 for(const m of Kollel.hebrewMonthsBetween(res.from,res.to)){const cv=drawFormPage(m,rows,blocks,f,cfg.timezone,isDemo);images.push(await canvasImage(cv));cv.width=cv.height=0}
-const blob=buildPdf(images,PW*SC,PH*SC),url=URL.createObjectURL(blob),a=Object.assign(document.createElement('a'),{href:url,download:`monthly-form-${res.from}-to-${res.to}${isDemo?'-demo':''}.pdf`});
+const blob=buildPdf(images,PW*SC,PH*SC,PW,PH),url=URL.createObjectURL(blob),a=Object.assign(document.createElement('a'),{href:url,download:`monthly-form-${res.from}-to-${res.to}${isDemo?'-demo':''}.pdf`});
 document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);status(`PDF downloaded: ${images.length} page${images.length===1?'':'s'}.`)}
 catch(e){status(e.message,true)}finally{pdfBusy=false}}
 if($('printForm'))$('printForm').onclick=downloadHebrewForm;
+// ---- Plain English timesheet as a PDF (Regular hours) ----
+// Portrait Letter pages: one row per day, each enabled block's credited times, hours and notes, and the total.
+const RW=612,RH2=792;
+function drawReportPages(res,cfg,f,demo){
+const tz=cfg.timezone,blocks=cfg.schedule.map((s,i)=>({...s,i})).filter(s=>s.enabled),rows=res.rows,M=36,W=RW-2*M,RowH=18,HeadH=30;
+const fmt=(o,d)=>new Intl.DateTimeFormat('en-US',{timeZone:'UTC',...o}).format(new Date(d+'T12:00Z'));
+const total=rows.reduce((n,r)=>n+r.minutes,0)/60,days=rows.filter(r=>r.minutes>0).length;
+const dateW=74,hoursW=44,notesW=blocks.length<=3?140:100,blockW=(W-dateW-hoursW-notesW)/blocks.length;
+const cols=[{t:'Date',w:dateW}].concat(blocks.map(b=>({t:b.name,sub:`${h12(b.start)}–${h12(b.end)}`,w:blockW})),[{t:'Hours',w:hoursW,right:true},{t:'Notes',w:notesW}]);
+const firstTop=128,otherTop=48,bottom=RH2-56,per=p=>Math.floor((bottom-(p?otherTop:firstTop)-HeadH)/RowH);
+const pages=[];let i=0;while(i<rows.length||!pages.length){const n=per(pages.length);pages.push(rows.slice(i,i+n));i+=n}
+const lastRows=pages.at(-1).length;if(lastRows+1>per(pages.length-1))pages.push([]);
+return pages.map((chunk,p)=>{const cv=document.createElement('canvas');cv.width=RW*SC;cv.height=RH2*SC;const g=cv.getContext('2d');g.scale(SC,SC);
+g.fillStyle='#fff';g.fillRect(0,0,RW,RH2);g.textBaseline='middle';
+const text=(t,x,y,{pt=9,bold=false,align='left',color='#111',maxW}={})=>{g.font=`${bold?'bold ':''}${pt}px ${FONT}`;g.fillStyle=color;g.textAlign=align;g.direction='ltr';maxW?g.fillText(t,x,y,maxW):g.fillText(t,x,y)};
+const line=(x1,y1,x2,y2,c='#bbb',w=.6)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()};
+let top=otherTop;
+if(p===0){text('Hours report',M,52,{pt:20,bold:true});if(f.formName)text(f.formName,M,76,{pt:13,bold:true,maxW:W});
+text(`${fmt({month:'long',day:'numeric',year:'numeric'},res.from)} – ${fmt({month:'long',day:'numeric',year:'numeric'},res.to)}`,M,f.formName?96:76,{pt:10.5,color:'#444'});
+text(total.toFixed(2)+' hours',RW-M,52,{pt:20,bold:true,align:'right'});text(`${days} day${days===1?'':'s'} with hours`,RW-M,74,{pt:10.5,align:'right',color:'#444'});top=firstTop}
+// header
+g.fillStyle='#eef1ee';g.fillRect(M,top,W,HeadH);let x=M;
+for(const c of cols){const cx=c.right?x+c.w-6:x+6;text(c.t,cx,top+(c.sub?11:HeadH/2),{pt:9,bold:true,align:c.right?'right':'left',maxW:c.w-12});if(c.sub)text(c.sub,cx,top+22,{pt:7.5,color:'#555',align:c.right?'right':'left',maxW:c.w-12});x+=c.w}
+let y=top+HeadH;
+chunk.forEach((r,k)=>{if(k%2){g.fillStyle='#f7f8f7';g.fillRect(M,y,W,RowH)}const cy=y+RowH/2;let x=M;
+text(fmt({weekday:'short',month:'short',day:'numeric'},r.date),x+6,cy,{pt:9,maxW:dateW-12});x+=dateW;
+blocks.forEach(b=>{const s=r.sessions[b.i];if(s)text(timeRange(s.start,s.end,tz),x+6,cy,{pt:8.5,maxW:blockW-12});x+=blockW});
+text((r.minutes/60).toFixed(2),x+hoursW-6,cy,{pt:9,bold:r.minutes>0,align:'right',color:r.minutes>0?'#111':'#888'});x+=hoursW;
+const note=r.notes||(r.minutes?'':'No location evidence');if(note){g.save();g.beginPath();g.rect(x+4,y,notesW-8,RowH);g.clip();text(note,x+6,cy,{pt:7.5,color:'#555'});g.restore()}
+line(M,y+RowH,M+W,y+RowH,'#ddd');y+=RowH});
+if(p===pages.length-1){line(M,y,M+W,y,'#111',1);const cy=y+RowH/2+2;text('Total',M+6,cy,{pt:9.5,bold:true});text(total.toFixed(2),M+W-notesW-6,cy,{pt:9.5,bold:true,align:'right'});y+=RowH+2}
+g.strokeStyle='#999';g.lineWidth=.8;g.strokeRect(M,top,W,y-top);
+text('Estimated from Google Timeline location data. Breaks inside a block are deducted from its hours.',M,RH2-30,{pt:7.5,color:'#666'});
+text(`Page ${p+1} of ${pages.length}`,RW-M,RH2-30,{pt:7.5,color:'#666',align:'right'});
+if(demo){g.save();g.translate(RW/2,RH2/2);g.rotate(-.5);text('DEMO · FICTIONAL DATA',0,0,{pt:44,align:'center',color:'rgba(0,0,0,.12)'});g.restore()}
+return cv})}
+async function downloadPlainReport(){if(pdfBusy)return;try{if(!result)throw Error('Calculate hours first.');pdfBusy=true;status('Making your PDF…');
+const res=result,images=[];for(const cv of drawReportPages(res,activeConfig,formSettings(),isDemo)){images.push(await canvasImage(cv));cv.width=cv.height=0}
+const blob=buildPdf(images,RW*SC,RH2*SC,RW,RH2),url=URL.createObjectURL(blob),a=Object.assign(document.createElement('a'),{href:url,download:`${isDemo?'DEMO-':''}hours-report-${res.from}-to-${res.to}.pdf`});
+document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);status(`PDF downloaded: ${images.length} page${images.length===1?'':'s'}.`)}
+catch(e){status(e.message,true)}finally{pdfBusy=false}}
+if($('plainPdf'))$('plainPdf').onclick=downloadPlainReport;
