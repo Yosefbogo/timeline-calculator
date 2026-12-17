@@ -27,7 +27,7 @@ for(const id of ['from','to'])$(id).addEventListener('change',sync);window.syncH
 // Each Hebrew month is drawn on a canvas (one landscape Letter page) and packed into a PDF
 // file right here in the browser. No library, no upload.
 const PW=792,PH=612,SC=3,FONT="Arial,'Noto Sans Hebrew','Segoe UI',sans-serif";
-function drawFormPage(m,rows,blocks,f,tz,demo){
+function drawFormPage(m,rows,blocks,f,tz,demo,cfg){
 const cv=document.createElement('canvas');cv.width=PW*SC;cv.height=PH*SC;const g=cv.getContext('2d');g.scale(SC,SC);
 g.fillStyle='#fff';g.fillRect(0,0,PW,PH);g.fillStyle='#000';g.strokeStyle='#000';g.textBaseline='middle';
 const font=(pt,b)=>g.font=`${b?'bold ':''}${pt}px ${FONT}`;
@@ -46,6 +46,11 @@ const xs=[X1];for(const v of pct)xs.push(xs.at(-1)-W*v/100);
 const T=66,H1=24,H2=15,RH=12.6,B=T+H1+H2,bottom=B+30*RH;
 g.fillStyle='#d9d9d9';g.fillRect(X0,T,W,H1+H2);
 for(let d=1;d<=30;d++)if(d%2&&m.days[d-1]){g.fillRect(xs[2],B+(d-1)*RH,xs[0]-xs[2],RH);g.fillRect(X0,B+(d-1)*RH,xs[2]-X0,RH)}
+// Cells that are not counted are hatched, so a blank cell only ever means no attendance was found:
+// days that are not counted (e.g. Shabbos), Friday's later blocks when only the first counts, and day ל in a 29-day month.
+const skipped=(info,b)=>{if(!info)return true;const wd=new Date(info.key+'T12:00Z').getUTCDay();return !cfg.days.includes(wd)||(wd===5&&cfg.fridayMorningOnly&&b.i>0)};
+const hatch=(l,r,top)=>{g.save();g.beginPath();g.rect(l,top,r-l,RH);g.clip();g.fillStyle='#c4c4c4';g.fillRect(l,top,r-l,RH);g.strokeStyle='#8a8a8a';g.lineWidth=.6;g.beginPath();for(let x=l-RH;x<r+RH;x+=5){g.moveTo(x,top+RH);g.lineTo(x+RH,top)}g.stroke();g.restore()};
+for(let d=1;d<=30;d++){const info=m.days[d-1];blocks.forEach((b,j)=>{if(skipped(info,b))hatch(xs[5+j*3],xs[2+j*3],B+(d-1)*RH)})}
 g.fillStyle='#000';
 // vertical day headers (read bottom to top)
 for(const [k,t] of [[0,'בחודש'],[1,'בשבוע']]){g.save();g.translate((xs[k]+xs[k+1])/2,T+(H1+H2)/2);g.rotate(-Math.PI/2);text(t,0,0,{pt:9});g.restore()}
@@ -93,7 +98,7 @@ function nudgeName(){if($('formName').value.trim()||nameNudged)return false;name
 async function downloadHebrewForm(){if(pdfBusy)return;try{if(!result)throw Error('Calculate hours first.');if(nudgeName())return;if(!Kollel.hebrewSupported())throw Error('This browser does not support the Hebrew calendar. Try an up-to-date Chrome, Safari, Edge or Firefox.');
 pdfBusy=true;status('Making your PDF…');const res=result,cfg=activeConfig,f=formSettings(),rows=new Map(res.rows.map(r=>[r.date,r]));
 const blocks=cfg.schedule.map((s,i)=>({...s,i})).filter(s=>s.enabled),images=[];
-for(const m of Kollel.hebrewMonthsBetween(res.from,res.to)){const cv=drawFormPage(m,rows,blocks,f,cfg.timezone,isDemo);images.push(await canvasImage(cv));cv.width=cv.height=0}
+for(const m of Kollel.hebrewMonthsBetween(res.from,res.to)){const cv=drawFormPage(m,rows,blocks,f,cfg.timezone,isDemo,cfg);images.push(await canvasImage(cv));cv.width=cv.height=0}
 const blob=buildPdf(images,PW*SC,PH*SC,PW,PH),url=URL.createObjectURL(blob),a=Object.assign(document.createElement('a'),{href:url,download:`monthly-form-${res.from}-to-${res.to}${isDemo?'-demo':''}.pdf`});
 document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);status(`PDF downloaded: ${images.length} page${images.length===1?'':'s'}.`)}
 catch(e){status(e.message,true)}finally{pdfBusy=false}}
