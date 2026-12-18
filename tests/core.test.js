@@ -40,3 +40,7 @@ test('CSV exports can carry the place: circle centre and radius, or rectangle ed
 const c=parse(K.csv([r],'America/New_York',false,undefined,{areaMode:'circle',lat:40.66863,lon:-73.94208,radius:19}));const h=c[0];assert.deepEqual(h.slice(-9),['Area','Center latitude','Center longitude','Radius (ft)','Radius (m)','North','South','East','West']);assert.deepEqual(c[1].slice(-9),['Circle','40.66863','-73.94208','62','19','','','','']);
 const d=parse(K.csv([r],'America/New_York',true,undefined,{areaMode:'rectangle',bounds:{north:40.669,south:40.668,east:-73.941,west:-73.942},lat:1,lon:1,radius:5}));assert.equal(d.length,3);for(const row of d.slice(1))assert.deepEqual(row.slice(-9),['Rectangle','40.6685','-73.9415','','','40.669','40.668','-73.941','-73.942']);
 assert.ok(!K.csv([r],'America/New_York').includes('Area'))});
+test('short breaks up to the chosen minutes count as present; longer ones are still deducted',()=>{const recs=[visit('15:00','16:00'),visit('16:15','19:10')];
+const on=run(recs,{...config(),ignoreBreaks:15}).rows[0];assert.equal(on.minutes,240);assert.equal(on.sessions[2].intervals.length,1);assert.match(on.notes,/1 short break of up to 15 min counted as present/);assert.doesNotMatch(on.notes,/separate stays/);
+const off=run(recs,{...config(),ignoreBreaks:10}).rows[0];assert.equal(off.minutes,225);assert.equal(off.sessions[2].intervals.length,2);
+assert.equal(run(recs).rows[0].minutes,225)});
