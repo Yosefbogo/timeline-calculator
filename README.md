@@ -2,7 +2,7 @@
 
 [Source repository](https://github.com/Yosefbogo/timeline-calculator) · [Download the single-file app](https://github.com/Yosefbogo/timeline-calculator/raw/refs/heads/main/Timeline-Calculator.html)
 
-Version 2.4.3 — full-screen how-to videos; Android and iPhone how-to videos in the guide; Kollel Menachem preset and first-visit choice; map address search; radius in feet; cleaner download names; two modes: Regular hours (CSV or a simple English PDF) and Kollel (sedarim and the Hebrew monthly form); name field above the downloads; clearer layout on phones; built-in guide, privacy and terms page; mobile-first four-step app, printable Hebrew monthly form, Hebrew months, local processing, CSV exports, optional offline app.
+Version 2.4.4 — place columns in CSV exports; full-screen how-to videos; Android and iPhone how-to videos in the guide; Kollel Menachem preset and first-visit choice; map address search; radius in feet; cleaner download names; two modes: Regular hours (CSV or a simple English PDF) and Kollel (sedarim and the Hebrew monthly form); name field above the downloads; clearer layout on phones; built-in guide, privacy and terms page; mobile-first four-step app, printable Hebrew monthly form, Hebrew months, local processing, CSV exports, optional offline app.
 
 
 A standalone browser app that turns Google Timeline JSON into location hours CSV files. No AI, backend, API keys, account, npm install, or paid service required. The optional street map needs internet; calculation stays local. Choose any location, radius, timezone, weekdays, and 1–12 named time blocks. A kollel preset is included.
@@ -80,7 +80,7 @@ The user's original export was not supplied. Compatibility is based on implement
 
 JSON parsing, normalization, and calculations run in a background Web Worker so the main UI stays responsive. The full JSON is parsed in memory, not streamed. Large files require more memory than their on-disk size; on memory-constrained phones, use a computer. The normalized history stays in the worker so changing a radius or schedule does not reread the file.
 
-Validated with 23 automated tests and the demo import → calculate → review workflow in Chrome. A synthetic 76.9 MiB file containing 240,000 timed points parsed and calculated in approximately 0.42 seconds on the development machine. This is not a phone benchmark or a guarantee for real exports; file layout and hardware affect time and memory.
+Validated with 24 automated tests and the demo import → calculate → review workflow in Chrome. A synthetic 76.9 MiB file containing 240,000 timed points parsed and calculated in approximately 0.42 seconds on the development machine. This is not a phone benchmark or a guarantee for real exports; file layout and hardware affect time and memory.
 
 ## Develop
 
@@ -168,6 +168,12 @@ The former design preview B is now the app at the site root. `/preview-a/` and `
 - Fix: when a custom date range or month was saved, saved time blocks and days were not restored on reload.
 - Compatibility: like the monthly form, the English PDF is an image, so its text cannot be selected or searched.
 - Monthly form: all 30 rows stay. Cells that are not counted are shaded with diagonal lines: unselected days (Shabbos), Friday's later sedarim when only the first counts, and ל in a 29-day month. A plain blank cell now only means no attendance was found. Days of the month outside the chosen dates stay blank.
+
+### 2.4.4 — Place in CSV exports
+
+- Both CSV exports (the daily sheet and the intervals file) now end with the place used, on every row: Area (Circle or Rectangle), Center latitude, Center longitude, Radius (ft), Radius (m), and the rectangle's North, South, East and West edges. Exports made with different circles, radii or rectangles can be compared without screenshots.
+- Negative numbers such as longitudes are written as plain numbers (no leading apostrophe); other text starting with -, =, + or @ is still protected against spreadsheet formulas.
+- Compatibility: the extra columns come after Notes, so anything reading the earlier columns by position still works; tools that expect exactly the old column count will see nine more.
 
 ### 2.4.3 — Full-screen how-to videos
 
