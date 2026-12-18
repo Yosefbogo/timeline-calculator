@@ -171,7 +171,7 @@ The former design preview B is now the app at the site root. `/preview-a/` and `
 
 ### 2.4.5 — Truer iPhone how-to video
 
-- The iPhone how-to video is redrawn after a real iPhone recording, in the same style as the Android one: dark-mode Google Maps → profile picture → Your timeline → ⋯ → Location & privacy settings → Export Timeline data → Save to Files → Downloads, Save → choose it in step 1 (22 s, no sound). Names, places, contacts and files shown are made up.
+- The iPhone how-to video is redrawn after a real iPhone recording, in the same style as the Android one: dark-mode Google Maps → profile picture → Your timeline → ⋯ → Location & privacy settings → Export Timeline data → Save to Files → Downloads, Save → choose it in step 1 (22 s, no sound). It uses iPhone-style app icons and placeholders ("Your name", "Your town", "Contact", "Your file") instead of real names.
 - The written iPhone steps in the guide now match it. Its source is `media/source/iphone-export.html`; `node media/source/render.js` re-renders it (needs Playwright, ffmpeg and the Inter font).
 - Compatibility: Google Maps and iOS screens change with app and system versions, so yours may look slightly different.
 
