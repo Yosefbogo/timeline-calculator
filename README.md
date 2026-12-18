@@ -2,7 +2,7 @@
 
 [Source repository](https://github.com/Yosefbogo/timeline-calculator) · [Download the single-file app](https://github.com/Yosefbogo/timeline-calculator/raw/refs/heads/main/Timeline-Calculator.html)
 
-Version 2.4.5 — real iPhone screen recording in the guide; place columns in CSV exports; full-screen how-to videos; Android and iPhone how-to videos in the guide; Kollel Menachem preset and first-visit choice; map address search; radius in feet; cleaner download names; two modes: Regular hours (CSV or a simple English PDF) and Kollel (sedarim and the Hebrew monthly form); name field above the downloads; clearer layout on phones; built-in guide, privacy and terms page; mobile-first four-step app, printable Hebrew monthly form, Hebrew months, local processing, CSV exports, optional offline app.
+Version 2.4.5 — truer iPhone how-to video in the guide; place columns in CSV exports; full-screen how-to videos; Android and iPhone how-to videos in the guide; Kollel Menachem preset and first-visit choice; map address search; radius in feet; cleaner download names; two modes: Regular hours (CSV or a simple English PDF) and Kollel (sedarim and the Hebrew monthly form); name field above the downloads; clearer layout on phones; built-in guide, privacy and terms page; mobile-first four-step app, printable Hebrew monthly form, Hebrew months, local processing, CSV exports, optional offline app.
 
 
 A standalone browser app that turns Google Timeline JSON into location hours CSV files. No AI, backend, API keys, account, npm install, or paid service required. The optional street map needs internet; calculation stays local. Choose any location, radius, timezone, weekdays, and 1–12 named time blocks. A kollel preset is included.
@@ -169,10 +169,10 @@ The former design preview B is now the app at the site root. `/preview-a/` and `
 - Compatibility: like the monthly form, the English PDF is an image, so its text cannot be selected or searched.
 - Monthly form: all 30 rows stay. Cells that are not counted are shaded with diagonal lines: unselected days (Shabbos), Friday's later sedarim when only the first counts, and ל in a 29-day month. A plain blank cell now only means no attendance was found. Days of the month outside the chosen dates stay blank.
 
-### 2.4.5 — Real iPhone screen recording
+### 2.4.5 — Truer iPhone how-to video
 
-- The iPhone how-to video is now a real screen recording (upright, 28 s, no sound) with a step caption above it: Google Maps → profile picture → Your timeline → ⋯ → Location & privacy settings → Export Timeline data → Save to Files → Downloads → Save. Personal details in the recording (account name and email, map, home address, contacts, other files) are blurred. It replaces the drawn iPhone illustration; the Android video is still an illustration.
-- The written iPhone steps in the guide now match the recording.
+- The iPhone how-to video is redrawn after a real iPhone recording, in the same style as the Android one: dark-mode Google Maps → profile picture → Your timeline → ⋯ → Location & privacy settings → Export Timeline data → Save to Files → Downloads, Save → choose it in step 1 (22 s, no sound). Names, places, contacts and files shown are made up.
+- The written iPhone steps in the guide now match it. Its source is `media/source/iphone-export.html`; `node media/source/render.js` re-renders it (needs Playwright, ffmpeg and the Inter font).
 - Compatibility: Google Maps and iOS screens change with app and system versions, so yours may look slightly different.
 
 ### 2.4.4 — Place in CSV exports
