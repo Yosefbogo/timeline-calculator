@@ -102,6 +102,12 @@ test('map: opens on Kolel Menachem; tiles and search are requested only after it
  await page.fill('#mapFindText','Kingston Ave');await page.press('#mapFindText','Enter');await page.waitForTimeout(300);
  const q=outside.find(u=>u.includes('nominatim'));assert.ok(q,'search sent on Go');
  assert.ok(!/Demo|visit|semantic/i.test(decodeURIComponent(q)),'search carries only the typed text and map view');
+ // keyboard only: Enter on the map selects its centre, then Use this location
+ await page.click('#mapRestart');await page.focus('#mapCanvas');await page.keyboard.press('ArrowUp');await page.keyboard.press('Enter');
+ assert.equal(await ev(page,()=>$('mapApply').disabled),false);await page.focus('#mapApply');await page.keyboard.press('Enter');
+ assert.equal(await ev(page,()=>$('mapDialog').open),false);assert.notEqual(await ev(page,()=>document.activeElement),null);
+ assert.ok(await ev(page,()=>document.activeElement!==document.body),'focus returns to the page');
+ assert.ok(await ev(page,()=>JSON.parse(localStorage.getItem('timeline-calculator-v1')).lat>40.6686),'saved right away');
  assert.deepEqual(errors,[]);await ctx.close()});
 
 test('offline download is the clean app, without anything from this session',{skip},async()=>{

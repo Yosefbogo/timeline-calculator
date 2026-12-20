@@ -52,6 +52,8 @@ $('openMap').onclick=()=>{
 if(!/^https?:$/.test(location.protocol)){status('The map needs the website. Offline, paste coordinates or a Google Maps link under Enter coordinates instead.',true);return}
 try{$('mapDialog').showModal();
 if(!pickerMap){pickerMap=L.map('mapCanvas',{worldCopyJump:true,maxBounds:[[-85,-180],[85,180]],minZoom:2,maxZoom:19});
+// keyboard: Leaflet already pans with the arrow keys; Enter or Space selects the centre of the map
+$('mapCanvas').addEventListener('keydown',e=>{if(e.target!==$('mapCanvas')||(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();goTo(pickerMap.getCenter(),'Selected the centre of the map.')});
 // A page may supply its own tile layers (window.mapTileLayers); the first is the default. Otherwise OpenStreetMap's standard tiles.
 const OSM_ATTR='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>';
 const tileLayers=(window.mapTileLayers||[{name:'Map',url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',attribution:OSM_ATTR}]).map(t=>L.tileLayer(t.url,{maxZoom:19,maxNativeZoom:t.maxNativeZoom||19,subdomains:t.subdomains||'abc',attribution:t.attribution,referrerPolicy:'strict-origin-when-cross-origin'}).on('tileerror',()=>$('mapTileNote').classList.remove('hidden')));
@@ -115,6 +117,7 @@ mapNote('Finding your location on this device…');$('mapLocate').disabled=true;
 navigator.geolocation.getCurrentPosition(pos=>{$('mapLocate').disabled=false;if($('mapDialog').open)goTo(L.latLng(pos.coords.latitude,pos.coords.longitude),`Located within about ${metersText(pos.coords.accuracy)}. Check that the selection covers your building.`)},
 err=>{$('mapLocate').disabled=false;mapNote(err.code===1?'Location permission was denied. Pan the map or paste coordinates instead.':'Your location could not be found. Pan the map or paste coordinates instead.',true)},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})};
 $('mapCancel').onclick=$('mapClose').onclick=()=>{hideResults();$('mapDialog').close()};
+$('mapDialog').addEventListener('close',()=>{const a=document.activeElement;if(!a||a===document.body||$('mapDialog').contains(a))setTimeout(()=>{const t=$('openMap').offsetParent?$('openMap'):$('barNext');t.focus({preventScroll:true})})});
 $('mapApply').onclick=()=>{try{const mode=mapMode();let pin=draftPin;
 if(mode==='rectangle'){Kollel.validateArea({areaMode:'rectangle',bounds:draftBounds});pin=centerOf(draftBounds)}else if(!pin)throw Error('Tap the map to select a location first.');
 const radius=Number($('mapRadiusNumber').value);if(mode==='circle'&&!(radius>=3&&radius<=300000))throw Error('Enter a radius between 3 and 300,000 feet.');

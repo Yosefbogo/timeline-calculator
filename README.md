@@ -2,7 +2,7 @@
 
 [Source repository](https://github.com/Yosefbogo/timeline-calculator) · [Download the single-file app](https://github.com/Yosefbogo/timeline-calculator/raw/refs/heads/main/Timeline-Calculator.html)
 
-Version 2.6.0 — each time block has its own days; accessibility pass; code cleanup and bug fixes; spelled Kolel (one L) throughout; redesigned place step; Kolel preset counts breaks of up to 10 minutes as present; count short breaks as present; two-column results on computers; GPS uncertainty in feet; truer iPhone how-to video in the guide; place columns in CSV exports; full-screen how-to videos; Android and iPhone how-to videos in the guide; Kolel Menachem preset and first-visit choice; map address search; radius in feet; cleaner download names; two modes: Regular hours (CSV or a simple English PDF) and Kolel (sedarim and the Hebrew monthly form); name field above the downloads; clearer layout on phones; built-in guide, privacy and terms page; mobile-first four-step app, printable Hebrew monthly form, Hebrew months, local processing, CSV exports, optional offline app.
+Version 2.6.1 — faster with years of history; keyboard map selection; each time block has its own days; accessibility pass; code cleanup and bug fixes; spelled Kolel (one L) throughout; redesigned place step; Kolel preset counts breaks of up to 10 minutes as present; count short breaks as present; two-column results on computers; GPS uncertainty in feet; truer iPhone how-to video in the guide; place columns in CSV exports; full-screen how-to videos; Android and iPhone how-to videos in the guide; Kolel Menachem preset and first-visit choice; map address search; radius in feet; cleaner download names; two modes: Regular hours (CSV or a simple English PDF) and Kolel (sedarim and the Hebrew monthly form); name field above the downloads; clearer layout on phones; built-in guide, privacy and terms page; mobile-first four-step app, printable Hebrew monthly form, Hebrew months, local processing, CSV exports, optional offline app.
 
 
 A standalone browser app that turns Google Timeline JSON into location hours CSV files. No AI, backend, API keys, account, npm install, or paid service required. The optional street map needs internet; calculation stays local. Choose any location, radius, timezone, weekdays, and 1–12 named time blocks. A kolel preset is included.
@@ -169,6 +169,13 @@ The former design preview B is now the app at the site root. `/preview-a/` and `
 - Fix: when a custom date range or month was saved, saved time blocks and days were not restored on reload.
 - Compatibility: like the monthly form, the English PDF is an image, so its text cannot be selected or searched.
 - Monthly form: all 30 rows stay. Cells that are not counted are shaded with diagonal lines: unselected days (Shabbos), Friday's later sedarim when only the first counts, and ל in a 29-day month. A plain blank cell now only means no attendance was found. Days of the month outside the chosen dates stay blank.
+
+### 2.6.1 — Speed and map keyboard use
+
+- Calculating many years at once is much faster: on a synthetic five-year file (111 MB, 800,000 GPS points) with a phone-speed CPU, "All dates in file" dropped from about 7.5 seconds to about 1.3 seconds. Results are identical to before (checked on the same file).
+- How: date formatters are created once instead of thousands of times, each day finds its stays by binary search instead of scanning them all, and day cards off screen are not laid out until scrolled to.
+- Map: keyboard users can move the map with the arrow keys and press Enter to select its centre; after closing the map, focus returns to the page. The map pop-up passes the same axe (WCAG 2.2 AA) check as the rest of the app.
+- Compatibility: no change to settings, results or exports. Reading the file itself still needs enough memory for the whole JSON; very large exports (several hundred MB) may still be too much for older phones, and the app says so when it stops.
 
 ### 2.6.0 — Days per time block, accessibility
 

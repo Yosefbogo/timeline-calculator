@@ -16,7 +16,7 @@ function timeRange(x,y,tz){const a=Kollel.timeText(x,tz),b=Kollel.timeText(y,tz)
 const MONTH_EN={'Tishri':'Tishrei','Heshvan':'Cheshvan','Kislev':'Kislev','Tevet':'Teves','Shevat':'Shvat','Adar':'Adar','Adar I':'Adar-I','Adar II':'Adar-II','Nisan':'Nissan','Iyar':'Iyar','Sivan':'Sivan','Tamuz':'Tammuz','Av':'Menachem-Av','Elul':'Elul'};
 function fileName(ext,extra){const f=result.from,t=result.to,tail=(extra?'-'+extra:'')+(isDemo?'-demo':'')+'.'+ext;
 if(activeConfig.mode==='kollel'&&Kollel.hebrewSupported()){const ms=[...new Set(Kollel.hebrewMonthsBetween(f,t).map(m=>MONTH_EN[m.month]||String(m.month).replace(/\s+/g,'-')))];return 'kolel-'+(ms.length>3?ms[0]+'-to-'+ms.at(-1):ms.join('-'))+tail}
-const d=k=>new Date(k+'T12:00Z'),fm=(k,o)=>new Intl.DateTimeFormat('en-US',{timeZone:'UTC',...o}).format(d(k)),[fy,fmo,fd]=f.split('-').map(Number),[ty,tmo,td]=t.split('-').map(Number);
+const d=k=>new Date(k+'T12:00Z'),fm=(k,o)=>Kollel.formatter({timeZone:'UTC',...o}).format(d(k)),[fy,fmo,fd]=f.split('-').map(Number),[ty,tmo,td]=t.split('-').map(Number);
 const lastDay=new Date(Date.UTC(ty,tmo,0)).getUTCDate(),mon=k=>fm(k,{month:'short'});let span;
 if(fy===ty&&fmo===tmo&&fd===1&&td===lastDay)span=fm(f,{month:'long'})+'-'+fy;
 else if(fy===ty&&fmo===tmo)span=mon(f)+'-'+fd+(td!==fd?'-'+td:'')+'-'+fy;
@@ -121,7 +121,7 @@ if($('printForm'))$('printForm').onclick=downloadHebrewForm;
 const RW=612,RH2=792;
 function drawReportPages(res,cfg,f,demo){
 const tz=cfg.timezone,blocks=cfg.schedule.map((s,i)=>({...s,i})).filter(s=>s.enabled),rows=res.rows,M=36,W=RW-2*M,RowH=18,HeadH=30;
-const fmt=(o,d)=>new Intl.DateTimeFormat('en-US',{timeZone:'UTC',...o}).format(new Date(d+'T12:00Z'));
+const fmt=(o,d)=>Kollel.formatter({timeZone:'UTC',...o}).format(new Date(d+'T12:00Z'));
 const total=rows.reduce((n,r)=>n+r.minutes,0)/60,days=rows.filter(r=>r.minutes>0).length;
 const dateW=74,hoursW=44,notesW=blocks.length<=3?140:100,blockW=(W-dateW-hoursW-notesW)/blocks.length;
 const cols=[{t:'Date',w:dateW}].concat(blocks.map(b=>({t:b.name,sub:`${h12(b.start)}–${h12(b.end)}`,w:blockW})),[{t:'Hours',w:hoursW,right:true},{t:'Notes',w:notesW}]);
