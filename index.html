@@ -798,7 +798,7 @@ details.coords{margin-top:14px}details.coords summary{display:inline-flex;align-
 <div id="schedules"></div><div class="rowLinks"><button id="addBlock" class="linkBtn">+ Add time block</button></div>
 <div class="lbl">Days</div><div id="days" class="dayChips"></div>
 <label class="checkRow"><input id="fridayMorningOnly" type="checkbox"> Fridays: count the first time block only</label>
-<label class="breakRow" for="ignoreBreaks">Count breaks of up to <input id="ignoreBreaks" class="txt mini" type="number" min="0" max="60" step="1" value="0" inputmode="numeric"> minutes as present</label><p class="breakNote">0 counts every break. With 10, stepping out for 10 minutes or less (or a short GPS gap) is not deducted and isn't noted as a break.</p>
+<label class="breakRow" for="ignoreBreaks">Count breaks of up to <input id="ignoreBreaks" class="txt mini" type="number" min="0" max="60" step="1" value="0" inputmode="numeric"> minutes as present</label><p class="breakNote">0 counts every break. With 10, stepping out for 10 minutes or less (or a short GPS gap) is counted as present, and the day notes how many short breaks were bridged.</p>
 
 <details class="adv"><summary>Advanced settings</summary><div><p class="advNote">You normally don't need these. Time zone is the clock your hours are shown in (set from this device). The two GPS limits decide when raw GPS points count as a stay.</p><label class="field" for="timezone">Time zone</label><input id="timezone" class="txt" value="America/New_York"><label class="field" for="maxGap">Maximum gap between GPS points (minutes)</label><input id="maxGap" class="txt" type="number" min="1" value="5"><label class="field" for="maxAccuracy">Maximum reported GPS uncertainty (feet)</label><input id="maxAccuracy" class="txt" type="number" min="3" value="328"><div class="smallBtns"><button id="exportSettings">Export settings</button><label>Import settings<input id="importSettings" type="file" accept=".json"></label><button id="reset">Reset saved settings</button></div></div></details></div></div></section>
 
@@ -948,7 +948,12 @@ const api={hebrewSupported,gematria,hebrewDate,hebrewMonth,hebrewMonthsBetween,p
 const ICON={check:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',chev:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',x:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
 const offlineSource='<!doctype html>\n'+document.documentElement.outerHTML;
 const $=id=>document.getElementById(id), engine=$('engine').textContent;
-let worker=null,result=null,loaded=false,running=false,editing=-1,activeConfig=null,isDemo=false,fileLabel='';
+let worker=null,result=null,loaded=false,running=false,editing=-1,activeConfig=null,isDemo=false,preDemo=null,runId=0,fileLabel='';
+// the demo borrows the place, time zone and dates; put the user's own back when it ends
+function leaveDemo(){if(!isDemo)return;isDemo=false;const p=preDemo;preDemo=null;if(!p)return;// anything the user changed during the demo is kept
+if(areaMode==='circle'&&$('lat').value==='40.67'&&$('lon').value==='-73.94'){$('lat').value=p.lat;$('lon').value=p.lon;$('radius').value=p.radius;areaMode=p.areaMode;selectionBounds=p.bounds;refreshArea()}
+if($('timezone').value==='America/New_York')$('timezone').value=p.timezone;
+if($('from').value==='2026-11-02'&&$('to').value==='2026-11-06'){$('from').value=p.from;$('to').value=p.to;$('hebrewMonth').value=p.hebrew;datesChosen=p.chosen;customDates=p.custom;refreshMonthBtn()}}
 let areaMode='circle',selectionBounds=null;const open={1:true,2:true,3:true};
 const COLORS=['#4fae84','#5b9bd5','#e0a64f','#b57edc','#e07a6b','#3fb0b5'];
 let names=['Morning','Midday','Afternoon'];
@@ -985,8 +990,8 @@ $('days').replaceChildren(...['Su','Mo','Tu','We','Th','Fr','Sa'].map((d,i)=>el(
 // The radius box shows feet; saved settings and the calculation use meters.
 const FT_PER_M=3.28084,toFeet=m=>Math.round(m*FT_PER_M),radiusMeters=()=>Math.round(Number($('radius').value)/FT_PER_M*100)/100;
 const settingsIds=['lat','lon','radius','timezone','from','to','maxGap','maxAccuracy','fridayMorningOnly'];
-function config(){const c={areaMode,bounds:selectionBounds};for(const id of settingsIds)c[id]=$(id).type==='checkbox'?$(id).checked:$(id).value;for(const k of ['lat','lon','radius','maxGap','maxAccuracy'])c[k]=Number(c[k]);c.radius=radiusMeters();c.maxAccuracy=Math.round(Number($('maxAccuracy').value)/FT_PER_M*100)/100;c.ignoreBreaks=Math.max(0,Number($('ignoreBreaks').value)||0);c.breaksPreset=1;c.days=Array.from({length:7},(_,i)=>i).filter(i=>$('day'+i).checked);c.schedule=names.map((name,i)=>({name:$('name'+i).value.trim()||'Block '+(i+1),enabled:$('enabled'+i).checked,start:$('start'+i).value,end:$('end'+i).value}));c.mode=mode;return c}
-function apply(c){if(!c||!Array.isArray(c.schedule)||c.schedule.length<1||c.schedule.length>12||!Array.isArray(c.days))throw Error('Invalid settings file.');for(const id of settingsIds)if(c[id]!==undefined){if($(id).type==='checkbox')$(id).checked=!!c[id];else $(id).value=c[id]}if(c.radius!==undefined&&c.radius!=='')$('radius').value=toFeet(Number(c.radius));if(c.maxAccuracy!==undefined&&c.maxAccuracy!=='')$('maxAccuracy').value=toFeet(Number(c.maxAccuracy));$('ignoreBreaks').value=Number(c.ignoreBreaks)>0?Number(c.ignoreBreaks):0;if(!c.breaksPreset&&(c.mode==='kollel'||(c.mode===undefined&&sameBlocks(c.schedule,KOLLEL_BLOCKS))))$('ignoreBreaks').value=KOLLEL_BREAKS;areaMode=c.areaMode==='rectangle'?'rectangle':'circle';selectionBounds=c.bounds||null;if(areaMode==='circle'&&Number(c.lat)===40.66876&&Number(c.lon)===-73.94163&&Number(c.radius)===21){const K=kmPlace();$('lat').value=K.lat;$('lon').value=K.lon;$('radius').value=toFeet(K.radius)}
+function config(){const c={areaMode,bounds:selectionBounds};for(const id of settingsIds)c[id]=$(id).type==='checkbox'?$(id).checked:$(id).value;for(const k of ['lat','lon','radius','maxGap','maxAccuracy'])c[k]=Number(c[k]);c.radius=radiusMeters();c.maxAccuracy=Math.round(Number($('maxAccuracy').value)/FT_PER_M*100)/100;c.ignoreBreaks=Math.min(60,Math.max(0,Number($('ignoreBreaks').value)||0));c.breaksPreset=1;c.days=Array.from({length:7},(_,i)=>i).filter(i=>$('day'+i).checked);c.schedule=names.map((name,i)=>({name:$('name'+i).value.trim()||'Block '+(i+1),enabled:$('enabled'+i).checked,start:$('start'+i).value,end:$('end'+i).value}));c.mode=mode;return c}
+function apply(c){if(!c||!Array.isArray(c.schedule)||c.schedule.length<1||c.schedule.length>12||!Array.isArray(c.days))throw Error('Invalid settings file.');for(const id of settingsIds)if(c[id]!==undefined){if($(id).type==='checkbox')$(id).checked=!!c[id];else $(id).value=c[id]}if(c.radius!==undefined&&c.radius!=='')$('radius').value=toFeet(Number(c.radius));if(c.maxAccuracy!==undefined&&c.maxAccuracy!=='')$('maxAccuracy').value=toFeet(Number(c.maxAccuracy));$('ignoreBreaks').value=Number(c.ignoreBreaks)>0?Math.min(60,Number(c.ignoreBreaks)):0;if(!c.breaksPreset&&(c.mode==='kollel'||(c.mode===undefined&&sameBlocks(c.schedule,KOLLEL_BLOCKS))))$('ignoreBreaks').value=KOLLEL_BREAKS;areaMode=c.areaMode==='rectangle'?'rectangle':'circle';selectionBounds=c.bounds||null;if(areaMode==='circle'&&Number(c.lat)===40.66876&&Number(c.lon)===-73.94163&&Number(c.radius)===21){const K=kmPlace();$('lat').value=K.lat;$('lon').value=K.lon;$('radius').value=toFeet(K.radius)}
 if(areaMode==='rectangle'&&selectionBounds&&selectionBounds.south===40.66845&&selectionBounds.north===40.6688&&selectionBounds.west===-73.9418&&selectionBounds.east===-73.94135){const K=kmPlace();areaMode='circle';selectionBounds=null;$('lat').value=K.lat;$('lon').value=K.lon;$('radius').value=toFeet(K.radius)}refreshArea();drawSchedules(c.schedule);for(let i=0;i<7;i++)$('day'+i).checked=c.days.includes(i);window.syncHebrewMonth?.();setMode(c.mode||(sameBlocks(c.schedule,KOLLEL_BLOCKS)?'kollel':'hours'),false)}
 try{const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;if(tz){Kollel.parts(Date.now(),tz);$('timezone').value=tz}}catch{}
 try{const stored=localStorage.getItem('timeline-calculator-v1');if(stored){const c=JSON.parse(stored);c.from=c.to='';apply(c)}}catch{}
@@ -994,19 +999,19 @@ let toastTimer=null;
 function status(s,error=false,quiet=false){$('status').textContent=s;$('status').classList.toggle('error',error);if(quiet&&!error)return;$('toast').textContent=s;$('toast').classList.toggle('error',error);$('toast').classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),error?7000:3500)}
 $('toast').onclick=()=>$('toast').classList.add('hidden');
 function invalidate(){result=null;$('sheetCsv').disabled=$('detailCsv').disabled=$('plainPdf').disabled=true;$('resultsWrap').classList.add('hidden');$('resultsEmpty').classList.remove('hidden');$('resultsEmpty').textContent=loaded?'Calculate hours to see your timesheet.':'Your timesheet will appear here.'}
-document.querySelectorAll('#s2 input:not([type=file]),#s2 select,#s3 input:not([type=file]),#s3 select').forEach(x=>x.addEventListener('change',settingsChanged));
-function newWorker(){if(worker)worker.terminate();const blob=new Blob([engine,`let data;self.onmessage=async({data:m})=>{try{if(m.type==='load'){self.postMessage({type:'progress',text:'Reading JSON on your device…'});const raw=m.demo||JSON.parse(await m.file.text());data=Kollel.normalize(raw);self.postMessage({type:'loaded',count:data.recognized,visits:data.visits.length,points:data.points.length,places:data.places.slice(0,500)});}else if(m.type==='run'){if(!data)throw Error('Load a file first.');self.postMessage({type:'result',result:Kollel.analyze(data,m.config)});}}catch(e){self.postMessage({type:'error',message:e.message});}};`],{type:'text/javascript'});const url=URL.createObjectURL(blob);worker=new Worker(url);URL.revokeObjectURL(url);
+document.querySelectorAll('#s2 input:not([type=file]),#s2 select,#s3 input:not([type=file]):not(#schedules input),#s3 select').forEach(x=>x.addEventListener('change',settingsChanged));
+function newWorker(){if(worker)worker.terminate();const blob=new Blob([engine,`let data;self.onmessage=async({data:m})=>{try{if(m.type==='load'){self.postMessage({type:'progress',text:'Reading JSON on your device…'});const raw=m.demo||JSON.parse(await m.file.text());data=Kollel.normalize(raw);self.postMessage({type:'loaded',count:data.recognized,visits:data.visits.length,points:data.points.length,places:data.places.slice(0,500)});}else if(m.type==='run'){if(!data)throw Error('Load a file first.');self.postMessage({type:'result',id:m.id,result:Kollel.analyze(data,m.config)});}}catch(e){self.postMessage({type:'error',message:e.message});}};`],{type:'text/javascript'});const url=URL.createObjectURL(blob);worker=new Worker(url);URL.revokeObjectURL(url);
 worker.onmessage=({data:m})=>{
 if(m.type==='progress'){$('fileInfo').textContent=m.text}
 if(m.type==='error'){running=false;if(!loaded)showFile(null);status(m.message,true);setBusy(false)}
 if(m.type==='loaded'){loaded=true;setBusy(false);$('fileCard').classList.remove('loading');$('fileIcon').innerHTML=ICON.check;$('fileInfo').textContent=`${m.visits.toLocaleString()} visits, ${m.points.toLocaleString()} GPS points${isDemo?' (fictional demo)':''}`;
 showPlaces(m.places);
 invalidate();open[1]=false;status(isDemo?'Demo loaded. These visits are fictional.':'File read on your device.',false,true);updateUI();}
-if(m.type==='result'){running=false;result=m.result;render();status(`${result.stays} matched stay${result.stays===1?'':'s'}${isDemo?' in the demo data':''}.`,false,true);nearMissHint();open[3]=false;updateUI();$('s4').scrollIntoView({behavior:'smooth'})}};
+if(m.type==='result'){if(m.id!==runId)return;running=false;if(JSON.stringify(config())!==JSON.stringify(activeConfig)){updateUI();status('Settings changed while calculating. Calculate hours to refresh the results.',false,true);return}result=m.result;render();status(`${result.stays} matched stay${result.stays===1?'':'s'}${isDemo?' in the demo data':''}.`,false,true);nearMissHint();open[3]=false;updateUI();$('s4').scrollIntoView({behavior:'smooth'})}};
 worker.onerror=()=>{status('Stopped: the file may be too large for this device. Try a computer.',true);loaded=false;running=false;showFile(null);setBusy(false)}}
 function setBusy(b){$('file').disabled=$('demo').disabled=b;updateUI()}
 function showFile(label){fileLabel=label||'';$('uploadBox').classList.toggle('hidden',!!label);$('fileCard').classList.toggle('hidden',!label);$('fileName').textContent=label||'';if(!label){$('file').value=''}}
-function load(file,demo,label){loaded=false;invalidate();showFile(label);$('fileCard').classList.add('loading');$('fileIcon').textContent='…';$('fileInfo').textContent='Reading on your device…';setBusy(true);newWorker();worker.postMessage({type:'load',file,demo})}
+function load(file,demo,label){loaded=false;running=false;invalidate();showFile(label);$('fileCard').classList.add('loading');$('fileIcon').textContent='…';$('fileInfo').textContent='Reading on your device…';setBusy(true);newWorker();worker.postMessage({type:'load',file,demo})}
 function placeArt(kind){const g='<rect width="56" height="56" fill="#dbe5ee"/><g stroke="#fff" stroke-width="5"><path d="M-2 20L58 16M-2 40L58 37M18-2L21 58M40-2L42 58"/></g>';const shape=kind==='circle'?'<circle cx="29" cy="28" r="15" fill="rgba(47,95,138,.18)" stroke="#2f5f8a" stroke-width="2"/><path d="M29 31s-5-4.4-5-8.2a5 5 0 0 1 10 0c0 3.8-5 8.2-5 8.2z" fill="#2f5f8a"/><circle cx="29" cy="22.8" r="1.8" fill="#fff"/>':kind==='rect'?'<rect x="14" y="15" width="30" height="26" rx="3" fill="rgba(47,95,138,.18)" stroke="#2f5f8a" stroke-width="2"/>':'<path d="M28 38s-8-7-8-13a8 8 0 0 1 16 0c0 6-8 13-8 13z" fill="#fff" stroke="#9fb3c4" stroke-width="2"/><circle cx="28" cy="25" r="2.6" fill="#9fb3c4"/>';return `<svg width="56" height="56" viewBox="0 0 56 56">${g}${shape}</svg>`}
 function refreshArea(){const rect=areaMode==='rectangle'&&selectionBounds,set=hasLocation();
 $('kmPreset')?.classList.toggle('on',isKM());let title='Choose on map',sub='Tap your building on a street map';
@@ -1122,8 +1127,9 @@ const main=document.createElement('b');main.textContent=parts.slice(0,2).join(',
 b.onclick=()=>{hideResults();goTo(L.latLng(Number(it.lat),Number(it.lon)),'Moved to '+main.textContent+'.')};rows.push(b)}
 const credit=document.createElement('div');credit.className='credit';credit.innerHTML='Search by <a href="https://nominatim.openstreetmap.org/" target="_blank" rel="noopener">Nominatim</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>';rows.push(credit);
 box.replaceChildren(...rows);box.classList.remove('hidden');box.querySelector('button')?.focus({preventScroll:true})}
-async function searchPlaces(q){const b=pickerMap.getBounds(),key=q.toLowerCase();if(searchCache.has(key))return searchCache.get(key);
-const wait=1100-(Date.now()-lastSearchAt);if(wait>0)await new Promise(r=>setTimeout(r,wait));lastSearchAt=Date.now();
+async function searchPlaces(q,seq){const b=pickerMap.getBounds(),key=q.toLowerCase()+'|'+[b.getWest(),b.getNorth(),b.getEast(),b.getSouth()].map(x=>x.toFixed(2)).join(',');if(searchCache.has(key))return searchCache.get(key);
+// reserve the next slot before waiting, so quick repeated searches stay at most one per second
+const at=Math.max(Date.now(),lastSearchAt+1100);lastSearchAt=at;if(at>Date.now())await new Promise(r=>setTimeout(r,at-Date.now()));if(seq!==searchSeq)return null;
 const url='https://nominatim.openstreetmap.org/search?'+new URLSearchParams({q,format:'jsonv2',limit:'5',addressdetails:'0','accept-language':'en',viewbox:[b.getWest(),b.getNorth(),b.getEast(),b.getSouth()].map(x=>x.toFixed(4)).join(',')});
 const res=await fetch(url,{headers:{Accept:'application/json'},referrerPolicy:'strict-origin-when-cross-origin',credentials:'omit'});if(!res.ok)throw Error(res.status===429?'Too many searches. Wait a moment and try again.':'Search is unavailable right now.');
 const items=(await res.json()).filter(it=>isFinite(Number(it.lat))&&isFinite(Number(it.lon)));searchCache.set(key,items);return items}
@@ -1132,7 +1138,7 @@ const c=Kollel.parseLocation(text);if(c){goTo(L.latLng(c.lat,c.lon),'Moved to th
 if(/^https?:\/\//i.test(text)){mapNote('That link has no coordinates. Paste a full Google Maps link (short maps.app.goo.gl links don\'t work) or search for the address.',true);return}
 if(text.length<3){mapNote('Type at least 3 letters to search.',true);return}
 const seq=++searchSeq;mapNote('Searching OpenStreetMap…');
-try{const items=await searchPlaces(text);if(seq!==searchSeq||!$('mapDialog').open)return;mapNote(describeSelection());showResults(items,text)}
+try{const items=await searchPlaces(text,seq);if(!items||seq!==searchSeq||!$('mapDialog').open)return;mapNote(describeSelection());showResults(items,text)}
 catch(err){if(seq===searchSeq)mapNote(err instanceof TypeError?'Search needs an internet connection.':err.message,true)}};
 $('mapFindText').addEventListener('input',()=>{if(!$('mapFindText').value)hideResults()});
 $('mapFindText').addEventListener('keydown',e=>{if(e.key==='Escape')hideResults()});
@@ -1145,7 +1151,7 @@ $('mapApply').onclick=()=>{try{const mode=mapMode();let pin=draftPin;
 if(mode==='rectangle'){Kollel.validateArea({areaMode:'rectangle',bounds:draftBounds});pin=centerOf(draftBounds)}else if(!pin)throw Error('Tap the map to select a location first.');
 const radius=Number($('mapRadiusNumber').value);if(mode==='circle'&&!(radius>=3&&radius<=300000))throw Error('Enter a radius between 3 and 300,000 feet.');
 areaMode=mode;selectionBounds=mode==='rectangle'?{...draftBounds}:null;$('lat').value=pin.lat.toFixed(7);$('lon').value=pin.lng.toFixed(7);if(mode==='circle')$('radius').value=radius;
-refreshArea();invalidate();status(loaded?'Area selected. Calculate hours to use it.':'Area selected. Choose your Timeline file, then calculate hours.');$('mapDialog').close()}catch(e){mapNote(e.message,true)}};
+refreshArea();invalidate();saveSettings();status(loaded?'Area selected. Calculate hours to use it.':'Area selected. Choose your Timeline file, then calculate hours.');$('mapDialog').close()}catch(e){mapNote(e.message,true)}};
 
 // Hebrew calendar UI and the monthly attendance form, downloaded as a PDF.
 // Built on demand from results already in this tab; nothing is uploaded.
@@ -1178,7 +1184,7 @@ function hebrewLabel(key){try{return Kollel.hebrewSupported()?Kollel.hebrewDate(
 function hebrewRangeLabel(from,to){try{return Kollel.hebrewSupported()?Kollel.hebrewMonthsBetween(from,to).map(m=>m.label).join(' · '):''}catch{return ''}}
 // Hebrew month picker: fills the From/Through dates with the civil dates of that month.
 (function(){const select=$('hebrewMonth');if(!select)return;if(!Kollel.hebrewSupported())return;
-const today=new Date().toISOString().slice(0,10),fmt=k=>new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'short',day:'numeric'}).format(new Date(k+'T12:00Z'));
+const now=new Date(),today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`,fmt=k=>new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'short',day:'numeric'}).format(new Date(k+'T12:00Z'));
 const months=Kollel.hebrewMonthsBetween(new Date(Date.parse(today)-560*86400000).toISOString().slice(0,10),today).reverse();
 select.replaceChildren(new Option('Choose a Hebrew month…',''),...months.map(m=>new Option(`${m.label} · ${fmt(m.start)} – ${fmt(m.end)}, ${m.end.slice(0,4)}`,m.start+'|'+m.end)));
 const sync=()=>{const v=$('from').value+'|'+$('to').value;select.value=[...select.options].some(o=>o.value===v)?v:''};
@@ -1188,7 +1194,7 @@ for(const id of ['from','to'])$(id).addEventListener('change',sync);window.syncH
 // Each Hebrew month is drawn on a canvas (one landscape Letter page) and packed into a PDF
 // file right here in the browser. No library, no upload.
 const PW=792,PH=612,SC=3,FONT="Arial,'Noto Sans Hebrew','Segoe UI',sans-serif";
-function drawFormPage(m,rows,blocks,f,tz,demo,cfg){
+function drawFormPage(m,rows,blocks,f,tz,demo,cfg,range){
 const cv=document.createElement('canvas');cv.width=PW*SC;cv.height=PH*SC;const g=cv.getContext('2d');g.scale(SC,SC);
 g.fillStyle='#fff';g.fillRect(0,0,PW,PH);g.fillStyle='#000';g.strokeStyle='#000';g.textBaseline='middle';
 const font=(pt,b)=>g.font=`${b?'bold ':''}${pt}px ${FONT}`;
@@ -1202,23 +1208,24 @@ text(mt,mx-mw/2,y,{pt:11});line(mx-mw,y+8,mx,y+8);
 text(f.formTitle||'',PW/2,30,{pt:14,bold:true,maxW:300});if(f.formSubtitle)text(f.formSubtitle,PW/2,48,{pt:11,maxW:300});
 const nl=text('שם',X0+190,y,{align:'right',pt:11});line(X0+4,y+8,X0+184-nl,y+8);if(f.formName)text(f.formName,(X0+184-nl+X0+4)/2,y,{pt:11,maxW:170-nl});
 // columns, right to left
-const pct=[3.2,3.2],entry=7.3,reason=(100-6.4)/Math.max(1,blocks.length)-2*entry;for(const b of blocks)pct.push(entry,entry,reason);
+const per=(100-6.4)/Math.max(1,blocks.length),entry=Math.min(7.3,per*.3),reason=per-2*entry,pct=[3.2,3.2];for(const b of blocks)pct.push(entry,entry,reason);
 const xs=[X1];for(const v of pct)xs.push(xs.at(-1)-W*v/100);
 const T=66,H1=24,H2=15,RH=12.6,B=T+H1+H2,bottom=B+30*RH;
 g.fillStyle='#d9d9d9';g.fillRect(X0,T,W,H1+H2);
 for(let d=1;d<=30;d++)if(d%2&&m.days[d-1]){g.fillRect(xs[2],B+(d-1)*RH,xs[0]-xs[2],RH);g.fillRect(X0,B+(d-1)*RH,xs[2]-X0,RH)}
 // Cells that are not counted are hatched, so a blank cell only ever means no attendance was found:
-// days that are not counted (e.g. Shabbos), Friday's later blocks when only the first counts, and day ל in a 29-day month.
-const skipped=(info,b)=>{if(!info)return true;const wd=new Date(info.key+'T12:00Z').getUTCDay();return !cfg.days.includes(wd)||(wd===5&&cfg.fridayMorningOnly&&b.i>0)};
+// days outside the chosen dates, days that are not counted (e.g. Shabbos), Friday's later blocks when only the first counts, and day ל in a 29-day month.
+const skipped=(info,b)=>{if(!info||info.key<range.from||info.key>range.to)return true;const wd=new Date(info.key+'T12:00Z').getUTCDay();return !cfg.days.includes(wd)||(wd===5&&cfg.fridayMorningOnly&&b.i>0)};
 const hatch=(l,r,top)=>{g.save();g.beginPath();g.rect(l,top,r-l,RH);g.clip();g.fillStyle='#c4c4c4';g.fillRect(l,top,r-l,RH);g.strokeStyle='#8a8a8a';g.lineWidth=.6;g.beginPath();for(let x=l-RH;x<r+RH;x+=5){g.moveTo(x,top+RH);g.lineTo(x+RH,top)}g.stroke();g.restore()};
 for(let d=1;d<=30;d++){const info=m.days[d-1];blocks.forEach((b,j)=>{if(skipped(info,b))hatch(xs[5+j*3],xs[2+j*3],B+(d-1)*RH)})}
 g.fillStyle='#000';
 // vertical day headers (read bottom to top)
 for(const [k,t] of [[0,'בחודש'],[1,'בשבוע']]){g.save();g.translate((xs[k]+xs[k+1])/2,T+(H1+H2)/2);g.rotate(-Math.PI/2);text(t,0,0,{pt:9});g.restore()}
 blocks.forEach((b,j)=>{const r=xs[2+j*3],l=xs[5+j*3],c=(r+l)/2,name=(SEDER_HE[b.name.trim().toLowerCase()]||b.name)+' ',range=`${h12(b.start)}-${h12(b.end)}`;
-font(11,true);const wn=g.measureText(name).width,wr=g.measureText(range).width,tot=wn+wr;
-text(name,c+tot/2,T+H1/2,{align:'right',pt:11,bold:true});text(range,c-tot/2,T+H1/2,{align:'left',dir:'ltr',pt:11,bold:true});
-['כניסה','יציאה','הסיבה'].forEach((t,k)=>text(t,(xs[2+j*3+k]+xs[3+j*3+k])/2,T+H1+H2/2,{pt:9.5}))});
+font(11,true);const fit=Math.min(1,(r-l-8)/(g.measureText(name).width+g.measureText(range).width)),pt=11*fit;// shrink to fit when there are many blocks
+font(pt,true);const wn=g.measureText(name).width,wr=g.measureText(range).width,tot=wn+wr;
+text(name,c+tot/2,T+H1/2,{align:'right',pt,bold:true});text(range,c-tot/2,T+H1/2,{align:'left',dir:'ltr',pt,bold:true});
+['כניסה','יציאה','הסיבה'].forEach((t,k)=>text(t,(xs[2+j*3+k]+xs[3+j*3+k])/2,T+H1+H2/2,{pt:9.5,maxW:xs[2+j*3+k]-xs[3+j*3+k]-2}))});
 // body
 for(let d=1;d<=30;d++){const info=m.days[d-1],row=info&&rows.get(info.key),cy=B+(d-.5)*RH;
 text(Kollel.gematria(d),xs[0]-4,cy,{align:'right',pt:9});if(info)text(WEEKDAY_HE[new Date(info.key+'T12:00Z').getUTCDay()],(xs[1]+xs[2])/2,cy,{pt:9});
@@ -1259,7 +1266,7 @@ function nudgeName(){if($('formName').value.trim()||nameNudged)return false;name
 async function downloadHebrewForm(){if(pdfBusy)return;try{if(!result)throw Error('Calculate hours first.');if(nudgeName())return;if(!Kollel.hebrewSupported())throw Error('This browser does not support the Hebrew calendar. Try an up-to-date Chrome, Safari, Edge or Firefox.');
 pdfBusy=true;status('Making your PDF…');const res=result,cfg=activeConfig,f=formSettings(),rows=new Map(res.rows.map(r=>[r.date,r]));
 const blocks=cfg.schedule.map((s,i)=>({...s,i})).filter(s=>s.enabled),images=[];
-for(const m of Kollel.hebrewMonthsBetween(res.from,res.to)){const cv=drawFormPage(m,rows,blocks,f,cfg.timezone,isDemo,cfg);images.push(await canvasImage(cv));cv.width=cv.height=0}
+for(const m of Kollel.hebrewMonthsBetween(res.from,res.to)){const cv=drawFormPage(m,rows,blocks,f,cfg.timezone,isDemo,cfg,res);images.push(await canvasImage(cv));cv.width=cv.height=0}
 const blob=buildPdf(images,PW*SC,PH*SC,PW,PH),url=URL.createObjectURL(blob),a=Object.assign(document.createElement('a'),{href:url,download:fileName('pdf')});
 document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);status(`PDF downloaded: ${images.length} page${images.length===1?'':'s'}.`)}
 catch(e){status(e.message,true)}finally{pdfBusy=false}}
@@ -1296,7 +1303,7 @@ const note=r.notes||(r.minutes?'':'No location evidence');if(note){g.save();g.be
 line(M,y+RowH,M+W,y+RowH,'#ddd');y+=RowH});
 if(p===pages.length-1){line(M,y,M+W,y,'#111',1);const cy=y+RowH/2+2;text('Total',M+6,cy,{pt:9.5,bold:true});text(total.toFixed(2),M+W-notesW-6,cy,{pt:9.5,bold:true,align:'right'});y+=RowH+2}
 g.strokeStyle='#999';g.lineWidth=.8;g.strokeRect(M,top,W,y-top);
-text('Estimated from Google Timeline location data. Breaks inside a block are deducted from its hours.',M,RH2-30,{pt:7.5,color:'#666'});
+text('Estimated from Google Timeline location data. '+(cfg.ignoreBreaks>0?`Breaks of up to ${cfg.ignoreBreaks} min inside a block count as present; longer breaks are deducted.`:'Breaks inside a block are deducted from its hours.'),M,RH2-30,{pt:7.5,color:'#666'});
 text(`Page ${p+1} of ${pages.length}`,RW-M,RH2-30,{pt:7.5,color:'#666',align:'right'});
 if(demo){g.save();g.translate(RW/2,RH2/2);g.rotate(-.5);text('DEMO · FICTIONAL DATA',0,0,{pt:44,align:'center',color:'rgba(0,0,0,.12)'});g.restore()}
 return cv})}
@@ -1312,7 +1319,7 @@ var customDates=false,datesChosen=false; // dates start unchosen on every visit;
 function datesReady(){return datesChosen&&!(customDates&&!$('from').value&&!$('to').value)}
 // Function declarations (hoisted): saved settings are applied before this point and refresh the dates button.
 function shortDate(k){return new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'short',day:'numeric'}).format(new Date(k+'T12:00Z'))}
-function civilMonths(){const now=new Date(),out=[];for(let i=0;i<18;i++){const a=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-i,1)),b=new Date(Date.UTC(a.getUTCFullYear(),a.getUTCMonth()+1,0));out.push([a.toISOString().slice(0,10),b.toISOString().slice(0,10)])}return out}
+function civilMonths(){const now=new Date(),out=[];for(let i=0;i<18;i++){const a=new Date(Date.UTC(now.getFullYear(),now.getMonth()-i,1)),b=new Date(Date.UTC(a.getUTCFullYear(),a.getUTCMonth()+1,0));out.push([a.toISOString().slice(0,10),b.toISOString().slice(0,10)])}return out}
 function monthName(k){return new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'long',year:'numeric'}).format(new Date(k+'T12:00Z'))}
 function monthChoice(){if(!datesChosen)return {kind:'none'};const v=$('hebrewMonth').value,f=$('from').value,t=$('to').value;if(mode==='kollel'&&v)return {kind:'month',value:v};if(mode!=='kollel'&&!customDates&&f&&t&&civilMonths().some(([a,b])=>a===f&&b===t))return {kind:'civil',value:f+'|'+t};if(customDates||$('from').value||$('to').value)return {kind:'custom'};return {kind:'all'}}
 function refreshMonthBtn(){if(!$('monthMain'))return;const c=monthChoice();let main='All dates in file',sub='Every day in your Timeline',rtl=false;$('monthBtn').classList.toggle('needs',c.kind==='none');if(c.kind==='none'){main='Choose dates';sub=mode==='kollel'?'A Hebrew month, all dates, or custom':'A month, all dates, or custom'}
@@ -1345,9 +1352,9 @@ refreshMonthBtn();
 $('mapApply').addEventListener('click',()=>{if(!$('mapDialog').open){open[2]=false;updateUI()}});
 $('addBlock').onclick=()=>{const current=config().schedule;if(current.length>=12){status('Up to 12 time blocks are supported.',true);return}current.push({name:'Block '+(current.length+1),enabled:true,start:'19:00',end:'20:00'});drawSchedules(current);settingsChanged()};
 $('offline').onclick=()=>download(offlineSource,'Timeline-Calculator.html','text/html');
-$('file').onchange=()=>{const f=$('file').files[0];if(!f)return;isDemo=false;load(f,null,`${f.name} · ${(f.size/1048576).toFixed(1)} MB`)};
-const box=$('uploadBox');box.ondragover=e=>{e.preventDefault();box.classList.add('drag')};box.ondragleave=()=>box.classList.remove('drag');box.ondrop=e=>{e.preventDefault();box.classList.remove('drag');const f=e.dataTransfer.files[0];if(f){isDemo=false;load(f,null,`${f.name} · ${(f.size/1048576).toFixed(1)} MB`)}};
-$('demo').onclick=()=>{isDemo=true;const c=config();c.lat=40.67;c.lon=-73.94;c.radius=20;c.timezone='America/New_York';c.areaMode='circle';c.bounds=null;c.from='2026-11-02';c.to='2026-11-06';apply(c);datesChosen=true;customDates=true;refreshMonthBtn();open[2]=false;const v=(d,s,e)=>({startTime:`2026-11-${d}T${s}:00-05:00`,endTime:`2026-11-${d}T${e}:00-05:00`,visit:{topCandidate:{placeLocation:'geo:40.67,-73.94',semanticType:'Demo Location'}}});load(null,{semanticSegments:[v('02','08:12','14:16'),v('02','15:10','16:00'),v('02','16:15','19:05'),v('03','08:00','10:10'),v('03','11:20','13:50'),v('04','08:05','14:20'),v('06','08:00','10:15')]},'Demo data')};
+$('file').onchange=()=>{const f=$('file').files[0];if(!f)return;leaveDemo();load(f,null,`${f.name} · ${(f.size/1048576).toFixed(1)} MB`)};
+const box=$('uploadBox');box.ondragover=e=>{e.preventDefault();box.classList.add('drag')};box.ondragleave=()=>box.classList.remove('drag');box.ondrop=e=>{e.preventDefault();box.classList.remove('drag');const f=e.dataTransfer.files[0];if(f){leaveDemo();load(f,null,`${f.name} · ${(f.size/1048576).toFixed(1)} MB`)}};
+$('demo').onclick=()=>{if(!isDemo)preDemo={lat:$('lat').value,lon:$('lon').value,radius:$('radius').value,timezone:$('timezone').value,areaMode,bounds:selectionBounds,from:$('from').value,to:$('to').value,hebrew:$('hebrewMonth').value,chosen:datesChosen,custom:customDates};isDemo=true;const c=config();c.lat=40.67;c.lon=-73.94;c.radius=20;c.timezone='America/New_York';c.areaMode='circle';c.bounds=null;c.from='2026-11-02';c.to='2026-11-06';apply(c);datesChosen=true;customDates=true;refreshMonthBtn();open[2]=false;const v=(d,s,e)=>({startTime:`2026-11-${d}T${s}:00-05:00`,endTime:`2026-11-${d}T${e}:00-05:00`,visit:{topCandidate:{placeLocation:'geo:40.67,-73.94',semanticType:'Demo Location'}}});load(null,{semanticSegments:[v('02','08:12','14:16'),v('02','15:10','16:00'),v('02','16:15','19:05'),v('03','08:00','10:10'),v('03','11:20','13:50'),v('04','08:05','14:20'),v('06','08:00','10:15')]},'Demo data')};
 function placeName(n){const t=String(n||'');if(/HOME/i.test(t))return 'Home';if(/WORK/i.test(t))return 'Work';if(!t||/^(UNKNOWN|Timeline place|Demo Location)$/i.test(t))return 'Frequent place';return /^[A-Z_]+$/.test(t)?t.charAt(0)+t.slice(1).toLowerCase().replaceAll('_',' '):t}
 var filePlaces=[];function showPlaces(places){filePlaces=places;topPlace=places[0]||null;$('placeList').replaceChildren(...places.slice(0,3).map(p=>{const row=el('button',{type:'button',class:'placeRow'},el('span',{class:'pIco'}),el('span',{class:'pTxt'},el('b',{textContent:placeName(p.name)}),el('small',{textContent:`From your Timeline · ${p.count} visit${p.count===1?'':'s'}`})));row._p=p;row.onclick=()=>{$('place').replaceChildren(new Option('',JSON.stringify(p)));$('place').value=JSON.stringify(p);$('place').onchange()};return row}));refreshArea()}
 // Kolel Menachem, Kingston Ave & Union St, Crown Heights: a 19 m circle, placed by the kolel's own member on the map.
@@ -1364,7 +1371,7 @@ if(near)status(`No time matched. A place you visited ${near.p.count} time${near.
 // Saves settings (never history). Skipped for demo data so its fictional place is not kept.
 function saveSettings(c=config()){if(isDemo)return;try{localStorage.setItem('timeline-calculator-v1',JSON.stringify(c))}catch{}}
 function chooseDatesFirst(){open[3]=true;updateUI();$('monthDrop').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(openMonthMenu,350)}
-function calculate(){try{if(!loaded)throw Error('Add your Timeline file first.');if(!hasLocation())throw Error('Choose your place on the map first.');if(!datesReady()){if(datesChosen){$('from').focus();throw Error('Enter a start or end date.')}chooseDatesFirst();throw Error('Choose your dates first.')}const c=config();if(!c.days.length)throw Error('Select at least one day.');if(!c.schedule.some(s=>s.enabled))throw Error('Turn on at least one time block.');if(!(c.maxAccuracy>0))throw Error('GPS uncertainty must be positive.');Kollel.parts(Date.now(),c.timezone);activeConfig=c;saveSettings(c);running=true;updateUI();status('Calculating…',false,true);worker.postMessage({type:'run',config:c})}catch(e){status(e.message,true)}}
+function calculate(){try{if(!loaded)throw Error('Add your Timeline file first.');if(!hasLocation())throw Error('Choose your place on the map first.');if(!datesReady()){if(datesChosen){$('from').focus();throw Error('Enter a start or end date.')}chooseDatesFirst();throw Error('Choose your dates first.')}const c=config();if(!c.days.length)throw Error('Select at least one day.');if(!c.schedule.some(s=>s.enabled))throw Error('Turn on at least one time block.');if(!(c.maxAccuracy>0))throw Error('GPS uncertainty must be positive.');Kollel.parts(Date.now(),c.timezone);activeConfig=c;saveSettings(c);running=true;updateUI();status('Calculating…',false,true);worker.postMessage({type:'run',config:c,id:++runId})}catch(e){status(e.message,true)}}
 function download(text,name,type){const u=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 const sheetCsv=()=>download(Kollel.csv(result.rows,activeConfig.timezone,false,activeConfig.schedule.map(s=>s.name),activeConfig),fileName('csv'),'text/csv;charset=utf-8');
 $('sheetCsv').onclick=sheetCsv;$('detailCsv').onclick=()=>download(Kollel.csv(result.rows,activeConfig.timezone,true,activeConfig.schedule.map(s=>s.name),activeConfig),fileName('csv','intervals'),'text/csv;charset=utf-8');
@@ -1385,9 +1392,9 @@ function hhmm(t){const p=Kollel.parts(t,activeConfig.timezone);return p.hour+':'
 function openEdit(index){editing=index;const r=result.rows[index];$('editTitle').textContent='Review '+new Intl.DateTimeFormat('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric'}).format(new Date(r.date+'T12:00Z'))+(hebrewLabel(r.date)?' · '+hebrewLabel(r.date):'');$('editFields').replaceChildren();activeConfig.schedule.forEach((block,i)=>{$('editFields').append(el('label',{class:'field',htmlFor:'edit'+i,textContent:`${block.name} (${block.start}–${block.end})`}),el('input',{id:'edit'+i,class:'txt',placeholder:block.start+'-'+block.end,value:r.sessions[i]?.intervals.map(v=>hhmm(v.start)+'-'+hhmm(v.end)).join(', ')||''}))});$('editNotes').value=r.notes;$('editError').textContent='';$('editor').showModal()}
 $('cancelEdit').onclick=()=>$('editor').close();
 $('editForm').onsubmit=e=>{e.preventDefault();try{const row=result.rows[editing],used=[];const sessions=activeConfig.schedule.map((block,i)=>{const value=$('edit'+i).value.trim();if(!value)return null;const schedule=activeConfig.schedule[i],name=schedule.name;if(!schedule.enabled||(new Date(row.date+'T12:00Z').getUTCDay()===5&&i>0&&activeConfig.fridayMorningOnly))throw Error(name+' is disabled for this day. Change your schedule and recalculate first.');const intervals=value.split(',').map(s=>{const m=s.trim().match(/^(\d{2}:\d{2})\s*-\s*(\d{2}:\d{2})$/);if(!m||m[1]>=m[2]||m[1]<schedule.start||m[2]>schedule.end||![m[1],m[2]].every(x=>/^([01]\d|2[0-3]):[0-5]\d$/.test(x)))throw Error(name+': enter valid, ordered times within its scheduled hours.');return {start:Kollel.localTime(row.date,m[1],activeConfig.timezone),end:Kollel.localTime(row.date,m[2],activeConfig.timezone)}}).sort((a,b)=>a.start-b.start);for(let j=1;j<intervals.length;j++)if(intervals[j].start<intervals[j-1].end)throw Error(name+': intervals overlap.');for(const v of intervals){if(used.some(x=>x.start<v.end&&x.end>v.start))throw Error('Time blocks cannot count the same minutes twice.');used.push(v)}const old=row.sessions[i];return {start:intervals[0].start,end:intervals.at(-1).end,actualStart:old?.actualStart??intervals[0].start,actualEnd:old?.actualEnd??intervals.at(-1).end,minutes:intervals.reduce((n,v)=>n+(v.end-v.start)/60000,0),intervals}});row.sessions=sessions;row.minutes=sessions.reduce((n,s)=>n+(s?.minutes||0),0);row.notes=$('editNotes').value.trim();if(!row.notes.includes('Manually reviewed'))row.notes+=(row.notes?'; ':'')+'Manually reviewed; credited times may be adjusted';row.reviewed=true;render();$('editor').close()}catch(err){$('editError').textContent=err.message}};
-$('exportSettings').onclick=()=>download(JSON.stringify(config(),null,2),'location-settings.json','application/json');$('importSettings').onchange=async()=>{try{apply(JSON.parse(await $('importSettings').files[0].text()));invalidate();status('Settings imported.')}catch(e){status(e.message,true)}};
-$('reset').onclick=()=>{try{localStorage.removeItem('timeline-calculator-v1')}catch{}location.reload()};
-$('clear').onclick=()=>{if(worker)worker.terminate();worker=null;loaded=false;isDemo=false;showFile(null);showPlaces([]);open[1]=true;invalidate();updateUI();status('History removed from this tab. Saved settings are unchanged.')};
+$('exportSettings').onclick=()=>download(JSON.stringify(config(),null,2),'location-settings.json','application/json');$('importSettings').onchange=async()=>{try{apply(JSON.parse(await $('importSettings').files[0].text()));invalidate();saveSettings();status('Settings imported.')}catch(e){status(e.message,true)}$('importSettings').value=''};
+$('reset').onclick=()=>{try{for(const k of ['timeline-calculator-v1','timeline-calculator-form-v1','timeline-calculator-welcomed'])localStorage.removeItem(k)}catch{}location.reload()};
+$('clear').onclick=()=>{if(worker)worker.terminate();worker=null;loaded=false;running=false;leaveDemo();showFile(null);showPlaces([]);open[1]=true;invalidate();updateUI();status('History removed from this tab. Saved settings are unchanged.')};
 for(const b of document.querySelectorAll('[data-open]'))b.onclick=()=>{open[b.dataset.open]=true;updateUI()};
 function updateUI(){
 const done={1:loaded,2:hasLocation(),3:!!result};

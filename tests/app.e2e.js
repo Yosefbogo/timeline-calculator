@@ -123,3 +123,29 @@ test('computer screen: results in two columns; phone: one column',{skip},async()
  const [days,dl]=await ev(d.page,()=>[document.querySelector('.resDays').getBoundingClientRect().left,$('downloads').getBoundingClientRect().left]);
  assert.ok(dl>days+300,'downloads sit right of the days');await d.ctx.close();
  const m=await open();await demo(m.page);assert.equal(await ev(m.page,()=>getComputedStyle($('resultsWrap')).display),'block');await m.ctx.close()});
+
+test('demo borrows the place, time zone and dates, and gives them back when removed',{skip},async()=>{
+ const {page,ctx,errors}=await open({settings:{...KM,areaMode:'circle',timezone:'America/Chicago',schedule:[{name:'Day',enabled:true,start:'09:00',end:'17:00'}],days:[1,2,3,4,5],breaksPreset:1}});
+ await demo(page);assert.equal(await ev(page,()=>$('timezone').value),'America/New_York');
+ await ev(page,()=>$('clear').click());
+ assert.deepEqual(await ev(page,()=>[Number($('lat').value),Number($('lon').value),$('timezone').value,$('from').value,datesChosen]),[KM.lat,KM.lon,'America/Chicago','',false]);
+ const saved=await ev(page,()=>JSON.parse(localStorage.getItem('timeline-calculator-v1')));assert.equal(saved.lat,KM.lat);assert.equal(saved.timezone,'America/Chicago');
+ assert.equal(await ev(page,()=>running),false);
+ assert.deepEqual(errors,[]);await ctx.close()});
+
+test('a result from settings changed mid-calculation is not shown',{skip},async()=>{
+ const {page,ctx,errors}=await open();await page.click('#demo');await page.waitForFunction(()=>loaded);
+ await ev(page,()=>{calculate();$('ignoreBreaks').value=15;$('ignoreBreaks').dispatchEvent(new Event('change'))});
+ await page.waitForFunction(()=>!running);assert.equal(await ev(page,()=>result),null);
+ await ev(page,()=>calculate());await page.waitForFunction(()=>result);assert.equal(await page.textContent('#hours'),'16.05');
+ assert.deepEqual(errors,[]);await ctx.close()});
+
+test('reset removes saved settings, the form name and the first-visit choice; breaks are capped at 60',{skip},async()=>{
+ const {page,ctx,errors}=await open();
+ await ev(page,()=>{$('ignoreBreaks').value=500;localStorage.setItem('timeline-calculator-form-v1','{"formName":"X"}')});
+ assert.equal(await ev(page,()=>config().ignoreBreaks),60);
+ await Promise.all([page.waitForNavigation(),ev(page,()=>$('reset').click())]);
+ assert.deepEqual(await ev(page,()=>['timeline-calculator-v1','timeline-calculator-welcomed'].map(k=>localStorage.getItem(k))),[null,null]);
+ assert.equal(await ev(page,()=>$('formName').value),'');
+ assert.ok(await page.isVisible('#welcome'));
+ assert.deepEqual(errors,[]);await ctx.close()});

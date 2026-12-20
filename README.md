@@ -2,7 +2,7 @@
 
 [Source repository](https://github.com/Yosefbogo/timeline-calculator) · [Download the single-file app](https://github.com/Yosefbogo/timeline-calculator/raw/refs/heads/main/Timeline-Calculator.html)
 
-Version 2.5.3 — spelled Kolel (one L) throughout; redesigned place step; Kolel preset counts breaks of up to 10 minutes as present; count short breaks as present; two-column results on computers; GPS uncertainty in feet; truer iPhone how-to video in the guide; place columns in CSV exports; full-screen how-to videos; Android and iPhone how-to videos in the guide; Kolel Menachem preset and first-visit choice; map address search; radius in feet; cleaner download names; two modes: Regular hours (CSV or a simple English PDF) and Kolel (sedarim and the Hebrew monthly form); name field above the downloads; clearer layout on phones; built-in guide, privacy and terms page; mobile-first four-step app, printable Hebrew monthly form, Hebrew months, local processing, CSV exports, optional offline app.
+Version 2.5.4 — code cleanup and bug fixes; spelled Kolel (one L) throughout; redesigned place step; Kolel preset counts breaks of up to 10 minutes as present; count short breaks as present; two-column results on computers; GPS uncertainty in feet; truer iPhone how-to video in the guide; place columns in CSV exports; full-screen how-to videos; Android and iPhone how-to videos in the guide; Kolel Menachem preset and first-visit choice; map address search; radius in feet; cleaner download names; two modes: Regular hours (CSV or a simple English PDF) and Kolel (sedarim and the Hebrew monthly form); name field above the downloads; clearer layout on phones; built-in guide, privacy and terms page; mobile-first four-step app, printable Hebrew monthly form, Hebrew months, local processing, CSV exports, optional offline app.
 
 
 A standalone browser app that turns Google Timeline JSON into location hours CSV files. No AI, backend, API keys, account, npm install, or paid service required. The optional street map needs internet; calculation stays local. Choose any location, radius, timezone, weekdays, and 1–12 named time blocks. A kolel preset is included.
@@ -80,7 +80,7 @@ The user's original export was not supplied. Compatibility is based on implement
 
 JSON parsing, normalization, and calculations run in a background Web Worker so the main UI stays responsive. The full JSON is parsed in memory, not streamed. Large files require more memory than their on-disk size; on memory-constrained phones, use a computer. The normalized history stays in the worker so changing a radius or schedule does not reread the file.
 
-Validated with 25 automated tests and the demo import → calculate → review workflow in Chrome. A synthetic 76.9 MiB file containing 240,000 timed points parsed and calculated in approximately 0.42 seconds on the development machine. This is not a phone benchmark or a guarantee for real exports; file layout and hardware affect time and memory.
+Validated with 25 calculation tests, 14 end-to-end browser tests and the demo import → calculate → review workflow in Chrome. A synthetic 76.9 MiB file containing 240,000 timed points parsed and calculated in approximately 0.42 seconds on the development machine. This is not a phone benchmark or a guarantee for real exports; file layout and hardware affect time and memory.
 
 ## Develop
 
@@ -169,6 +169,19 @@ The former design preview B is now the app at the site root. `/preview-a/` and `
 - Fix: when a custom date range or month was saved, saved time blocks and days were not restored on reload.
 - Compatibility: like the monthly form, the English PDF is an image, so its text cannot be selected or searched.
 - Monthly form: all 30 rows stay. Cells that are not counted are shaded with diagonal lines: unselected days (Shabbos), Friday's later sedarim when only the first counts, and ל in a 29-day month. A plain blank cell now only means no attendance was found. Days of the month outside the chosen dates stay blank.
+
+### 2.5.4 — Cleanup and fixes
+
+- Code: styles and app logic moved out of the page template into `app.css` and `app.js`; the unused step-by-step layout and dead code removed; end-to-end browser tests added (`tests/app.e2e.js`).
+- Trying the demo no longer replaces your saved place, time zone or dates: they come back when the demo is removed or a real file is loaded.
+- Removing or replacing the file while hours are calculating no longer leaves the app stuck on "Calculating…", and a result from settings changed mid-calculation is not shown.
+- Kolel PDF: days outside the chosen dates are hatched like other uncounted cells, and the form stays readable with more than six blocks.
+- The simple PDF's footer and the break setting's hint now say how short breaks were handled.
+- Reset saved settings also removes the saved form name and the first-visit choice, as the guide says.
+- "This month" in the dates menu follows your local date instead of UTC.
+- Short-break allowance is capped at 60 minutes; importing the same settings file twice works; a place chosen on the map is saved right away.
+- Address search keeps to at most one request per second even with quick repeated taps, and caches results per map area.
+- Compatibility: saved settings and exports are unchanged. After Reset, the first-visit choice appears again.
 
 ### 2.5.3 — Kolel spelling
 

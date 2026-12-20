@@ -95,8 +95,9 @@ const main=document.createElement('b');main.textContent=parts.slice(0,2).join(',
 b.onclick=()=>{hideResults();goTo(L.latLng(Number(it.lat),Number(it.lon)),'Moved to '+main.textContent+'.')};rows.push(b)}
 const credit=document.createElement('div');credit.className='credit';credit.innerHTML='Search by <a href="https://nominatim.openstreetmap.org/" target="_blank" rel="noopener">Nominatim</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>';rows.push(credit);
 box.replaceChildren(...rows);box.classList.remove('hidden');box.querySelector('button')?.focus({preventScroll:true})}
-async function searchPlaces(q){const b=pickerMap.getBounds(),key=q.toLowerCase();if(searchCache.has(key))return searchCache.get(key);
-const wait=1100-(Date.now()-lastSearchAt);if(wait>0)await new Promise(r=>setTimeout(r,wait));lastSearchAt=Date.now();
+async function searchPlaces(q,seq){const b=pickerMap.getBounds(),key=q.toLowerCase()+'|'+[b.getWest(),b.getNorth(),b.getEast(),b.getSouth()].map(x=>x.toFixed(2)).join(',');if(searchCache.has(key))return searchCache.get(key);
+// reserve the next slot before waiting, so quick repeated searches stay at most one per second
+const at=Math.max(Date.now(),lastSearchAt+1100);lastSearchAt=at;if(at>Date.now())await new Promise(r=>setTimeout(r,at-Date.now()));if(seq!==searchSeq)return null;
 const url='https://nominatim.openstreetmap.org/search?'+new URLSearchParams({q,format:'jsonv2',limit:'5',addressdetails:'0','accept-language':'en',viewbox:[b.getWest(),b.getNorth(),b.getEast(),b.getSouth()].map(x=>x.toFixed(4)).join(',')});
 const res=await fetch(url,{headers:{Accept:'application/json'},referrerPolicy:'strict-origin-when-cross-origin',credentials:'omit'});if(!res.ok)throw Error(res.status===429?'Too many searches. Wait a moment and try again.':'Search is unavailable right now.');
 const items=(await res.json()).filter(it=>isFinite(Number(it.lat))&&isFinite(Number(it.lon)));searchCache.set(key,items);return items}
@@ -105,7 +106,7 @@ const c=Kollel.parseLocation(text);if(c){goTo(L.latLng(c.lat,c.lon),'Moved to th
 if(/^https?:\/\//i.test(text)){mapNote('That link has no coordinates. Paste a full Google Maps link (short maps.app.goo.gl links don\'t work) or search for the address.',true);return}
 if(text.length<3){mapNote('Type at least 3 letters to search.',true);return}
 const seq=++searchSeq;mapNote('Searching OpenStreetMap…');
-try{const items=await searchPlaces(text);if(seq!==searchSeq||!$('mapDialog').open)return;mapNote(describeSelection());showResults(items,text)}
+try{const items=await searchPlaces(text,seq);if(!items||seq!==searchSeq||!$('mapDialog').open)return;mapNote(describeSelection());showResults(items,text)}
 catch(err){if(seq===searchSeq)mapNote(err instanceof TypeError?'Search needs an internet connection.':err.message,true)}};
 $('mapFindText').addEventListener('input',()=>{if(!$('mapFindText').value)hideResults()});
 $('mapFindText').addEventListener('keydown',e=>{if(e.key==='Escape')hideResults()});
@@ -118,4 +119,4 @@ $('mapApply').onclick=()=>{try{const mode=mapMode();let pin=draftPin;
 if(mode==='rectangle'){Kollel.validateArea({areaMode:'rectangle',bounds:draftBounds});pin=centerOf(draftBounds)}else if(!pin)throw Error('Tap the map to select a location first.');
 const radius=Number($('mapRadiusNumber').value);if(mode==='circle'&&!(radius>=3&&radius<=300000))throw Error('Enter a radius between 3 and 300,000 feet.');
 areaMode=mode;selectionBounds=mode==='rectangle'?{...draftBounds}:null;$('lat').value=pin.lat.toFixed(7);$('lon').value=pin.lng.toFixed(7);if(mode==='circle')$('radius').value=radius;
-refreshArea();invalidate();status(loaded?'Area selected. Calculate hours to use it.':'Area selected. Choose your Timeline file, then calculate hours.');$('mapDialog').close()}catch(e){mapNote(e.message,true)}};
+refreshArea();invalidate();saveSettings();status(loaded?'Area selected. Calculate hours to use it.':'Area selected. Choose your Timeline file, then calculate hours.');$('mapDialog').close()}catch(e){mapNote(e.message,true)}};

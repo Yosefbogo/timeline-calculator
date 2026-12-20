@@ -29,7 +29,7 @@ function hebrewLabel(key){try{return Kollel.hebrewSupported()?Kollel.hebrewDate(
 function hebrewRangeLabel(from,to){try{return Kollel.hebrewSupported()?Kollel.hebrewMonthsBetween(from,to).map(m=>m.label).join(' · '):''}catch{return ''}}
 // Hebrew month picker: fills the From/Through dates with the civil dates of that month.
 (function(){const select=$('hebrewMonth');if(!select)return;if(!Kollel.hebrewSupported())return;
-const today=new Date().toISOString().slice(0,10),fmt=k=>new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'short',day:'numeric'}).format(new Date(k+'T12:00Z'));
+const now=new Date(),today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`,fmt=k=>new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'short',day:'numeric'}).format(new Date(k+'T12:00Z'));
 const months=Kollel.hebrewMonthsBetween(new Date(Date.parse(today)-560*86400000).toISOString().slice(0,10),today).reverse();
 select.replaceChildren(new Option('Choose a Hebrew month…',''),...months.map(m=>new Option(`${m.label} · ${fmt(m.start)} – ${fmt(m.end)}, ${m.end.slice(0,4)}`,m.start+'|'+m.end)));
 const sync=()=>{const v=$('from').value+'|'+$('to').value;select.value=[...select.options].some(o=>o.value===v)?v:''};
@@ -39,7 +39,7 @@ for(const id of ['from','to'])$(id).addEventListener('change',sync);window.syncH
 // Each Hebrew month is drawn on a canvas (one landscape Letter page) and packed into a PDF
 // file right here in the browser. No library, no upload.
 const PW=792,PH=612,SC=3,FONT="Arial,'Noto Sans Hebrew','Segoe UI',sans-serif";
-function drawFormPage(m,rows,blocks,f,tz,demo,cfg){
+function drawFormPage(m,rows,blocks,f,tz,demo,cfg,range){
 const cv=document.createElement('canvas');cv.width=PW*SC;cv.height=PH*SC;const g=cv.getContext('2d');g.scale(SC,SC);
 g.fillStyle='#fff';g.fillRect(0,0,PW,PH);g.fillStyle='#000';g.strokeStyle='#000';g.textBaseline='middle';
 const font=(pt,b)=>g.font=`${b?'bold ':''}${pt}px ${FONT}`;
@@ -53,23 +53,24 @@ text(mt,mx-mw/2,y,{pt:11});line(mx-mw,y+8,mx,y+8);
 text(f.formTitle||'',PW/2,30,{pt:14,bold:true,maxW:300});if(f.formSubtitle)text(f.formSubtitle,PW/2,48,{pt:11,maxW:300});
 const nl=text('שם',X0+190,y,{align:'right',pt:11});line(X0+4,y+8,X0+184-nl,y+8);if(f.formName)text(f.formName,(X0+184-nl+X0+4)/2,y,{pt:11,maxW:170-nl});
 // columns, right to left
-const pct=[3.2,3.2],entry=7.3,reason=(100-6.4)/Math.max(1,blocks.length)-2*entry;for(const b of blocks)pct.push(entry,entry,reason);
+const per=(100-6.4)/Math.max(1,blocks.length),entry=Math.min(7.3,per*.3),reason=per-2*entry,pct=[3.2,3.2];for(const b of blocks)pct.push(entry,entry,reason);
 const xs=[X1];for(const v of pct)xs.push(xs.at(-1)-W*v/100);
 const T=66,H1=24,H2=15,RH=12.6,B=T+H1+H2,bottom=B+30*RH;
 g.fillStyle='#d9d9d9';g.fillRect(X0,T,W,H1+H2);
 for(let d=1;d<=30;d++)if(d%2&&m.days[d-1]){g.fillRect(xs[2],B+(d-1)*RH,xs[0]-xs[2],RH);g.fillRect(X0,B+(d-1)*RH,xs[2]-X0,RH)}
 // Cells that are not counted are hatched, so a blank cell only ever means no attendance was found:
-// days that are not counted (e.g. Shabbos), Friday's later blocks when only the first counts, and day ל in a 29-day month.
-const skipped=(info,b)=>{if(!info)return true;const wd=new Date(info.key+'T12:00Z').getUTCDay();return !cfg.days.includes(wd)||(wd===5&&cfg.fridayMorningOnly&&b.i>0)};
+// days outside the chosen dates, days that are not counted (e.g. Shabbos), Friday's later blocks when only the first counts, and day ל in a 29-day month.
+const skipped=(info,b)=>{if(!info||info.key<range.from||info.key>range.to)return true;const wd=new Date(info.key+'T12:00Z').getUTCDay();return !cfg.days.includes(wd)||(wd===5&&cfg.fridayMorningOnly&&b.i>0)};
 const hatch=(l,r,top)=>{g.save();g.beginPath();g.rect(l,top,r-l,RH);g.clip();g.fillStyle='#c4c4c4';g.fillRect(l,top,r-l,RH);g.strokeStyle='#8a8a8a';g.lineWidth=.6;g.beginPath();for(let x=l-RH;x<r+RH;x+=5){g.moveTo(x,top+RH);g.lineTo(x+RH,top)}g.stroke();g.restore()};
 for(let d=1;d<=30;d++){const info=m.days[d-1];blocks.forEach((b,j)=>{if(skipped(info,b))hatch(xs[5+j*3],xs[2+j*3],B+(d-1)*RH)})}
 g.fillStyle='#000';
 // vertical day headers (read bottom to top)
 for(const [k,t] of [[0,'בחודש'],[1,'בשבוע']]){g.save();g.translate((xs[k]+xs[k+1])/2,T+(H1+H2)/2);g.rotate(-Math.PI/2);text(t,0,0,{pt:9});g.restore()}
 blocks.forEach((b,j)=>{const r=xs[2+j*3],l=xs[5+j*3],c=(r+l)/2,name=(SEDER_HE[b.name.trim().toLowerCase()]||b.name)+' ',range=`${h12(b.start)}-${h12(b.end)}`;
-font(11,true);const wn=g.measureText(name).width,wr=g.measureText(range).width,tot=wn+wr;
-text(name,c+tot/2,T+H1/2,{align:'right',pt:11,bold:true});text(range,c-tot/2,T+H1/2,{align:'left',dir:'ltr',pt:11,bold:true});
-['כניסה','יציאה','הסיבה'].forEach((t,k)=>text(t,(xs[2+j*3+k]+xs[3+j*3+k])/2,T+H1+H2/2,{pt:9.5}))});
+font(11,true);const fit=Math.min(1,(r-l-8)/(g.measureText(name).width+g.measureText(range).width)),pt=11*fit;// shrink to fit when there are many blocks
+font(pt,true);const wn=g.measureText(name).width,wr=g.measureText(range).width,tot=wn+wr;
+text(name,c+tot/2,T+H1/2,{align:'right',pt,bold:true});text(range,c-tot/2,T+H1/2,{align:'left',dir:'ltr',pt,bold:true});
+['כניסה','יציאה','הסיבה'].forEach((t,k)=>text(t,(xs[2+j*3+k]+xs[3+j*3+k])/2,T+H1+H2/2,{pt:9.5,maxW:xs[2+j*3+k]-xs[3+j*3+k]-2}))});
 // body
 for(let d=1;d<=30;d++){const info=m.days[d-1],row=info&&rows.get(info.key),cy=B+(d-.5)*RH;
 text(Kollel.gematria(d),xs[0]-4,cy,{align:'right',pt:9});if(info)text(WEEKDAY_HE[new Date(info.key+'T12:00Z').getUTCDay()],(xs[1]+xs[2])/2,cy,{pt:9});
@@ -110,7 +111,7 @@ function nudgeName(){if($('formName').value.trim()||nameNudged)return false;name
 async function downloadHebrewForm(){if(pdfBusy)return;try{if(!result)throw Error('Calculate hours first.');if(nudgeName())return;if(!Kollel.hebrewSupported())throw Error('This browser does not support the Hebrew calendar. Try an up-to-date Chrome, Safari, Edge or Firefox.');
 pdfBusy=true;status('Making your PDF…');const res=result,cfg=activeConfig,f=formSettings(),rows=new Map(res.rows.map(r=>[r.date,r]));
 const blocks=cfg.schedule.map((s,i)=>({...s,i})).filter(s=>s.enabled),images=[];
-for(const m of Kollel.hebrewMonthsBetween(res.from,res.to)){const cv=drawFormPage(m,rows,blocks,f,cfg.timezone,isDemo,cfg);images.push(await canvasImage(cv));cv.width=cv.height=0}
+for(const m of Kollel.hebrewMonthsBetween(res.from,res.to)){const cv=drawFormPage(m,rows,blocks,f,cfg.timezone,isDemo,cfg,res);images.push(await canvasImage(cv));cv.width=cv.height=0}
 const blob=buildPdf(images,PW*SC,PH*SC,PW,PH),url=URL.createObjectURL(blob),a=Object.assign(document.createElement('a'),{href:url,download:fileName('pdf')});
 document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);status(`PDF downloaded: ${images.length} page${images.length===1?'':'s'}.`)}
 catch(e){status(e.message,true)}finally{pdfBusy=false}}
@@ -147,7 +148,7 @@ const note=r.notes||(r.minutes?'':'No location evidence');if(note){g.save();g.be
 line(M,y+RowH,M+W,y+RowH,'#ddd');y+=RowH});
 if(p===pages.length-1){line(M,y,M+W,y,'#111',1);const cy=y+RowH/2+2;text('Total',M+6,cy,{pt:9.5,bold:true});text(total.toFixed(2),M+W-notesW-6,cy,{pt:9.5,bold:true,align:'right'});y+=RowH+2}
 g.strokeStyle='#999';g.lineWidth=.8;g.strokeRect(M,top,W,y-top);
-text('Estimated from Google Timeline location data. Breaks inside a block are deducted from its hours.',M,RH2-30,{pt:7.5,color:'#666'});
+text('Estimated from Google Timeline location data. '+(cfg.ignoreBreaks>0?`Breaks of up to ${cfg.ignoreBreaks} min inside a block count as present; longer breaks are deducted.`:'Breaks inside a block are deducted from its hours.'),M,RH2-30,{pt:7.5,color:'#666'});
 text(`Page ${p+1} of ${pages.length}`,RW-M,RH2-30,{pt:7.5,color:'#666',align:'right'});
 if(demo){g.save();g.translate(RW/2,RH2/2);g.rotate(-.5);text('DEMO · FICTIONAL DATA',0,0,{pt:44,align:'center',color:'rgba(0,0,0,.12)'});g.restore()}
 return cv})}
