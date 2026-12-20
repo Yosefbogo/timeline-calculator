@@ -166,3 +166,21 @@ test('each time block has its own days; Kolel counts Friday Chassidus only; old 
  const old={lat:40.67,lon:-73.94,radius:20,maxAccuracy:100,maxGap:5,timezone:'America/New_York',days:[1,2,3,4,5],fridayMorningOnly:true,schedule:[{name:'A',enabled:true,start:'08:00',end:'09:00'},{name:'B',enabled:true,start:'10:00',end:'11:00'}]};
  assert.deepEqual(await ev(page,o=>{apply(o);return config().schedule.map(s=>s.days)},old),[[1,2,3,4,5],[1,2,3,4]]);
  assert.deepEqual(errors,[]);await ctx.close()});
+
+test('one-day schedule change (fast day): shorter seder, no afternoon seder, kept in settings and on the form',{skip},async()=>{
+ const {page,ctx,errors}=await open();await page.click('#demo');await page.waitForFunction(()=>loaded);
+ await ev(page,()=>{setMode('kollel',true);datesChosen=true;calculate()});await page.waitForFunction(()=>result);
+ assert.equal(await ev(page,()=>result.rows[0].minutes),423);
+ await page.click('.day');await page.click('#dayPlanSum');await page.fill('#dpEnd1','12:30');await page.check('#dpOff2');await page.click('#dayPlanApply');
+ await page.waitForFunction(()=>result.rows[0].minutes===138);
+ assert.match(await ev(page,()=>result.rows[0].notes),/^Schedule changed: Nigla Aleph 11:00–12:30, Nigla Beis no seder/);
+ assert.ok(await page.isVisible('#dayPlanReset'));assert.equal(await ev(page,()=>result.rows[1].minutes>0),true,'other days untouched');
+ assert.deepEqual(await ev(page,()=>config().dayChanges),{'2026-11-02':{1:{start:'11:00',end:'12:30'},2:{off:true}}});
+ await page.fill('#dpStart0','08:30');await page.fill('#dpEnd0','11:30');await page.click('#dayPlanApply');
+ assert.match(await page.textContent('#dayPlanError'),/overlap/);
+ await page.click('#cancelEdit');await ev(page,()=>{$('formName').value='Test'});
+ const [d]=await Promise.all([page.waitForEvent('download'),ev(page,()=>downloadHebrewForm())]);assert.ok(d.suggestedFilename().endsWith('.pdf'));
+ await ev(page,()=>calculate());await page.waitForFunction(()=>result&&!running);assert.equal(await ev(page,()=>result.rows[0].minutes),138,'kept on recalculation');
+ await page.click('.day');await page.click('#dayPlanReset');await page.waitForFunction(()=>result.rows[0].minutes===423);
+ assert.deepEqual(await ev(page,()=>config().dayChanges),{});
+ assert.deepEqual(errors,[]);await ctx.close()});

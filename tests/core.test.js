@@ -51,3 +51,8 @@ test('each time block counts only on its own days',()=>{const c=config();delete 
  assert.deepEqual(r.map(x=>x.minutes),[60+180+240,60,60+180]);assert.equal(r[1].sessions[1],null)});
 test('older settings: one day list plus the Friday switch still work',()=>{const c=config();assert.deepEqual([0,1,2].map(i=>K.blockDays(c,i)),[[0,1,2,3,4,5],[0,1,2,3,4],[0,1,2,3,4]]);c.fridayMorningOnly=false;assert.deepEqual(K.blockDays(c,2),[0,1,2,3,4,5])});
 test('an end date before the file starts says so plainly',()=>{const c=config();c.from='';c.to='2026-10-01';assert.throws(()=>run([visit('08:00','09:00')],c),/Your file starts on 2026-11-02, after the end date you chose/);c.from='2026-12-01';c.to='';assert.throws(()=>run([visit('08:00','09:00')],c),/Your file ends on 2026-11-02, before the start date you chose/)});
+test('a one-day schedule change: shorter seder and a cancelled seder (fast day)',()=>{const c=config();c.dayChanges={'2026-11-02':{1:{start:'11:00',end:'12:30'},2:{off:true}}};
+ const r=run([visit('07:55','19:30')],c).rows[0];assert.equal(r.minutes,60+90);assert.equal(r.sessions[2],null);
+ assert.match(r.notes,/Schedule changed: Nigla Aleph 11:00–12:30, Nigla Beis no seder/);assert.doesNotMatch(r.notes,/No matching/);
+ assert.deepEqual(K.daySchedule(c,'2026-11-02',2),{off:true});assert.equal(K.daySchedule(c,'2026-11-03',1).end,'14:00','other days unchanged');
+ c.dayChanges={'2026-11-02':{0:{off:true},1:{off:true},2:{off:true}}};const none=run([visit('01:00','02:00')],c).rows[0];assert.equal(none.minutes,0);assert.doesNotMatch(none.notes,/No matching/)});
