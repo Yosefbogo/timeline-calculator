@@ -2,10 +2,10 @@
 
 [Source repository](https://github.com/Yosefbogo/timeline-calculator) · [Download the single-file app](https://github.com/Yosefbogo/timeline-calculator/raw/refs/heads/main/Timeline-Calculator.html)
 
-Version 2.5.2 — redesigned place step; Kollel preset counts breaks of up to 10 minutes as present; count short breaks as present; two-column results on computers; GPS uncertainty in feet; truer iPhone how-to video in the guide; place columns in CSV exports; full-screen how-to videos; Android and iPhone how-to videos in the guide; Kollel Menachem preset and first-visit choice; map address search; radius in feet; cleaner download names; two modes: Regular hours (CSV or a simple English PDF) and Kollel (sedarim and the Hebrew monthly form); name field above the downloads; clearer layout on phones; built-in guide, privacy and terms page; mobile-first four-step app, printable Hebrew monthly form, Hebrew months, local processing, CSV exports, optional offline app.
+Version 2.5.3 — spelled Kolel (one L) throughout; redesigned place step; Kolel preset counts breaks of up to 10 minutes as present; count short breaks as present; two-column results on computers; GPS uncertainty in feet; truer iPhone how-to video in the guide; place columns in CSV exports; full-screen how-to videos; Android and iPhone how-to videos in the guide; Kolel Menachem preset and first-visit choice; map address search; radius in feet; cleaner download names; two modes: Regular hours (CSV or a simple English PDF) and Kolel (sedarim and the Hebrew monthly form); name field above the downloads; clearer layout on phones; built-in guide, privacy and terms page; mobile-first four-step app, printable Hebrew monthly form, Hebrew months, local processing, CSV exports, optional offline app.
 
 
-A standalone browser app that turns Google Timeline JSON into location hours CSV files. No AI, backend, API keys, account, npm install, or paid service required. The optional street map needs internet; calculation stays local. Choose any location, radius, timezone, weekdays, and 1–12 named time blocks. A kollel preset is included.
+A standalone browser app that turns Google Timeline JSON into location hours CSV files. No AI, backend, API keys, account, npm install, or paid service required. The optional street map needs internet; calculation stays local. Choose any location, radius, timezone, weekdays, and 1–12 named time blocks. A kolel preset is included.
 
 ## Run it now
 
@@ -13,14 +13,14 @@ A standalone browser app that turns Google Timeline JSON into location hours CSV
 2. Open `index.html` in Chrome, Edge, Firefox, or Safari. Desktop Chrome is recommended for large exports. If your browser blocks local background workers, serve the folder with `python3 -m http.server 8765` and open `http://localhost:8765`.
 3. **1 File:** choose your Timeline JSON file, or tap **Try it with demo data** for fictional examples.
 4. **2 Place:** tap **Choose on map** and tap your building, pick a frequent place from your file, or enter coordinates.
-5. **3 Hours:** choose **Regular hours** or **Kollel** at the top, then choose your dates (a month, all dates, or custom; Kollel mode offers Hebrew months), then set your time blocks and days. Tap **Calculate hours**.
-6. **4 Results:** tap any day to review or correct it, type your name, then download. Regular hours: **Download CSV** or **Download PDF** (an English timesheet). Kollel: **Download monthly form (PDF)** (the Hebrew form) or the CSVs.
+5. **3 Hours:** choose **Regular hours** or **Kolel** at the top, then choose your dates (a month, all dates, or custom; Kolel mode offers Hebrew months), then set your time blocks and days. Tap **Calculate hours**.
+6. **4 Results:** tap any day to review or correct it, type your name, then download. Regular hours: **Download CSV** or **Download PDF** (an English timesheet). Kolel: **Download monthly form (PDF)** (the Hebrew form) or the CSVs.
 
-The file is read locally. The app does not send location history anywhere. The original JSON file is unchanged. There are no analytics. Leaflet 1.9.4 is bundled with the app (BSD-2-Clause; see vendor/LEAFLET-LICENSE). Street tiles load from OpenStreetMap only after opening the map. The tile provider sees viewed map areas and IP address; Timeline history is never sent. Address search in the map sends only the typed words to OpenStreetMap's Nominatim, and only when you tap Go. Settings, including kollel coordinates, are saved in your browser when you calculate with real data. History and review edits live only in the open tab: export your results before reloading or closing it. Clear loaded history terminates the worker and removes loaded history/results from the UI. Reset saved settings removes the saved settings.
+The file is read locally. The app does not send location history anywhere. The original JSON file is unchanged. There are no analytics. Leaflet 1.9.4 is bundled with the app (BSD-2-Clause; see vendor/LEAFLET-LICENSE). Street tiles load from OpenStreetMap only after opening the map. The tile provider sees viewed map areas and IP address; Timeline history is never sent. Address search in the map sends only the typed words to OpenStreetMap's Nominatim, and only when you tap Go. Settings, including kolel coordinates, are saved in your browser when you calculate with real data. History and review edits live only in the open tab: export your results before reloading or closing it. Clear loaded history terminates the worker and removes loaded history/results from the UI. Reset saved settings removes the saved settings.
 
 ## Publish on GitHub Pages later
 
-1. Create a repository, e.g. `kollel-hours`.
+1. Create a repository, e.g. `kolel-hours`.
 2. Upload this folder's **contents** to the repository root. `index.html` must be at the root, rather than inside a second folder. Never upload your personal Timeline JSON, settings export, or attendance CSV.
 3. Open the repository's **Settings → Pages**.
 4. Under Build and deployment, select **Deploy from a branch**, choose your main branch and **/(root)**, then save.
@@ -30,14 +30,14 @@ Official setup reference: https://docs.github.com/en/pages/getting-started-with-
 
 Only `index.html` is required to host the app. `Timeline-Calculator.html` is the identical standalone file with a friendly download name. The website also has a Download offline app button; it saves a clean copy of the app, excluding settings, history, results, and edits. Downloaded copies do not update themselves; download again for updates. Other files support development, tests, and licensing. No ChatGPT hosting dependency is required. The master source repository is https://github.com/Yosefbogo/timeline-calculator. Enable Pages from main / root to publish the web app. Changes committed to that publishing branch are automatically republished by GitHub.
 
-## Kollel mode (optional)
+## Kolel mode (optional)
 
-Choosing **Kollel** in step 3 fills in these sedarim and turns on the Friday rule, shows Hebrew dates and Hebrew months, and makes the PDF the kollel's Hebrew monthly form. Switching back to **Regular hours** restores the general blocks if the kollel sedarim were left unchanged. Saved settings from earlier versions that use the kollel sedarim open in Kollel mode.
+Choosing **Kolel** in step 3 fills in these sedarim and turns on the Friday rule, shows Hebrew dates and Hebrew months, and makes the PDF the kolel's Hebrew monthly form. Switching back to **Regular hours** restores the general blocks if the kolel sedarim were left unchanged. Saved settings from earlier versions that use the kolel sedarim open in Kolel mode.
 
 
 - Chassidus: 08:00–09:00
 - Nigla Aleph: 11:00–14:00
-- Nigla Beis: 15:30–19:00 (as printed on the kollel's monthly form)
+- Nigla Beis: 15:30–19:00 (as printed on the kolel's monthly form)
 - Sunday–Friday; Friday counts Chassidus only
 - America/New_York timezone, including DST
 - 20 meter default matching radius (the app's general default); 5 minute maximum gap for GPS interpolation; 100 meter maximum reported GPS uncertainty
@@ -57,7 +57,7 @@ This is an attendance estimation tool. Being within a radius does not prove that
 
 ## Exports
 
-**Sheet CSV:** dynamic columns based on your named time blocks. With the three-block kollel preset, these match the original 14 columns: Day; each seder's credited Start/End; each seder's Actual Arrive/Leave; Notes. A split seder is represented by its first/last credited boundary with a note about gaps. Therefore subtracting its Start from End in a spreadsheet will overcount breaks.
+**Sheet CSV:** dynamic columns based on your named time blocks. With the three-block kolel preset, these match the original 14 columns: Day; each seder's credited Start/End; each seder's Actual Arrive/Leave; Notes. A split seder is represented by its first/last credited boundary with a note about gaps. Therefore subtracting its Start from End in a spreadsheet will overcount breaks.
 
 **Detailed intervals CSV:** one row per uninterrupted credited interval, with date, seder, credited start/end, minutes, and notes. Use this file for accurate sums after breaks. Dashboard totals also deduct breaks. Missing/zero days appear in the sheet CSV; they have no credited interval rows in the detailed export. Times in CSV use the chosen timezone. Minute values retain two decimals; the dashboard rounds hours to two decimals.
 
@@ -135,10 +135,10 @@ The former design preview B is now the app at the site root. `/preview-a/` and `
 - **Uniform icons:** emoji icons were replaced with built-in drawn icons, so buttons look the same on Android, iPhone and computers.
 - **Place:** a single place card (no decorative map), your three most frequent Timeline places as tappable rows, and a full-screen map with a short bottom panel. The map opens on your most frequent place; dropping a pin zooms to street level.
 - **Radius:** the default is now **20 m** (was 80 m). The map slider is logarithmic: 4 m at the left, 20 m in the middle, 100 m at the right; larger values can be typed or dragged on the map. Saved settings keep their previous radius. A small circle can miss Timeline visits that Google recorded at the place's own point a few dozen meters away; if a calculation finds nothing and a frequent place lies just outside the circle, the app says so.
-- **Printable monthly form (Save as PDF):** *Print monthly form* produces the kollel's monthly report sheet (בחודש, בשבוע, then כניסה / יציאה / הסיבה for each seder, למדתי החודש, and both signature lines), pre-filled with credited arrival/departure times. One landscape Letter page per Hebrew month; breaks inside a seder are noted in הסיבה. Choose *Save as PDF* in the print window (iPhone: Share → Save to Files). Your name, form title and subtitle are saved on the device; *Use kollel preset* fills the kollel's title. Print layout can vary slightly between browsers, especially iPhone Safari.
+- **Printable monthly form (Save as PDF):** *Print monthly form* produces the kolel's monthly report sheet (בחודש, בשבוע, then כניסה / יציאה / הסיבה for each seder, למדתי החודש, and both signature lines), pre-filled with credited arrival/departure times. One landscape Letter page per Hebrew month; breaks inside a seder are noted in הסיבה. Choose *Save as PDF* in the print window (iPhone: Share → Save to Files). Your name, form title and subtitle are saved on the device; *Use kolel preset* fills the kolel's title. Print layout can vary slightly between browsers, especially iPhone Safari.
 - **Hebrew dates:** a custom Dates dropdown (All dates, Hebrew months, Custom dates) fills the date range with a Hebrew month's civil dates, and results show Hebrew dates. Uses the browser's built-in Hebrew calendar; each row is the civil (daytime) date, not sunset-based. Very old browsers without Intl Hebrew calendar support hide these features.
 - **Map styles:** OpenStreetMap's standard map by default (no key). Setting a free MapTiler key, restricted to the site's address, in `MAPTILER_KEY` in `index.template.html` switches to MapTiler Streets and adds a Map / Satellite switch. Tile providers see viewed map areas and IP address; tiles load only after opening the map.
-- **Kollel preset:** Nigla Beis corrected to 15:30–19:00 to match the printed form.
+- **Kolel preset:** Nigla Beis corrected to 15:30–19:00 to match the printed form.
 - CSV exports, settings export/import, offline download and the counting rules are unchanged.
 
 
@@ -148,7 +148,7 @@ The former design preview B is now the app at the site root. `/preview-a/` and `
 - The steps keep only their headings and controls; status and map messages are shorter.
 - Each of the four steps has its own subtle color (green, blue, sand, lavender) so it is clear which step you are in.
 - A small **Clear** link next to Your place removes the chosen place, including from saved settings.
-- The terms state that results are estimates provided without warranty (MIT License), that users are responsible for what they submit, and that the app is not affiliated with Google, any kollel, OpenStreetMap or MapTiler. They are plain-language terms, not reviewed by a lawyer.
+- The terms state that results are estimates provided without warranty (MIT License), that users are responsible for what they submit, and that the app is not affiliated with Google, any kolel, OpenStreetMap or MapTiler. They are plain-language terms, not reviewed by a lawyer.
 
 ### 2.2.0 — monthly form downloads as a PDF
 
@@ -159,29 +159,34 @@ The former design preview B is now the app at the site root. `/preview-a/` and `
 
 - Full times on phones, one line per block in day rows, no duplicate download button, clearer summary labels, sentence-case labels, two-letter day buttons.
 
-### 2.3.0 — Regular hours and Kollel modes
+### 2.3.0 — Regular hours and Kolel modes
 
-- Step 3 starts with a choice: **Regular hours** or **Kollel**. Kollel fills in the sedarim and Friday rule and replaces the old *Use kollel preset* link.
+- Step 3 starts with a choice: **Regular hours** or **Kolel**. Kolel fills in the sedarim and Friday rule and replaces the old *Use kolel preset* link.
 - Regular hours: the main download is **Download CSV**; **Download PDF** makes a plain English timesheet (portrait Letter, one row per day with each block's times, hours, notes and the total), built on the device like the monthly form. Hebrew dates and Hebrew months are hidden; the dates menu lists calendar months.
-- Kollel: the main download stays **Download monthly form (PDF)**, the Hebrew form.
-- The name now has its own box above the download buttons instead of being hidden under *Form details*. In Kollel mode, downloading without a name asks once; tap again to leave it blank. The form title stays under *Form title*.
+- Kolel: the main download stays **Download monthly form (PDF)**, the Hebrew form.
+- The name now has its own box above the download buttons instead of being hidden under *Form details*. In Kolel mode, downloading without a name asks once; tap again to leave it blank. The form title stays under *Form title*.
 - Fix: when a custom date range or month was saved, saved time blocks and days were not restored on reload.
 - Compatibility: like the monthly form, the English PDF is an image, so its text cannot be selected or searched.
 - Monthly form: all 30 rows stay. Cells that are not counted are shaded with diagonal lines: unselected days (Shabbos), Friday's later sedarim when only the first counts, and ל in a 29-day month. A plain blank cell now only means no attendance was found. Days of the month outside the chosen dates stay blank.
 
+### 2.5.3 — Kolel spelling
+
+- "Kolel" (and Kolel Menachem) is now spelled with one L everywhere on the site, in the guide and in download names (`kolel-Cheshvan.pdf`).
+- Compatibility: saved settings are unaffected; only the displayed text and new file names change.
+
 ### 2.5.2 — Place step redesign
 
 - Step 2 shows one card for your place, with a small map picture, the name and size, and *Change on map* / *Clear* buttons. The chosen place is no longer listed a second time.
-- *Or pick a place* lists Kollel Menachem and up to three frequent places from your Timeline; it hides when there is nothing else to pick.
+- *Or pick a place* lists Kolel Menachem and up to three frequent places from your Timeline; it hides when there is nothing else to pick.
 - *Enter coordinates* is a small link that opens latitude, longitude and radius on one row.
 
-### 2.5.1 — Kollel preset: short breaks
+### 2.5.1 — Kolel preset: short breaks
 
-- Choosing Kollel (or Kollel Menachem in the first-visit pop-up) now sets *Count breaks of up to 10 minutes as present*. Switching back to Regular hours sets it to 0. Kollel settings saved before this update get 10 once; after that your own choice is kept.
+- Choosing Kolel (or Kolel Menachem in the first-visit pop-up) now sets *Count breaks of up to 10 minutes as present*. Switching back to Regular hours sets it to 0. Kolel settings saved before this update get 10 once; after that your own choice is kept.
 
 ### 2.5.0 — Short breaks, computer layout, feet
 
-- New in step 3: *Count breaks of up to N minutes as present* (0 by default, up to 60). A break that long or shorter between two stays — stepping out briefly, or a short GPS gap — is credited instead of deducted, and the Kollel form no longer writes a הפסקה for it. The day's note says how many short breaks were counted. Longer breaks are still deducted. Saved with your settings.
+- New in step 3: *Count breaks of up to N minutes as present* (0 by default, up to 60). A break that long or shorter between two stays — stepping out briefly, or a short GPS gap — is credited instead of deducted, and the Kolel form no longer writes a הפסקה for it. The day's note says how many short breaks were counted. Longer breaks are still deducted. Saved with your settings.
 - On a computer screen the results use two columns: the days on the left; the total, name and downloads on the right. Phones are unchanged.
 - *Maximum reported GPS uncertainty* is now entered in feet (default 328 ft = 100 m). Settings still store meters, so saved and exported settings files keep working.
 - Compatibility: a saved setting of 0 or an older settings file without the new option behaves as before (every break deducted).
@@ -213,19 +218,19 @@ The former design preview B is now the app at the site root. `/preview-a/` and `
 - *How do I get this file?* now opens the guide on a short looping video (20 s, no sound) showing the Android steps: Settings → Location → Location services → Timeline → Export Timeline data → Continue → Save to Downloads, then choosing the file in step 1. It loads only when the guide is opened, plays only while it is open, and shows play controls instead of autoplaying when the phone asks for reduced motion. Screens are illustrations, not a real phone; menu names can differ by phone maker.
 - Compatibility: the offline single-file copy does not include the video, so the guide there shows the written steps only.
 
-### 2.4.0 — Kollel Menachem preset, map search, feet
+### 2.4.0 — Kolel Menachem preset, map search, feet
 
-- Fix: choosing Kollel Menachem in the first-visit pop-up (or switching mode, or tapping the preset) was not saved, so it was lost on the next visit. These choices are now saved right away (settings only, never history; not for demo data).
-- The dates menu now comes after the Regular hours / Kollel choice, since that choice decides whether it lists English or Hebrew months; switching mode clears the dates so they are chosen again.
+- Fix: choosing Kolel Menachem in the first-visit pop-up (or switching mode, or tapping the preset) was not saved, so it was lost on the next visit. These choices are now saved right away (settings only, never history; not for demo data).
+- The dates menu now comes after the Regular hours / Kolel choice, since that choice decides whether it lists English or Hebrew months; switching mode clears the dates so they are chosen again.
 - The first-visit pop-up is centered on every screen, blurs the page behind it, and must be answered (Escape or Back brings it back).
-- **First visit:** a short pop-up asks whether you're using the app for Kollel Menachem or regular hours. Kollel Menachem sets up the sedarim, the place and the Hebrew form in one tap. It appears once per device and never for people who already have saved settings.
+- **First visit:** a short pop-up asks whether you're using the app for Kolel Menachem or regular hours. Kolel Menachem sets up the sedarim, the place and the Hebrew form in one tap. It appears once per device and never for people who already have saved settings.
 - Phones: the step number sits beside each heading instead of in its own column with a line, and the side margins are narrower, so time blocks, day rows and buttons use the full width.
-- Cleaner download names. Kollel mode: `kollel-Cheshvan.pdf`, `kollel-Cheshvan.csv`, `kollel-Cheshvan-intervals.csv` (several months: `kollel-Tishrei-Cheshvan`; more than three: `kollel-Teves-to-Kislev`). Regular hours: `hours-November-2026` for a whole month, otherwise e.g. `hours-Nov-2-6-2026` or `hours-Nov-28-to-Dec-3-2026`. Demo files end in `-demo`.
+- Cleaner download names. Kolel mode: `kolel-Cheshvan.pdf`, `kolel-Cheshvan.csv`, `kolel-Cheshvan-intervals.csv` (several months: `kolel-Tishrei-Cheshvan`; more than three: `kolel-Teves-to-Kislev`). Regular hours: `hours-November-2026` for a whole month, otherwise e.g. `hours-Nov-2-6-2026` or `hours-Nov-28-to-Dec-3-2026`. Demo files end in `-demo`.
 - The dates menu is now at the top of step 3 and starts empty ("Choose dates") on every visit, so dates are always picked on purpose; Calculate hours asks for them until they are. Earlier saved dates are no longer restored.
 - Fix: CSV files began with an invisible marker (byte-order mark) that some apps show as "ï»¿" with stray quotes in the first cell. It is now left out unless the file contains non-English text such as Hebrew block names (where Excel needs it), and times use a plain space before AM/PM.
 - **Map search:** the box at the top of the map now searches addresses with OpenStreetMap's Nominatim when you tap Go (it still accepts pasted coordinates and Google Maps links). Only the typed words, the visible map area (to favour nearby results) and, as with any website, your IP address are sent; never history, results or names. No search-as-you-type, at most one search per second, results cached for the page. Needs the website and internet, like the street map.
 - Radius is shown and entered in feet (map, step 2 summary, and Enter coordinates). Saved settings still store meters, so earlier settings keep working; the GPS uncertainty limit under Advanced settings stays in meters, as Google reports it. Demo data always uses New York time, which it was recorded in.
-- **Kollel Menachem preset** in step 2: a 19 m (62 ft) circle at 40.66863, -73.94208 (Kingston Ave & Union St), as placed on the map by a kollel member. Saved settings from the earlier estimated pin are moved to it. Choosing Kollel mode with no place set selects it. The street map now opens on Kollel Menachem (or, in Regular hours mode, on the most visited place in your file) instead of a zoomed-out view of Brooklyn.
-- Fix: a saved rectangle (including the earlier COLO preset) disabled the radius box, so typing a radius did nothing. The radius box now always works and turns the place into a circle; the earlier COLO rectangle is converted to the Kollel Menachem circle on load; switching the map from Rectangle to Circle sizes the circle to the rectangle instead of reusing an old radius.
-- Time zone now defaults to this device's time zone (Kollel mode sets America/New_York). Advanced settings is a small link with a one-line explanation instead of a full card.
+- **Kolel Menachem preset** in step 2: a 19 m (62 ft) circle at 40.66863, -73.94208 (Kingston Ave & Union St), as placed on the map by a kolel member. Saved settings from the earlier estimated pin are moved to it. Choosing Kolel mode with no place set selects it. The street map now opens on Kolel Menachem (or, in Regular hours mode, on the most visited place in your file) instead of a zoomed-out view of Brooklyn.
+- Fix: a saved rectangle (including the earlier COLO preset) disabled the radius box, so typing a radius did nothing. The radius box now always works and turns the place into a circle; the earlier COLO rectangle is converted to the Kolel Menachem circle on load; switching the map from Rectangle to Circle sizes the circle to the rectangle instead of reusing an old radius.
+- Time zone now defaults to this device's time zone (Kolel mode sets America/New_York). Advanced settings is a small link with a one-line explanation instead of a full card.
 - Phones: steps run edge to edge as colored bands instead of bordered cards.

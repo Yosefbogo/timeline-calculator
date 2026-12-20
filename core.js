@@ -1,4 +1,4 @@
-/* Kollel Hours — dependency-free parsing and attendance engine. MIT License. */
+/* Kolel Hours — dependency-free parsing and attendance engine. MIT License. */
 (function(root){
 'use strict';
 const HEADERS=['Day','Chassidus Start','Chassidus End','Nigla Aleph Start','Nigla Aleph End','Nigla Beis Start','Nigla Beis End','Chassidus Actual Arrive','Chassidus Actual Leave','Nigla Aleph Actual Arrive','Nigla Aleph Actual Leave','Nigla Beis Actual Arrive','Nigla Beis Actual Leave','Notes'];
@@ -51,7 +51,7 @@ if(c.areaMode==='rectangle'){const b=c.bounds;return point.lat>=b.south&&point.l
 return distance(point,{lat:+c.lat,lon:+c.lon})<=c.radius;
 }
 function validateArea(c){if(c.areaMode!=='rectangle')return;const b=c.bounds;if(!b||!['south','north','west','east'].every(k=>Number.isFinite(b[k]))||!valid(b.south,b.west)||!valid(b.north,b.east)||b.south>=b.north||b.west>=b.east||b.east-b.west>=180)throw Error('Select a valid rectangle with two opposite corners. Rectangles crossing the date line are not supported.');}
-function analyze(data,c){validateArea(c);if(!valid(+c.lat,+c.lon))throw Error('Enter a valid kollel latitude and longitude.');if(!(c.radius>0&&c.maxGap>0))throw Error('Radius and GPS gap must be positive.');parts(Date.now(),c.timezone);const enabled=c.schedule.filter(s=>s.enabled);for(const s of enabled)if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(s.start)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(s.end)||s.start>=s.end)throw Error('Use valid same-day seder times.');for(let i=0;i<enabled.length;i++)for(let j=i+1;j<enabled.length;j++)if(enabled[i].start<enabled[j].end&&enabled[i].end>enabled[j].start)throw Error('Seder schedules must not overlap.');const center={lat:+c.lat,lon:+c.lon},spans=[];
+function analyze(data,c){validateArea(c);if(!valid(+c.lat,+c.lon))throw Error('Enter a valid kolel latitude and longitude.');if(!(c.radius>0&&c.maxGap>0))throw Error('Radius and GPS gap must be positive.');parts(Date.now(),c.timezone);const enabled=c.schedule.filter(s=>s.enabled);for(const s of enabled)if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(s.start)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(s.end)||s.start>=s.end)throw Error('Use valid same-day seder times.');for(let i=0;i<enabled.length;i++)for(let j=i+1;j<enabled.length;j++)if(enabled[i].start<enabled[j].end&&enabled[i].end>enabled[j].start)throw Error('Seder schedules must not overlap.');const center={lat:+c.lat,lon:+c.lon},spans=[];
 for(const v of data.visits)if(containsLocation(v,c))spans.push({...v,sources:['Timeline visit']});
 let prev=null;for(const p of data.points){if(p.accuracy>c.maxAccuracy){prev=null;continue}const near=containsLocation(p,c);if(prev&&near&&prev.near&&p.t>prev.t&&p.t-prev.t<=c.maxGap*60000)spans.push({start:prev.t,end:p.t,sources:['GPS estimate']});prev={...p,near}}
 // Breaks of up to c.ignoreBreaks minutes between two stays are counted as present (default 0: every break is deducted).

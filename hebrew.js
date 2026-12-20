@@ -11,11 +11,11 @@ setFormSettings({});
 for(const id of formIds)if($(id))$(id).addEventListener('input',()=>setFormSettings({[id]:$(id).value}));
 // '8:12–9:00 AM': the shared AM/PM is written once.
 function timeRange(x,y,tz){const a=Kollel.timeText(x,tz),b=Kollel.timeText(y,tz),m=/\s(AM|PM)$/,sa=a.match(m),sb=b.match(m);return (sa&&sb&&sa[1]===sb[1]?a.replace(m,''):a)+'–'+b}
-// Download names. Kollel: kollel-Cheshvan(.pdf/.csv), or kollel-Tishrei-Cheshvan across months.
+// Download names. Kolel: kolel-Cheshvan(.pdf/.csv), or kolel-Tishrei-Cheshvan across months.
 // Regular: hours-November-2026 for a whole month, otherwise hours-Nov-2-6-2026 / hours-Nov-28-to-Dec-3-2026.
 const MONTH_EN={'Tishri':'Tishrei','Heshvan':'Cheshvan','Kislev':'Kislev','Tevet':'Teves','Shevat':'Shvat','Adar':'Adar','Adar I':'Adar-I','Adar II':'Adar-II','Nisan':'Nissan','Iyar':'Iyar','Sivan':'Sivan','Tamuz':'Tammuz','Av':'Menachem-Av','Elul':'Elul'};
 function fileName(ext,extra){const f=result.from,t=result.to,tail=(extra?'-'+extra:'')+(isDemo?'-demo':'')+'.'+ext;
-if(activeConfig.mode==='kollel'&&Kollel.hebrewSupported()){const ms=[...new Set(Kollel.hebrewMonthsBetween(f,t).map(m=>MONTH_EN[m.month]||String(m.month).replace(/\s+/g,'-')))];return 'kollel-'+(ms.length>3?ms[0]+'-to-'+ms.at(-1):ms.join('-'))+tail}
+if(activeConfig.mode==='kollel'&&Kollel.hebrewSupported()){const ms=[...new Set(Kollel.hebrewMonthsBetween(f,t).map(m=>MONTH_EN[m.month]||String(m.month).replace(/\s+/g,'-')))];return 'kolel-'+(ms.length>3?ms[0]+'-to-'+ms.at(-1):ms.join('-'))+tail}
 const d=k=>new Date(k+'T12:00Z'),fm=(k,o)=>new Intl.DateTimeFormat('en-US',{timeZone:'UTC',...o}).format(d(k)),[fy,fmo,fd]=f.split('-').map(Number),[ty,tmo,td]=t.split('-').map(Number);
 const lastDay=new Date(Date.UTC(ty,tmo,0)).getUTCDate(),mon=k=>fm(k,{month:'short'});let span;
 if(fy===ty&&fmo===tmo&&fd===1&&td===lastDay)span=fm(f,{month:'long'})+'-'+fy;
