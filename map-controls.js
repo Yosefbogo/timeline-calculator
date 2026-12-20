@@ -25,15 +25,12 @@ function edgePoint(p,meters){return L.latLng(p.lat,p.lng+lngDegrees(meters,p.lat
 // Large invisible touch area around a small visible dot, so handles are easy to grab on phones.
 function mapHandle(point,kind,title,onDrag,onStart){const marker=L.marker(point,{draggable:true,title,alt:title,keyboard:false,autoPan:true,icon:L.divIcon({className:'map-handle '+kind,iconSize:[40,40],iconAnchor:[20,20]})}).addTo(pickerLayers);if(onStart)marker.on('dragstart',onStart);marker.on('drag',()=>onDrag(cleanPoint(marker.getLatLng()),marker));marker.on('dragend',paintSelection);return marker}
 function describeSelection(){
-// Short one-line hints for the full-screen mobile layout (set by the page before this file loads).
-if(window.mapCompact){if(mapMode()==='rectangle'){if(draftBounds){const b=draftBounds,mid=centerOf(b);return `About ${metersText(pickerMap.distance([mid.lat,b.west],[mid.lat,b.east]))} × ${metersText(pickerMap.distance([b.south,mid.lng],[b.north,mid.lng]))} · drag corners to resize`}return firstCorner?'Now tap the opposite corner':'Tap one corner, then the opposite corner'}return draftPin?'Drag the pin to move · white dot to resize':'Tap your building to drop a pin'}
-if(mapMode()==='rectangle'){if(draftBounds){const b=draftBounds,mid=centerOf(b);const w=pickerMap.distance([mid.lat,b.west],[mid.lat,b.east]),h=pickerMap.distance([b.south,mid.lng],[b.north,mid.lng]);return `Rectangle about ${metersText(w)} × ${metersText(h)}. Drag a corner dot to resize it, or the middle handle to move it.`}return firstCorner?'Now tap the opposite corner of the area.':'Tap one corner of the area, then the opposite corner.'}
-if(draftPin)return `${metersText(mapRadius())} circle around ${draftPin.lat.toFixed(5)}, ${draftPin.lng.toFixed(5)}. Tap elsewhere or drag the pin to move it; drag the white edge dot to resize.`;
-return 'Tap your building on the map to drop a pin.'}
+// Short one-line hints for the full-screen map.
+if(mapMode()==='rectangle'){if(draftBounds){const b=draftBounds,mid=centerOf(b);return `About ${metersText(pickerMap.distance([mid.lat,b.west],[mid.lat,b.east]))} × ${metersText(pickerMap.distance([b.south,mid.lng],[b.north,mid.lng]))} · drag corners to resize`}return firstCorner?'Now tap the opposite corner':'Tap one corner, then the opposite corner'}return draftPin?'Drag the pin to move · white dot to resize':'Tap your building to drop a pin'}
 function paintSelection(){
 pickerLayers.clearLayers();previewRect=null;const rectangle=mapMode()==='rectangle';
-$('mapRadiusRow').classList.toggle('hidden',rectangle||(!!window.mapCompact&&!draftPin));$('mapCanvas').classList.toggle('drawing',!rectangle||!draftBounds);
-$('mapApply').disabled=rectangle?!draftBounds:!draftPin;$('mapZoomSelection').disabled=$('mapRestart').disabled=rectangle?!draftBounds&&!firstCorner:!draftPin;
+$('mapRadiusRow').classList.toggle('hidden',rectangle||!draftPin);$('mapCanvas').classList.toggle('drawing',!rectangle||!draftBounds);
+$('mapApply').disabled=rectangle?!draftBounds:!draftPin;$('mapRestart').disabled=rectangle?!draftBounds&&!firstCorner:!draftPin;
 if(rectangle&&draftBounds){
 const shape=L.rectangle(boundsOf(draftBounds),SELECTION_STYLE).addTo(pickerLayers);
 const corners=()=>{const b=draftBounds;return [[b.south,b.west],[b.south,b.east],[b.north,b.east],[b.north,b.west]].map(c=>L.latLng(c))};
@@ -52,7 +49,7 @@ function zoomToSelection(){if(mapMode()==='rectangle'&&draftBounds)pickerMap.fit
 function goTo(p,note){p=cleanPoint(p);if(mapMode()==='rectangle'){draftBounds=squareAround(p,mapRadius());firstCorner=null;lastEdited='rect'}else{draftPin=p;lastEdited='pin'}paintSelection();zoomToSelection();mapNote(note+' '+describeSelection())}
 $('openMap').onclick=()=>{
 // file:// documents cannot supply the Referer required by the public street-tile service.
-if(!/^https?:$/.test(location.protocol)&&!window.mapTilesWorkOffline){status('The map needs the website. Offline, paste coordinates or a Google Maps link under Enter coordinates instead.',true);return}
+if(!/^https?:$/.test(location.protocol)){status('The map needs the website. Offline, paste coordinates or a Google Maps link under Enter coordinates instead.',true);return}
 try{$('mapDialog').showModal();
 if(!pickerMap){pickerMap=L.map('mapCanvas',{worldCopyJump:true,maxBounds:[[-85,-180],[85,180]],minZoom:2,maxZoom:19});
 // A page may supply its own tile layers (window.mapTileLayers); the first is the default. Otherwise OpenStreetMap's standard tiles.
@@ -63,7 +60,7 @@ tileLayers[0].addTo(pickerMap);
 const styleSwitch=$('mapStyle');if(styleSwitch&&tileLayers.length>1){styleSwitch.classList.remove('hidden');styleSwitch.replaceChildren(...tileLayers.map((layer,i)=>{const b=document.createElement('button');b.type='button';b.textContent=window.mapTileLayers[i].name;b.setAttribute('aria-pressed',String(i===0));b.onclick=()=>{for(const other of tileLayers)pickerMap.removeLayer(other);layer.addTo(pickerMap);styleSwitch.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};return b}))}
 pickerLayers=L.layerGroup().addTo(pickerMap);
 pickerMap.on('click',e=>{if(!$('mapResults').classList.contains('hidden')){hideResults();return}const p=cleanPoint(e.latlng);
-if(mapMode()==='circle'){draftPin=p;lastEdited='pin';paintSelection();if(window.mapCompact&&pickerMap.getZoom()<16)pickerMap.setView(p,17);return}
+if(mapMode()==='circle'){draftPin=p;lastEdited='pin';paintSelection();if(pickerMap.getZoom()<16)pickerMap.setView(p,17);return}
 if(draftBounds){mapNote('Drag the dots to adjust, or tap Reset to draw again.');return}
 if(!firstCorner){firstCorner=p;paintSelection();return}
 if(pickerMap.latLngToContainerPoint(firstCorner).distanceTo(e.containerPoint)<12)return;
@@ -86,7 +83,7 @@ firstCorner=null;paintSelection()};
 $('mapRadius').oninput=()=>{setMapRadius(sliderToRadius(Number($('mapRadius').value)));paintSelection()};
 $('mapRadiusNumber').oninput=()=>{$('mapRadius').value=radiusToSlider(mapRadius());paintSelection()};
 $('mapRestart').onclick=()=>{if(mapMode()==='rectangle'){draftBounds=null;firstCorner=null}else draftPin=null;paintSelection()};
-$('mapZoomSelection').onclick=zoomToSelection;
+
 // Address search: OpenStreetMap Nominatim, only when the user taps Go (no search-as-you-type), at most one request
 // per second, results cached for this page, favouring the area on screen. Only the typed words are sent.
 const searchCache=new Map();let lastSearchAt=0,searchSeq=0;

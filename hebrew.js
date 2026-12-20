@@ -28,7 +28,7 @@ function shortTime(t,tz){const p=Kollel.parts(t,tz);return h12(p.hour+':'+p.minu
 function hebrewLabel(key){try{return Kollel.hebrewSupported()?Kollel.hebrewDate(key).text:''}catch{return ''}}
 function hebrewRangeLabel(from,to){try{return Kollel.hebrewSupported()?Kollel.hebrewMonthsBetween(from,to).map(m=>m.label).join(' · '):''}catch{return ''}}
 // Hebrew month picker: fills the From/Through dates with the civil dates of that month.
-(function(){const select=$('hebrewMonth');if(!select)return;if(!Kollel.hebrewSupported()){select.closest('.hebrewMonthWrap')?.classList.add('hidden');return}
+(function(){const select=$('hebrewMonth');if(!select)return;if(!Kollel.hebrewSupported())return;
 const today=new Date().toISOString().slice(0,10),fmt=k=>new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'short',day:'numeric'}).format(new Date(k+'T12:00Z'));
 const months=Kollel.hebrewMonthsBetween(new Date(Date.parse(today)-560*86400000).toISOString().slice(0,10),today).reverse();
 select.replaceChildren(new Option('Choose a Hebrew month…',''),...months.map(m=>new Option(`${m.label} · ${fmt(m.start)} – ${fmt(m.end)}, ${m.end.slice(0,4)}`,m.start+'|'+m.end)));

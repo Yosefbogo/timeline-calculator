@@ -87,12 +87,13 @@ Validated with 25 automated tests and the demo import → calculate → review w
 Requirements for development checks only: Node.js 18+.
 
 ```sh
-node --test tests/core.test.js
-node tests/benchmark.js
 node build.js
+node --test tests/core.test.js
+node --test tests/app.e2e.js   # needs Playwright + Chromium and Python 3; skipped if Playwright is missing
+node tests/benchmark.js
 ```
 
-Edit `core.js` for the parsing/calculation engine and `index.template.html` for the interface. Run `node build.js` after changes to regenerate the standalone `index.html`, then commit the source files and both generated HTML files. `build.js` regenerates both names from the same source. The template alone is not the runnable app.
+Source files: `index.template.html` (markup), `app.css` (styles), `app.js` (interface and app logic), `core.js` (parsing/calculation engine), `hebrew.js` (Hebrew dates, monthly form, PDFs, file names), `map-controls.js` (map dialog and search). `media/source/` holds the iPhone how-to video's source. Run `node build.js` after changes to regenerate the standalone `index.html`, then commit the source files and both generated HTML files. `build.js` regenerates both names from the same source. The template alone is not the runnable app.
 
 ## License
 
@@ -137,7 +138,7 @@ The former design preview B is now the app at the site root. `/preview-a/` and `
 - **Radius:** the default is now **20 m** (was 80 m). The map slider is logarithmic: 4 m at the left, 20 m in the middle, 100 m at the right; larger values can be typed or dragged on the map. Saved settings keep their previous radius. A small circle can miss Timeline visits that Google recorded at the place's own point a few dozen meters away; if a calculation finds nothing and a frequent place lies just outside the circle, the app says so.
 - **Printable monthly form (Save as PDF):** *Print monthly form* produces the kolel's monthly report sheet (בחודש, בשבוע, then כניסה / יציאה / הסיבה for each seder, למדתי החודש, and both signature lines), pre-filled with credited arrival/departure times. One landscape Letter page per Hebrew month; breaks inside a seder are noted in הסיבה. Choose *Save as PDF* in the print window (iPhone: Share → Save to Files). Your name, form title and subtitle are saved on the device; *Use kolel preset* fills the kolel's title. Print layout can vary slightly between browsers, especially iPhone Safari.
 - **Hebrew dates:** a custom Dates dropdown (All dates, Hebrew months, Custom dates) fills the date range with a Hebrew month's civil dates, and results show Hebrew dates. Uses the browser's built-in Hebrew calendar; each row is the civil (daytime) date, not sunset-based. Very old browsers without Intl Hebrew calendar support hide these features.
-- **Map styles:** OpenStreetMap's standard map by default (no key). Setting a free MapTiler key, restricted to the site's address, in `MAPTILER_KEY` in `index.template.html` switches to MapTiler Streets and adds a Map / Satellite switch. Tile providers see viewed map areas and IP address; tiles load only after opening the map.
+- **Map styles:** OpenStreetMap's standard map by default (no key). Setting a free MapTiler key, restricted to the site's address, in `MAPTILER_KEY` in `app.js` switches to MapTiler Streets and adds a Map / Satellite switch. Tile providers see viewed map areas and IP address; tiles load only after opening the map.
 - **Kolel preset:** Nigla Beis corrected to 15:30–19:00 to match the printed form.
 - CSV exports, settings export/import, offline download and the counting rules are unchanged.
 
