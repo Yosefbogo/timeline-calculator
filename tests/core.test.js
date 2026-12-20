@@ -44,3 +44,10 @@ test('short breaks up to the chosen minutes count as present; longer ones are st
 const on=run(recs,{...config(),ignoreBreaks:15}).rows[0];assert.equal(on.minutes,240);assert.equal(on.sessions[2].intervals.length,1);assert.match(on.notes,/1 short break of up to 15 min counted as present/);assert.doesNotMatch(on.notes,/separate stays/);
 const off=run(recs,{...config(),ignoreBreaks:10}).rows[0];assert.equal(off.minutes,225);assert.equal(off.sessions[2].intervals.length,2);
 assert.equal(run(recs).rows[0].minutes,225)});
+test('each time block counts only on its own days',()=>{const c=config();delete c.days;delete c.fridayMorningOnly;c.from='2026-11-05';c.to='2026-11-08';// Thu–Sun
+ c.schedule[0].days=[0,1,2,3,4,5];c.schedule[1].days=[0,1,2,3,4];c.schedule[2].days=[4];
+ const day=d=>visit('07:00','20:00',d),r=run(['2026-11-05','2026-11-06','2026-11-07','2026-11-08'].map(day),c).rows;
+ assert.deepEqual(r.map(x=>x.date),['2026-11-05','2026-11-06','2026-11-08'],'Shabbos has no block, so no row');
+ assert.deepEqual(r.map(x=>x.minutes),[60+180+240,60,60+180]);assert.equal(r[1].sessions[1],null)});
+test('older settings: one day list plus the Friday switch still work',()=>{const c=config();assert.deepEqual([0,1,2].map(i=>K.blockDays(c,i)),[[0,1,2,3,4,5],[0,1,2,3,4],[0,1,2,3,4]]);c.fridayMorningOnly=false;assert.deepEqual(K.blockDays(c,2),[0,1,2,3,4,5])});
+test('an end date before the file starts says so plainly',()=>{const c=config();c.from='';c.to='2026-10-01';assert.throws(()=>run([visit('08:00','09:00')],c),/Your file starts on 2026-11-02, after the end date you chose/);c.from='2026-12-01';c.to='';assert.throws(()=>run([visit('08:00','09:00')],c),/Your file ends on 2026-11-02, before the start date you chose/)});

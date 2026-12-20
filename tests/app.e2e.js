@@ -149,3 +149,14 @@ test('reset removes saved settings, the form name and the first-visit choice; br
  assert.equal(await ev(page,()=>$('formName').value),'');
  assert.ok(await page.isVisible('#welcome'));
  assert.deepEqual(errors,[]);await ctx.close()});
+
+test('each time block has its own days; Kolel counts Friday Chassidus only; old Friday switch converts',{skip},async()=>{
+ const {page,ctx,errors}=await open();
+ await ev(page,()=>{setMode('kollel',true);settingsChanged()});
+ assert.deepEqual(await ev(page,()=>config().schedule.map(s=>s.days)),[[0,1,2,3,4,5],[0,1,2,3,4],[0,1,2,3,4]]);
+ assert.match(await page.textContent('#sum3'),/Sun–Fri \(Fri: Chassidus only\)/);
+ await ev(page,()=>{open[2]=true;updateUI()});await page.click('label[title=Friday]:has(#bday1_5)');
+ assert.deepEqual(await ev(page,()=>config().schedule[1].days),[0,1,2,3,4,5]);
+ const old={lat:40.67,lon:-73.94,radius:20,maxAccuracy:100,maxGap:5,timezone:'America/New_York',days:[1,2,3,4,5],fridayMorningOnly:true,schedule:[{name:'A',enabled:true,start:'08:00',end:'09:00'},{name:'B',enabled:true,start:'10:00',end:'11:00'}]};
+ assert.deepEqual(await ev(page,o=>{apply(o);return config().schedule.map(s=>s.days)},old),[[1,2,3,4,5],[1,2,3,4]]);
+ assert.deepEqual(errors,[]);await ctx.close()});

@@ -2,7 +2,7 @@
 
 [Source repository](https://github.com/Yosefbogo/timeline-calculator) · [Download the single-file app](https://github.com/Yosefbogo/timeline-calculator/raw/refs/heads/main/Timeline-Calculator.html)
 
-Version 2.5.4 — code cleanup and bug fixes; spelled Kolel (one L) throughout; redesigned place step; Kolel preset counts breaks of up to 10 minutes as present; count short breaks as present; two-column results on computers; GPS uncertainty in feet; truer iPhone how-to video in the guide; place columns in CSV exports; full-screen how-to videos; Android and iPhone how-to videos in the guide; Kolel Menachem preset and first-visit choice; map address search; radius in feet; cleaner download names; two modes: Regular hours (CSV or a simple English PDF) and Kolel (sedarim and the Hebrew monthly form); name field above the downloads; clearer layout on phones; built-in guide, privacy and terms page; mobile-first four-step app, printable Hebrew monthly form, Hebrew months, local processing, CSV exports, optional offline app.
+Version 2.6.0 — each time block has its own days; accessibility pass; code cleanup and bug fixes; spelled Kolel (one L) throughout; redesigned place step; Kolel preset counts breaks of up to 10 minutes as present; count short breaks as present; two-column results on computers; GPS uncertainty in feet; truer iPhone how-to video in the guide; place columns in CSV exports; full-screen how-to videos; Android and iPhone how-to videos in the guide; Kolel Menachem preset and first-visit choice; map address search; radius in feet; cleaner download names; two modes: Regular hours (CSV or a simple English PDF) and Kolel (sedarim and the Hebrew monthly form); name field above the downloads; clearer layout on phones; built-in guide, privacy and terms page; mobile-first four-step app, printable Hebrew monthly form, Hebrew months, local processing, CSV exports, optional offline app.
 
 
 A standalone browser app that turns Google Timeline JSON into location hours CSV files. No AI, backend, API keys, account, npm install, or paid service required. The optional street map needs internet; calculation stays local. Choose any location, radius, timezone, weekdays, and 1–12 named time blocks. A kolel preset is included.
@@ -32,17 +32,17 @@ Only `index.html` is required to host the app. `Timeline-Calculator.html` is the
 
 ## Kolel mode (optional)
 
-Choosing **Kolel** in step 3 fills in these sedarim and turns on the Friday rule, shows Hebrew dates and Hebrew months, and makes the PDF the kolel's Hebrew monthly form. Switching back to **Regular hours** restores the general blocks if the kolel sedarim were left unchanged. Saved settings from earlier versions that use the kolel sedarim open in Kolel mode.
+Choosing **Kolel** in step 3 fills in these sedarim and their days, shows Hebrew dates and Hebrew months, and makes the PDF the kolel's Hebrew monthly form. Switching back to **Regular hours** restores the general blocks if the kolel sedarim were left unchanged. Saved settings from earlier versions that use the kolel sedarim open in Kolel mode.
 
 
 - Chassidus: 08:00–09:00
 - Nigla Aleph: 11:00–14:00
 - Nigla Beis: 15:30–19:00 (as printed on the kolel's monthly form)
-- Sunday–Friday; Friday counts Chassidus only
+- Chassidus Sunday–Friday; Nigla Aleph and Nigla Beis Sunday–Thursday
 - America/New_York timezone, including DST
 - 20 meter default matching radius (the app's general default); 5 minute maximum gap for GPS interpolation; 100 meter maximum reported GPS uncertainty
 
-The general default names are Morning, Midday, and Afternoon; the Friday exception is off until selected. All names and times are editable. Schedules must be non-overlapping and within one calendar day. This version supports 1–12 named time blocks, shared across enabled weekdays, with an optional Friday first-block-only exception. It does not yet support separate schedules for every weekday or overnight blocks. Holidays and other exceptions can be corrected during daily review.
+The general default names are Morning, Midday, and Afternoon, each Sunday–Friday. All names, times and days are editable. Schedules must be non-overlapping and within one calendar day. This version supports 1–12 named time blocks, each counted on its own chosen weekdays. It does not support different times for the same block on different weekdays, or overnight blocks. Holidays and other exceptions can be corrected during daily review.
 
 ## How counting works
 
@@ -80,7 +80,7 @@ The user's original export was not supplied. Compatibility is based on implement
 
 JSON parsing, normalization, and calculations run in a background Web Worker so the main UI stays responsive. The full JSON is parsed in memory, not streamed. Large files require more memory than their on-disk size; on memory-constrained phones, use a computer. The normalized history stays in the worker so changing a radius or schedule does not reread the file.
 
-Validated with 25 calculation tests, 14 end-to-end browser tests and the demo import → calculate → review workflow in Chrome. A synthetic 76.9 MiB file containing 240,000 timed points parsed and calculated in approximately 0.42 seconds on the development machine. This is not a phone benchmark or a guarantee for real exports; file layout and hardware affect time and memory.
+Validated with 28 calculation tests, 15 end-to-end browser tests and the demo import → calculate → review workflow in Chrome. A synthetic 76.9 MiB file containing 240,000 timed points parsed and calculated in approximately 0.42 seconds on the development machine. This is not a phone benchmark or a guarantee for real exports; file layout and hardware affect time and memory.
 
 ## Develop
 
@@ -169,6 +169,13 @@ The former design preview B is now the app at the site root. `/preview-a/` and `
 - Fix: when a custom date range or month was saved, saved time blocks and days were not restored on reload.
 - Compatibility: like the monthly form, the English PDF is an image, so its text cannot be selected or searched.
 - Monthly form: all 30 rows stay. Cells that are not counted are shaded with diagonal lines: unselected days (Shabbos), Friday's later sedarim when only the first counts, and ל in a 29-day month. A plain blank cell now only means no attendance was found. Days of the month outside the chosen dates stay blank.
+
+### 2.6.0 — Days per time block, accessibility
+
+- Each time block now has its own row of days (S M T W T F S) under its times. This replaces the single Days row and the "Fridays: count the first time block only" switch. The Kolel preset sets Chassidus to Sunday–Friday and both Nigla sedarim to Sunday–Thursday; the summary reads "Sun–Fri (Fri: Chassidus only)".
+- A clearer message when only an end date is entered and it falls before the file begins (or only a start date after it ends).
+- Accessibility: stronger text contrast for small grey text, Hebrew text marked as Hebrew for screen readers, block controls named after their block, visible keyboard focus in the dates menu, block names and map search, errors announced immediately and messages no longer announced twice, reduced motion respected for scrolling and animations. Checked with axe (WCAG 2.2 AA) on phone and computer layouts.
+- Compatibility: older saved settings and settings files (one day list plus the Friday switch) are converted automatically, including the Friday rule. Settings files saved by 2.6 use per-block days and give a different result in older versions, which ignore them.
 
 ### 2.5.4 — Cleanup and fixes
 

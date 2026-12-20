@@ -59,8 +59,8 @@ const T=66,H1=24,H2=15,RH=12.6,B=T+H1+H2,bottom=B+30*RH;
 g.fillStyle='#d9d9d9';g.fillRect(X0,T,W,H1+H2);
 for(let d=1;d<=30;d++)if(d%2&&m.days[d-1]){g.fillRect(xs[2],B+(d-1)*RH,xs[0]-xs[2],RH);g.fillRect(X0,B+(d-1)*RH,xs[2]-X0,RH)}
 // Cells that are not counted are hatched, so a blank cell only ever means no attendance was found:
-// days outside the chosen dates, days that are not counted (e.g. Shabbos), Friday's later blocks when only the first counts, and day ל in a 29-day month.
-const skipped=(info,b)=>{if(!info||info.key<range.from||info.key>range.to)return true;const wd=new Date(info.key+'T12:00Z').getUTCDay();return !cfg.days.includes(wd)||(wd===5&&cfg.fridayMorningOnly&&b.i>0)};
+// days outside the chosen dates, days a block does not count (Shabbos; Friday's later sedarim at Kolel Menachem), and day ל in a 29-day month.
+const skipped=(info,b)=>{if(!info||info.key<range.from||info.key>range.to)return true;const wd=new Date(info.key+'T12:00Z').getUTCDay();return !Kollel.blockDays(cfg,b.i).includes(wd)};
 const hatch=(l,r,top)=>{g.save();g.beginPath();g.rect(l,top,r-l,RH);g.clip();g.fillStyle='#c4c4c4';g.fillRect(l,top,r-l,RH);g.strokeStyle='#8a8a8a';g.lineWidth=.6;g.beginPath();for(let x=l-RH;x<r+RH;x+=5){g.moveTo(x,top+RH);g.lineTo(x+RH,top)}g.stroke();g.restore()};
 for(let d=1;d<=30;d++){const info=m.days[d-1];blocks.forEach((b,j)=>{if(skipped(info,b))hatch(xs[5+j*3],xs[2+j*3],B+(d-1)*RH)})}
 g.fillStyle='#000';
