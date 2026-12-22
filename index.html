@@ -820,7 +820,7 @@ details.coords{margin-top:14px}details.coords summary{display:inline-flex;align-
 <label class="breakRow" for="ignoreBreaks">Count breaks of up to <input id="ignoreBreaks" class="txt mini" type="number" min="0" max="60" step="1" value="0" inputmode="numeric"> minutes as present</label><p class="breakNote">0 counts every break. With 10, stepping out for 10 minutes or less (or a short GPS gap) is counted as present, and the day notes how many short breaks were bridged.</p>
 <label class="checkRow" for="flagHolidays"><input id="flagHolidays" type="checkbox"> Flag Jewish holidays and fast days</label><p class="breakNote">Yom Tov, Chol Hamoed, fast days, Erev Yom Tov, Chanukah, Purim, Lag BaOmer and Chabad days are marked in your results, so you can change those days' schedule.</p>
 
-<details class="adv"><summary>Advanced settings</summary><div><p class="advNote">You normally don't need these. Time zone is the clock your hours are shown in (set from this device). The two GPS limits decide when raw GPS points count as a stay.</p><label class="field" for="timezone">Time zone</label><input id="timezone" class="txt" value="America/New_York"><label class="field" for="maxGap">Maximum gap between GPS points (minutes)</label><input id="maxGap" class="txt" type="number" min="1" value="5"><label class="field" for="maxAccuracy">Maximum reported GPS uncertainty (feet)</label><input id="maxAccuracy" class="txt" type="number" min="3" value="328"><div class="smallBtns"><button id="exportSettings">Export settings</button><label>Import settings<input id="importSettings" type="file" accept=".json"></label><button id="reset">Reset saved settings</button></div></div></details></div></div></section>
+<details class="adv"><summary>Advanced settings</summary><div><p class="advNote">You normally don't need these. Time zone is the clock your hours are shown in (set from this device). The GPS limits control which readings count. A visit can be split when 3 or more accurate readings clearly outside the area span at least 2 minutes, with gaps up to 5 minutes or your lower limit. Only the time between those readings is removed.</p><label class="field" for="timezone">Time zone</label><input id="timezone" class="txt" value="America/New_York"><label class="field" for="maxGap">Maximum gap between GPS points (minutes)</label><input id="maxGap" class="txt" type="number" min="1" value="5"><label class="field" for="maxAccuracy">Maximum reported GPS uncertainty (feet)</label><input id="maxAccuracy" class="txt" type="number" min="3" value="328"><div class="smallBtns"><button id="exportSettings">Export settings</button><label>Import settings<input id="importSettings" type="file" accept=".json"></label><button id="reset">Reset saved settings</button></div></div></details></div></div></section>
 
 <section id="s4" class="step" data-step="4"><div class="rail"><b>4</b><i></i></div><div class="stepMain">
 <div class="stepHead"><div class="kick">Results</div></div>
@@ -973,15 +973,52 @@ const HM=/^([01]\d|2[0-3]):[0-5]\d$/;
 // A block's usual times on a weekday: its own hours for that weekday if it has them (e.g. Friday 11:00–12:00), else its normal hours.
 function weekTimes(sch,wd){const w=sch.weekTimes&&sch.weekTimes[wd];return w&&HM.test(w.start)&&HM.test(w.end)&&w.start<w.end?{start:w.start,end:w.end}:{start:sch.start,end:sch.end}}
 function daySchedule(c,date,i){const sch=c.schedule[i],wd=new Date(date+'T12:00:00Z').getUTCDay();if(!sch||!sch.enabled||!blockDays(c,i).includes(wd))return null;const usual=weekTimes(sch,wd),o=c.dayChanges&&c.dayChanges[date]&&c.dayChanges[date][i];if(o&&o.off)return {off:true};if(o&&HM.test(o.start)&&HM.test(o.end)&&o.start<o.end)return {start:o.start,end:o.end,changed:o.start!==usual.start||o.end!==usual.end};return usual}
-function analyze(data,c){validateArea(c);if(!valid(+c.lat,+c.lon))throw Error('Enter a valid kolel latitude and longitude.');if(!(c.radius>0&&c.maxGap>0))throw Error('Radius and GPS gap must be positive.');parts(Date.now(),c.timezone);const enabled=c.schedule.filter(s=>s.enabled);for(const s of enabled)if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(s.start)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(s.end)||s.start>=s.end)throw Error('Use valid same-day seder times.');for(const s of enabled)for(const w of Object.values(s.weekTimes||{}))if(!HM.test(w.start)||!HM.test(w.end)||w.start>=w.end)throw Error(s.name+': use valid same-day times for its other days.');for(let wd=0;wd<7;wd++){const on=c.schedule.map((s,i)=>s.enabled&&blockDays(c,i).includes(wd)?weekTimes(s,wd):null).filter(Boolean);for(let i=0;i<on.length;i++)for(let j=i+1;j<on.length;j++)if(on[i].start<on[j].end&&on[i].end>on[j].start)throw Error('Seder schedules must not overlap.')}const spans=[];
-for(const v of data.visits)if(containsLocation(v,c))spans.push({...v,sources:['Timeline visit']});
+// Sorted points. Only subtract the observed portion of a sustained absence.
+function outsideRuns(points,c){
+ const runs=[],gap=Math.min(c.maxGap,5)*60000;
+ const pin={lat:+c.lat,lon:+c.lon},b=c.bounds;
+ let start,last,count=0;
+ function finish(){
+  if(count>=3&&last-start>=120000)runs.push({start,end:last});
+  count=0;
+ }
+ for(const p of points){
+  if(!(p.accuracy>0&&p.accuracy<=Math.min(35,c.maxAccuracy)))continue;
+  if(count&&p.t-last>gap)finish();
+  const edge=c.areaMode==='rectangle'
+   ?{lat:Math.max(b.south,Math.min(p.lat,b.north)),lon:Math.max(b.west,Math.min(p.lon,b.east))}
+   :pin;
+  const beyond=distance(p,edge)-(c.areaMode==='rectangle'?0:c.radius);
+  if(beyond<=0){finish();continue}
+  if(beyond<=Math.max(10,p.accuracy))continue;
+  if(!count)start=p.t;
+  if(!count||p.t>last)count++;
+  last=p.t;
+ }
+ finish();return runs;
+}
+function trimVisits(visits,runs,c,removed){
+ const spans=[];let i=0;
+ for(const v of visits){
+  if(!containsLocation(v,c))continue;
+  while(i<runs.length&&runs[i].end<=v.start)i++;
+  let start=v.start;
+  function add(end){if(end>start)spans.push({...v,start,end,sources:['Timeline visit']})}
+  for(let j=i;j<runs.length&&runs[j].start<v.end;j++){
+   removed.push(intersect(v,runs[j]));add(runs[j].start);start=runs[j].end;
+  }
+  add(v.end);
+ }
+ return spans;
+}
+function analyze(data,c){validateArea(c);if(!valid(+c.lat,+c.lon))throw Error('Enter a valid kolel latitude and longitude.');if(!(c.radius>0&&c.maxGap>0))throw Error('Radius and GPS gap must be positive.');parts(Date.now(),c.timezone);const enabled=c.schedule.filter(s=>s.enabled);for(const s of enabled)if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(s.start)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(s.end)||s.start>=s.end)throw Error('Use valid same-day seder times.');for(const s of enabled)for(const w of Object.values(s.weekTimes||{}))if(!HM.test(w.start)||!HM.test(w.end)||w.start>=w.end)throw Error(s.name+': use valid same-day times for its other days.');for(let wd=0;wd<7;wd++){const on=c.schedule.map((s,i)=>s.enabled&&blockDays(c,i).includes(wd)?weekTimes(s,wd):null).filter(Boolean);for(let i=0;i<on.length;i++)for(let j=i+1;j<on.length;j++)if(on[i].start<on[j].end&&on[i].end>on[j].start)throw Error('Seder schedules must not overlap.')}const runs=outsideRuns(data.points,c),removed=[],spans=trimVisits(data.visits,runs,c,removed);
 let prev=null;for(const p of data.points){if(p.accuracy>c.maxAccuracy){prev=null;continue}const near=containsLocation(p,c);if(prev&&near&&prev.near&&p.t>prev.t&&p.t-prev.t<=c.maxGap*60000)spans.push({start:prev.t,end:p.t,sources:['GPS estimate']});prev={...p,near}}
 // Breaks of up to c.ignoreBreaks minutes between two stays are counted as present (default 0: every break is deducted).
 const lim=Math.max(0,Number(c.ignoreBreaks)||0)*60000,stays=[];for(const v of union(spans)){const last=stays.at(-1);if(lim&&last&&v.start-last.end<=lim){last.bridged.push({start:last.end,end:v.start});last.end=Math.max(last.end,v.end);last.sources=[...new Set([...last.sources,...v.sources])]}else stays.push({...v,bridged:[]})}let min=Infinity,max=-Infinity;for(const v of data.visits){min=Math.min(min,v.start);max=Math.max(max,v.end)}for(const p of data.points){min=Math.min(min,p.t);max=Math.max(max,p.t)}
 const from=c.from||dateKey(min,c.timezone),to=c.to||dateKey(max,c.timezone);if(from>to)throw Error(!c.from?`Your file starts on ${from}, after the end date you chose (${to}). Choose a later end date.`:!c.to?`Your file ends on ${to}, before the start date you chose (${from}). Choose an earlier start date.`:'Start date must come before end date.');const days=c.schedule.map((_,i)=>blockDays(c,i)),anyDay=new Set(days.flat());
 // stays are sorted and do not overlap: binary search for the first one still running at time t
 const firstStay=t=>{let lo=0,hi=stays.length;while(lo<hi){const mid=(lo+hi)>>1;if(stays[mid].end<=t)lo=mid+1;else hi=mid}return lo};const begin=Date.parse(from+'T12:00:00Z'),finish=Date.parse(to+'T12:00:00Z');if(!Number.isFinite(begin)||!Number.isFinite(finish)||(finish-begin)/86400000>3660)throw Error('Select a date range of at most 10 years.');const rows=[];
-for(let day=begin;day<=finish;day+=86400000){const date=new Date(day).toISOString().slice(0,10),weekday=new Date(day).getUTCDay();if(!anyDay.has(weekday))continue;const sessions=[],notes=new Set(),changes=[];let open=0;for(let i=0;i<c.schedule.length;i++){if(!days[i].includes(weekday)){sessions.push(null);continue}const sch=c.schedule[i],plan=daySchedule(c,date,i);if(!plan){sessions.push(null);continue}if(plan.off){changes.push(`${sch.name} no seder`);sessions.push(null);continue}if(plan.changed)changes.push(`${sch.name} ${plan.start}–${plan.end}`);open++;const win={start:localTime(date,plan.start,c.timezone),end:localTime(date,plan.end,c.timezone)};const matching=[];for(let k=firstStay(win.start);k<stays.length&&stays[k].start<win.end;k++)matching.push(stays[k]);if(!matching.length){sessions.push(null);continue}const clips=matching.map(v=>intersect(v,win));const minutes=clips.reduce((n,v)=>n+(v.end-v.start)/60000,0);const session={start:clips[0].start,end:clips.at(-1).end,actualStart:matching[0].start,actualEnd:matching.at(-1).end,minutes,intervals:clips};sessions.push(session);if(matching.length>1)notes.add(`${sch.name}: ${matching.length} separate stays; gaps excluded`);const short=matching.reduce((n,v)=>n+v.bridged.filter(g=>g.start<win.end&&g.end>win.start).length,0);if(short)notes.add(`${sch.name}: ${short} short break${short>1?'s':''} of up to ${c.ignoreBreaks} min counted as present`);if(matching.some(v=>v.sources.includes('GPS estimate')))notes.add('GPS-derived times: review');if(matching.some(v=>v.sources.includes('Timeline visit')))notes.add('Timeline visit used; internal GPS gaps are not independently verified');}
+for(let day=begin;day<=finish;day+=86400000){const date=new Date(day).toISOString().slice(0,10),weekday=new Date(day).getUTCDay();if(!anyDay.has(weekday))continue;const sessions=[],notes=new Set(),changes=[];let open=0;for(let i=0;i<c.schedule.length;i++){if(!days[i].includes(weekday)){sessions.push(null);continue}const sch=c.schedule[i],plan=daySchedule(c,date,i);if(!plan){sessions.push(null);continue}if(plan.off){changes.push(`${sch.name} no seder`);sessions.push(null);continue}if(plan.changed)changes.push(`${sch.name} ${plan.start}–${plan.end}`);open++;const win={start:localTime(date,plan.start,c.timezone),end:localTime(date,plan.end,c.timezone)};if(removed.some(g=>g.start<win.end&&g.end>win.start))notes.add(sch.name+': location readings outside the area adjusted a Timeline visit. Review times.');const matching=[];for(let k=firstStay(win.start);k<stays.length&&stays[k].start<win.end;k++)matching.push(stays[k]);if(!matching.length){sessions.push(null);continue}const clips=matching.map(v=>intersect(v,win));const minutes=clips.reduce((n,v)=>n+(v.end-v.start)/60000,0);const session={start:clips[0].start,end:clips.at(-1).end,actualStart:matching[0].start,actualEnd:matching.at(-1).end,minutes,intervals:clips};sessions.push(session);if(matching.length>1)notes.add(`${sch.name}: ${matching.length} separate stays; gaps excluded`);const short=matching.reduce((n,v)=>n+v.bridged.filter(g=>g.start<win.end&&g.end>win.start).length,0);if(short)notes.add(`${sch.name}: ${short} short break${short>1?'s':''} of up to ${c.ignoreBreaks} min counted as present`);if(matching.some(v=>v.sources.includes('GPS estimate')))notes.add('GPS-derived times: review');if(matching.some(v=>v.sources.includes('Timeline visit')))notes.add('Timeline visit used; internal GPS gaps are not independently verified');}
 if(open&&sessions.every(s=>!s))notes.add('No matching location evidence in scheduled hours; review');rows.push({date,sessions,minutes:sessions.reduce((n,s)=>n+(s?.minutes||0),0),notes:[...(changes.length?['Schedule changed: '+changes.join(', ')]:[]),...notes].join('; ')});}
 return {rows,stays:stays.length,from,to};}
 // area (optional): the config's place. Adds the shape, centre, radius and rectangle edges to every row so exports made with different places can be compared.
