@@ -2,7 +2,7 @@
 
 [Source repository](https://github.com/Yosefbogo/timeline-calculator) · [Download the single-file app](https://github.com/Yosefbogo/timeline-calculator/raw/refs/heads/main/Timeline-Calculator.html)
 
-Version 2.9.0 — different hours on one weekday (Kolel Friday Nigla Aleph 11–12); totals shown in hours and minutes; GPS-only days no longer flagged for review; Chanukah and Lag BaOmer flagged; holiday and fast-day flags; clearer review; one-day schedule changes for fast days and short days; faster with years of history; keyboard map selection; each time block has its own days; accessibility pass; code cleanup and bug fixes; spelled Kolel (one L) throughout; redesigned place step; Kolel preset counts breaks of up to 10 minutes as present; count short breaks as present; two-column results on computers; GPS uncertainty in feet; truer iPhone how-to video in the guide; place columns in CSV exports; full-screen how-to videos; Android and iPhone how-to videos in the guide; Kolel Menachem preset and first-visit choice; map address search; radius in feet; cleaner download names; two modes: Regular hours (CSV or a simple English PDF) and Kolel (sedarim and the Hebrew monthly form); name field above the downloads; clearer layout on phones; built-in guide, privacy and terms page; mobile-first four-step app, printable Hebrew monthly form, Hebrew months, local processing, CSV exports, optional offline app.
+Version 2.9.1 — Hebrew dates first in Kolel results, Download Duch; different hours on one weekday (Kolel Friday Nigla Aleph 11–12); totals shown in hours and minutes; GPS-only days no longer flagged for review; Chanukah and Lag BaOmer flagged; holiday and fast-day flags; clearer review; one-day schedule changes for fast days and short days; faster with years of history; keyboard map selection; each time block has its own days; accessibility pass; code cleanup and bug fixes; spelled Kolel (one L) throughout; redesigned place step; Kolel preset counts breaks of up to 10 minutes as present; count short breaks as present; two-column results on computers; GPS uncertainty in feet; truer iPhone how-to video in the guide; place columns in CSV exports; full-screen how-to videos; Android and iPhone how-to videos in the guide; Kolel Menachem preset and first-visit choice; map address search; radius in feet; cleaner download names; two modes: Regular hours (CSV or a simple English PDF) and Kolel (sedarim and the Hebrew monthly form); name field above the downloads; clearer layout on phones; built-in guide, privacy and terms page; mobile-first four-step app, printable Hebrew monthly form, Hebrew months, local processing, CSV exports, optional offline app.
 
 
 A standalone browser app that turns Google Timeline JSON into location hours CSV files. No AI, backend, API keys, account, npm install, or paid service required. The optional street map needs internet; calculation stays local. Choose any location, radius, timezone, weekdays, and 1–12 named time blocks. A kolel preset is included.
@@ -14,7 +14,7 @@ A standalone browser app that turns Google Timeline JSON into location hours CSV
 3. **1 File:** choose your Timeline JSON file, or tap **Try it with demo data** for fictional examples.
 4. **2 Place:** tap **Choose on map** and tap your building, pick a frequent place from your file, or enter coordinates.
 5. **3 Hours:** choose **Regular hours** or **Kolel** at the top, then choose your dates (a month, all dates, or custom; Kolel mode offers Hebrew months), then set your time blocks and days. Tap **Calculate hours**.
-6. **4 Results:** tap any day to review or correct it, type your name, then download. Regular hours: **Download CSV** or **Download PDF** (an English timesheet). Kolel: **Download monthly form (PDF)** (the Hebrew form) or the CSVs.
+6. **4 Results:** tap any day to review or correct it, type your name, then download. Regular hours: **Download CSV** or **Download PDF** (an English timesheet). Kolel: **Download Duch** (the Hebrew monthly form as a PDF) or the CSVs.
 
 The file is read locally. The app does not send location history anywhere. The original JSON file is unchanged. There are no analytics. Leaflet 1.9.4 is bundled with the app (BSD-2-Clause; see vendor/LEAFLET-LICENSE). Street tiles load from OpenStreetMap only after opening the map. The tile provider sees viewed map areas and IP address; Timeline history is never sent. Address search in the map sends only the typed words to OpenStreetMap's Nominatim, and only when you tap Go. Settings, including kolel coordinates, are saved in your browser when you calculate with real data. History and review edits live only in the open tab: export your results before reloading or closing it. Clear loaded history terminates the worker and removes loaded history/results from the UI. Reset saved settings removes the saved settings.
 
@@ -169,6 +169,12 @@ The former design preview B is now the app at the site root. `/preview-a/` and `
 - Fix: when a custom date range or month was saved, saved time blocks and days were not restored on reload.
 - Compatibility: like the monthly form, the English PDF is an image, so its text cannot be selected or searched.
 - Monthly form: all 30 rows stay. Cells that are not counted are shaded with diagonal lines: unselected days (Shabbos), Friday's later sedarim when only the first counts, and ל in a 29-day month. A plain blank cell now only means no attendance was found. Days of the month outside the chosen dates stay blank.
+
+### 2.9.1 — Hebrew dates first
+
+- Kolel results: the Hebrew month leads the summary box with the English dates smaller under it, and each day shows the Hebrew day large with the Hebrew month and English date small.
+- The Kolel download button reads *Download Duch*.
+- Compatibility: display only; the PDF and CSV are unchanged.
 
 ### 2.9.0 — Different hours on one weekday
 
