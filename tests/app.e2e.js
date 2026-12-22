@@ -43,7 +43,7 @@ test('first visit: the pop-up cannot be dismissed, and choosing Kolel Menachem i
 
 test('regular hours demo: total, CSV with place columns and a clean file name; nothing leaves the device',{skip},async()=>{
  const {page,ctx,errors,outside}=await open();await demo(page);
- assert.equal(await page.textContent('#hours'),'15.80');
+ assert.equal(await page.textContent('#total'),'15 hours 48 minutes');
  const csv=await grab(page,'sheetCsv');assert.equal(csv.name,'hours-Nov-2-6-2026-demo.csv');
  const lines=csv.text.split('\r\n');assert.ok(lines[0].startsWith('"Day"'));assert.ok(lines[0].endsWith('"Area","Center latitude","Center longitude","Radius (ft)","Radius (m)","North","South","East","West"'));
  assert.match(lines[1],/"Circle","40.67","-73.94","66"/);
@@ -64,7 +64,7 @@ test('kolel mode: sedarim, 10-minute breaks, Hebrew form PDF named after the Heb
 test('short breaks: counting breaks up to 15 minutes credits the 4:00–4:15 gap',{skip},async()=>{
  const {page,ctx,errors}=await open();await demo(page);
  await ev(page,()=>{$('ignoreBreaks').value=15;$('ignoreBreaks').dispatchEvent(new Event('change',{bubbles:true}));calculate()});
- await page.waitForFunction(()=>document.getElementById('hours').textContent==='16.05');
+ await page.waitForFunction(()=>document.getElementById('total').textContent==='16 hours 3 minutes');
  assert.match(await ev(page,()=>result.rows[0].notes),/1 short break of up to 15 min counted as present/);
  assert.deepEqual(errors,[]);await ctx.close()});
 
@@ -143,7 +143,7 @@ test('a result from settings changed mid-calculation is not shown',{skip},async(
  const {page,ctx,errors}=await open();await page.click('#demo');await page.waitForFunction(()=>loaded);
  await ev(page,()=>{calculate();$('ignoreBreaks').value=15;$('ignoreBreaks').dispatchEvent(new Event('change'))});
  await page.waitForFunction(()=>!running);assert.equal(await ev(page,()=>result),null);
- await ev(page,()=>calculate());await page.waitForFunction(()=>result);assert.equal(await page.textContent('#hours'),'16.05');
+ await ev(page,()=>calculate());await page.waitForFunction(()=>result);assert.equal(await page.textContent('#total'),'16 hours 3 minutes');
  assert.deepEqual(errors,[]);await ctx.close()});
 
 test('reset removes saved settings, the form name and the first-visit choice; breaks are capped at 60',{skip},async()=>{
