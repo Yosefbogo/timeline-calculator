@@ -811,7 +811,7 @@ details.coords{margin-top:14px}details.coords summary{display:inline-flex;align-
 <div class="lbl datesLbl" id="datesLabel">Which dates?</div><div class="drop" id="monthDrop"><button id="monthBtn" type="button" class="dropBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="datesLabel monthMain"><span class="dropTxt"><span class="dropMain" id="monthMain">Choose dates</span><span class="dropSub" id="monthSub"></span></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div id="monthMenu" class="dropMenu hidden" role="listbox" aria-labelledby="datesLabel"></div></div><select id="hebrewMonth" hidden aria-hidden="true" tabindex="-1"></select><div id="customDates" class="pair hidden" style="margin-top:10px"><div><label class="field" for="from">From</label><input id="from" class="txt" type="date"></div><div><label class="field" for="to">Through</label><input id="to" class="txt" type="date"></div></div>
 <div id="schedules"></div><div class="rowLinks"><button id="addBlock" class="linkBtn">+ Add time block</button></div>
 <label class="breakRow" for="ignoreBreaks">Count breaks of up to <input id="ignoreBreaks" class="txt mini" type="number" min="0" max="60" step="1" value="0" inputmode="numeric"> minutes as present</label><p class="breakNote">0 counts every break. With 10, stepping out for 10 minutes or less (or a short GPS gap) is counted as present, and the day notes how many short breaks were bridged.</p>
-<label class="checkRow" for="flagHolidays"><input id="flagHolidays" type="checkbox"> Flag Jewish holidays and fast days</label><p class="breakNote">Yom Tov, Chol Hamoed, fast days, Erev Yom Tov, Purim and Chabad days are marked in your results, so you can change those days' schedule.</p>
+<label class="checkRow" for="flagHolidays"><input id="flagHolidays" type="checkbox"> Flag Jewish holidays and fast days</label><p class="breakNote">Yom Tov, Chol Hamoed, fast days, Erev Yom Tov, Chanukah, Purim, Lag BaOmer and Chabad days are marked in your results, so you can change those days' schedule.</p>
 
 <details class="adv"><summary>Advanced settings</summary><div><p class="advNote">You normally don't need these. Time zone is the clock your hours are shown in (set from this device). The two GPS limits decide when raw GPS points count as a stay.</p><label class="field" for="timezone">Time zone</label><input id="timezone" class="txt" value="America/New_York"><label class="field" for="maxGap">Maximum gap between GPS points (minutes)</label><input id="maxGap" class="txt" type="number" min="1" value="5"><label class="field" for="maxAccuracy">Maximum reported GPS uncertainty (feet)</label><input id="maxAccuracy" class="txt" type="number" min="3" value="328"><div class="smallBtns"><button id="exportSettings">Export settings</button><label>Import settings<input id="importSettings" type="file" accept=".json"></label><button id="reset">Reset saved settings</button></div></div></details></div></div></section>
 
@@ -911,17 +911,18 @@ function gematria(n){const letters=[[400,'ת'],[300,'ש'],[200,'ר'],[100,'ק'],
 const addDays=(key,n)=>new Date(Date.parse(key+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);
 function hebrewDate(key){hebrewFormat??=new Intl.DateTimeFormat('en-u-ca-hebrew',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'});const p=Object.fromEntries(hebrewFormat.formatToParts(new Date(key+'T12:00:00Z')).map(x=>[x.type,x.value]));const day=+p.day,year=+p.year,monthHe=HEBREW_MONTHS[p.month]||p.month;return {day,month:p.month,monthHe,year,dayText:gematria(day),yearText:'ה׳'+gematria(year),text:`${gematria(day)} ${monthHe}`}}
 // Jewish holidays and fast days (diaspora, with the common Chabad days), for flagging days whose schedule may differ.
-// kind: 'yomtov' (no work), 'fast', 'chol' (Chol Hamoed), 'erev', 'chabad', 'other' (Purim). Returns null on an ordinary day.
-// Days that rarely change a kolel's hours (Chanukah, Lag BaOmer, Rosh Chodesh) are left out on purpose.
+// kind: 'yomtov' (no work), 'fast', 'chol' (Chol Hamoed), 'erev', 'chabad', 'other' (Chanukah, Purim, Lag BaOmer). Returns null on an ordinary day.
+// Rosh Chodesh is a regular kolel day and is not flagged.
 function jewishDay(key){if(!hebrewSupported())return null;const h=hebrewDate(key),m=h.month,d=h.day,wd=new Date(key+'T12:00:00Z').getUTCDay(),adar=m==='Adar'||m==='Adar II',is=(mm,dd)=>m===mm&&d===dd;
+const chanukah=()=>{for(let k=0;k<8;k++){const x=hebrewDate(addDays(key,-k));if(x.month==='Kislev'&&x.day===25)return true}return false};
 const list=[
 [is('Elul',29),'Erev Rosh Hashanah','erev'],[m==='Tishri'&&d<=2,'Rosh Hashanah','yomtov'],[m==='Tishri'&&((d===3&&wd!==6)||(d===4&&wd===0)),'Tzom Gedaliah','fast'],
 [is('Tishri',9),'Erev Yom Kippur','erev'],[is('Tishri',10),'Yom Kippur','yomtov'],[is('Tishri',14),'Erev Sukkos','erev'],[m==='Tishri'&&(d===15||d===16),'Sukkos','yomtov'],
 [m==='Tishri'&&d>=17&&d<=20,'Chol Hamoed Sukkos','chol'],[is('Tishri',21),'Hoshana Rabbah','chol'],[is('Tishri',22),'Shemini Atzeres','yomtov'],[is('Tishri',23),'Simchas Torah','yomtov'],
-[is('Kislev',19),'Yud-Tes Kislev','chabad'],[is('Tevet',10),'Asarah B\u2019Teves','fast'],
+[is('Kislev',19),'Yud-Tes Kislev','chabad'],[(m==='Kislev'&&d>=25)||(m==='Tevet'&&d<=3&&chanukah()),'Chanukah','other'],[is('Tevet',10),'Asarah B\u2019Teves','fast'],
 [is('Shevat',10),'Yud Shvat','chabad'],[adar&&((d===13&&wd!==6)||(d===11&&wd===4)),'Taanis Esther','fast'],[adar&&d===14,'Purim','other'],
 [is('Nisan',14),'Erev Pesach','erev'],[m==='Nisan'&&(d===15||d===16||d===21||d===22),'Pesach','yomtov'],[m==='Nisan'&&d>=17&&d<=20,'Chol Hamoed Pesach','chol'],
-[is('Sivan',5),'Erev Shavuos','erev'],[m==='Sivan'&&(d===6||d===7),'Shavuos','yomtov'],
+[is('Iyar',18),'Lag BaOmer','other'],[is('Sivan',5),'Erev Shavuos','erev'],[m==='Sivan'&&(d===6||d===7),'Shavuos','yomtov'],
 [is('Tamuz',3),'Gimmel Tammuz','chabad'],[is('Tamuz',12)||is('Tamuz',13),'Yud-Beis Tammuz','chabad'],[m==='Tamuz'&&((d===17&&wd!==6)||(d===18&&wd===0)),'Shiva Asar B\u2019Tammuz','fast'],
 [m==='Av'&&((d===9&&wd!==6)||(d===10&&wd===0)),'Tisha B\u2019Av','fast']];
 const hit=list.find(x=>x[0]);return hit?{name:hit[1],kind:hit[2]}:null}

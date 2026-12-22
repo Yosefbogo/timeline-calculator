@@ -59,7 +59,7 @@ test('a one-day schedule change: shorter seder and a cancelled seder (fast day)'
 test('Jewish holidays and fast days, including fasts moved off Shabbos',()=>{const j=k=>K.jewishDay(k)?.name||null;
  assert.equal(j('2026-12-20'),'Asarah B’Teves');assert.equal(j('2026-09-14'),'Tzom Gedaliah');assert.equal(j('2026-09-21'),'Yom Kippur');
  assert.equal(j('2027-03-22'),'Taanis Esther');assert.equal(j('2027-04-22'),'Pesach');assert.equal(K.jewishDay('2027-04-26').kind,'chol');assert.equal(j('2027-06-11'),'Shavuos');
- assert.equal(j('2027-08-12'),'Tisha B’Av');assert.equal(j('2026-12-21'),null);assert.equal(j('2026-12-07'),null,'Chanukah is not flagged');
+ assert.equal(j('2027-08-12'),'Tisha B’Av');assert.equal(j('2026-12-21'),null);assert.equal(j('2026-12-05'),'Chanukah');assert.equal(j('2026-12-12'),'Chanukah','8th day, 2 Teves');assert.equal(j('2026-12-13'),null);assert.equal(j('2027-05-25'),'Lag BaOmer');assert.equal(j('2026-12-10'),'Chanukah');assert.equal(j('2026-11-11'),null,'Rosh Chodesh Kislev is regular');
  // 17 Tammuz 5785 fell on Shabbos (2025-07-12): the fast is Sunday
  assert.equal(j('2025-07-12'),null);assert.equal(j('2025-07-13'),'Shiva Asar B’Tammuz');
  // 9 Av 5785 was Shabbos (2025-08-02): Tisha B'Av was kept on Sunday

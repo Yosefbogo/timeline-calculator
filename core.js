@@ -23,17 +23,18 @@ function gematria(n){const letters=[[400,'ת'],[300,'ש'],[200,'ר'],[100,'ק'],
 const addDays=(key,n)=>new Date(Date.parse(key+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);
 function hebrewDate(key){hebrewFormat??=new Intl.DateTimeFormat('en-u-ca-hebrew',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'});const p=Object.fromEntries(hebrewFormat.formatToParts(new Date(key+'T12:00:00Z')).map(x=>[x.type,x.value]));const day=+p.day,year=+p.year,monthHe=HEBREW_MONTHS[p.month]||p.month;return {day,month:p.month,monthHe,year,dayText:gematria(day),yearText:'ה׳'+gematria(year),text:`${gematria(day)} ${monthHe}`}}
 // Jewish holidays and fast days (diaspora, with the common Chabad days), for flagging days whose schedule may differ.
-// kind: 'yomtov' (no work), 'fast', 'chol' (Chol Hamoed), 'erev', 'chabad', 'other' (Purim). Returns null on an ordinary day.
-// Days that rarely change a kolel's hours (Chanukah, Lag BaOmer, Rosh Chodesh) are left out on purpose.
+// kind: 'yomtov' (no work), 'fast', 'chol' (Chol Hamoed), 'erev', 'chabad', 'other' (Chanukah, Purim, Lag BaOmer). Returns null on an ordinary day.
+// Rosh Chodesh is a regular kolel day and is not flagged.
 function jewishDay(key){if(!hebrewSupported())return null;const h=hebrewDate(key),m=h.month,d=h.day,wd=new Date(key+'T12:00:00Z').getUTCDay(),adar=m==='Adar'||m==='Adar II',is=(mm,dd)=>m===mm&&d===dd;
+const chanukah=()=>{for(let k=0;k<8;k++){const x=hebrewDate(addDays(key,-k));if(x.month==='Kislev'&&x.day===25)return true}return false};
 const list=[
 [is('Elul',29),'Erev Rosh Hashanah','erev'],[m==='Tishri'&&d<=2,'Rosh Hashanah','yomtov'],[m==='Tishri'&&((d===3&&wd!==6)||(d===4&&wd===0)),'Tzom Gedaliah','fast'],
 [is('Tishri',9),'Erev Yom Kippur','erev'],[is('Tishri',10),'Yom Kippur','yomtov'],[is('Tishri',14),'Erev Sukkos','erev'],[m==='Tishri'&&(d===15||d===16),'Sukkos','yomtov'],
 [m==='Tishri'&&d>=17&&d<=20,'Chol Hamoed Sukkos','chol'],[is('Tishri',21),'Hoshana Rabbah','chol'],[is('Tishri',22),'Shemini Atzeres','yomtov'],[is('Tishri',23),'Simchas Torah','yomtov'],
-[is('Kislev',19),'Yud-Tes Kislev','chabad'],[is('Tevet',10),'Asarah B\u2019Teves','fast'],
+[is('Kislev',19),'Yud-Tes Kislev','chabad'],[(m==='Kislev'&&d>=25)||(m==='Tevet'&&d<=3&&chanukah()),'Chanukah','other'],[is('Tevet',10),'Asarah B\u2019Teves','fast'],
 [is('Shevat',10),'Yud Shvat','chabad'],[adar&&((d===13&&wd!==6)||(d===11&&wd===4)),'Taanis Esther','fast'],[adar&&d===14,'Purim','other'],
 [is('Nisan',14),'Erev Pesach','erev'],[m==='Nisan'&&(d===15||d===16||d===21||d===22),'Pesach','yomtov'],[m==='Nisan'&&d>=17&&d<=20,'Chol Hamoed Pesach','chol'],
-[is('Sivan',5),'Erev Shavuos','erev'],[m==='Sivan'&&(d===6||d===7),'Shavuos','yomtov'],
+[is('Iyar',18),'Lag BaOmer','other'],[is('Sivan',5),'Erev Shavuos','erev'],[m==='Sivan'&&(d===6||d===7),'Shavuos','yomtov'],
 [is('Tamuz',3),'Gimmel Tammuz','chabad'],[is('Tamuz',12)||is('Tamuz',13),'Yud-Beis Tammuz','chabad'],[m==='Tamuz'&&((d===17&&wd!==6)||(d===18&&wd===0)),'Shiva Asar B\u2019Tammuz','fast'],
 [m==='Av'&&((d===9&&wd!==6)||(d===10&&wd===0)),'Tisha B\u2019Av','fast']];
 const hit=list.find(x=>x[0]);return hit?{name:hit[1],kind:hit[2]}:null}
