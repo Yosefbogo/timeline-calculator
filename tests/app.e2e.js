@@ -159,10 +159,14 @@ test('reset removes saved settings, the form name and the first-visit choice; br
 test('each time block has its own days; Kolel counts Friday Chassidus only; old Friday switch converts',{skip},async()=>{
  const {page,ctx,errors}=await open();
  await ev(page,()=>{setMode('kollel',true);settingsChanged()});
- assert.deepEqual(await ev(page,()=>config().schedule.map(s=>s.days)),[[0,1,2,3,4,5],[0,1,2,3,4],[0,1,2,3,4]]);
- assert.match(await page.textContent('#sum3'),/Sun–Fri \(Fri: Chassidus only\)/);
- await ev(page,()=>{open[2]=true;updateUI()});await page.click('label[title=Friday]:has(#bday1_5)');
- assert.deepEqual(await ev(page,()=>config().schedule[1].days),[0,1,2,3,4,5]);
+ assert.deepEqual(await ev(page,()=>config().schedule.map(s=>s.days)),[[0,1,2,3,4,5],[0,1,2,3,4,5],[0,1,2,3,4]]);
+ assert.deepEqual(await ev(page,()=>config().schedule[1].weekTimes),{5:{start:'11:00',end:'12:00'}});
+ assert.match(await page.textContent('#sum3'),/Sun–Fri \(Fri: Chassidus, Nigla Aleph 11:00–12:00 only\)/);
+ await ev(page,()=>{open[2]=true;updateUI()});await page.click('label[title=Friday]:has(#bday2_5)');
+ assert.deepEqual(await ev(page,()=>config().schedule[2].days),[0,1,2,3,4,5]);
+ // different hours on one day: add, then it is in the settings
+ await page.click('#alts0 + .altAdd');await page.selectOption('#alts0 select','1');await page.fill('#alts0 .altEnd','08:30');await page.dispatchEvent('#alts0 .altEnd','change');
+ assert.deepEqual(await ev(page,()=>config().schedule[0].weekTimes),{1:{start:'08:00',end:'08:30'}});
  const old={lat:40.67,lon:-73.94,radius:20,maxAccuracy:100,maxGap:5,timezone:'America/New_York',days:[1,2,3,4,5],fridayMorningOnly:true,schedule:[{name:'A',enabled:true,start:'08:00',end:'09:00'},{name:'B',enabled:true,start:'10:00',end:'11:00'}]};
  assert.deepEqual(await ev(page,o=>{apply(o);return config().schedule.map(s=>s.days)},old),[[1,2,3,4,5],[1,2,3,4]]);
  assert.deepEqual(errors,[]);await ctx.close()});

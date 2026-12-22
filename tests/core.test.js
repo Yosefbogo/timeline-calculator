@@ -64,3 +64,9 @@ test('Jewish holidays and fast days, including fasts moved off Shabbos',()=>{con
  assert.equal(j('2025-07-12'),null);assert.equal(j('2025-07-13'),'Shiva Asar B’Tammuz');
  // 9 Av 5785 was Shabbos (2025-08-02): Tisha B'Av was kept on Sunday
  assert.equal(j('2025-08-02'),null);assert.equal(j('2025-08-03'),'Tisha B’Av')});
+test('a block can have different hours on one weekday (Kolel Friday: Nigla Aleph 11–12, no Nigla Beis)',()=>{const c=config();delete c.days;delete c.fridayMorningOnly;c.from='2026-11-05';c.to='2026-11-06';
+ c.schedule[0].days=[0,1,2,3,4,5];c.schedule[1].days=[0,1,2,3,4,5];c.schedule[1].weekTimes={5:{start:'11:00',end:'12:00'}};c.schedule[2].days=[0,1,2,3,4];
+ const r=run([visit('07:55','19:30','2026-11-05'),visit('07:55','19:30','2026-11-06')],c).rows;
+ assert.deepEqual(r.map(x=>x.minutes),[60+180+240,60+60]);assert.equal(r[1].sessions[2],null);assert.doesNotMatch(r[1].notes,/Schedule changed/,'a weekday\u2019s own hours are its usual schedule');
+ assert.deepEqual(K.daySchedule(c,'2026-11-06',1),{start:'11:00',end:'12:00'});
+ c.schedule[1].weekTimes={5:{start:'08:30',end:'12:00'}};assert.throws(()=>run([visit('08:00','09:00')],c),/overlap/)});
