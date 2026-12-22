@@ -110,4 +110,10 @@ details.coords{margin-top:14px}details.coords summary{display:inline-flex;align-
 .dpRow{border-left:5px solid var(--c);padding:8px 0 8px 10px;margin-bottom:8px}.dpRow b{font-size:14px}.dpRow .times{margin-top:6px}.dpRow.off .times{opacity:.4}
 .dpOff{display:inline-flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;cursor:pointer}.dpOff input{width:20px;height:20px;accent-color:var(--green)}
 #editor .dpErr{color:var(--err);margin:4px 14px}.dpEnd{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:14px}.dpEnd .linkBtn{width:auto;text-align:left}.dpEnd .btn{margin-left:auto;padding:11px 16px;font-size:15px;flex:none}
-.chip.plan{background:#fff2d5;color:var(--warn)}
+.chip.plan{background:#e4edf7;color:#2b5079}
+/* results: Jewish calendar box, tag explanations */
+.chip.hol{background:#ece6f7;color:#4b3a7a}
+.holidays{background:#fff;border:1px solid #d9cfee;border-radius:16px;padding:12px 14px;margin:0 0 12px}.holHead{font-weight:750;font-size:14px;color:#4b3a7a}.holidays p{margin:2px 0 8px;font-size:13px;color:var(--muted);line-height:1.45}
+.holRow{display:flex;align-items:center;gap:10px;width:100%;background:#f8f6fc;border:0;border-radius:10px;padding:10px 12px;margin-top:6px;text-align:left;font:inherit;color:var(--ink);cursor:pointer}.holRow:hover{background:#f0ecf8}.holDate{font-size:13px;color:var(--muted);flex:none;min-width:84px}.holName{font-weight:650;font-size:14px;flex:1}.holAct{font-size:13px;font-weight:700;color:#4b3a7a;flex:none}.holRow.done .holAct{color:#1f5a46}
+.tagHelp{margin:0 0 12px;font-size:13px}.tagHelp summary{cursor:pointer;color:var(--muted);font-weight:650;display:inline-flex;align-items:center;list-style:none;padding:4px 0}.tagHelp ul{list-style:none;padding:0;margin:8px 0}.tagHelp li{margin:0 0 8px;line-height:1.45;color:var(--muted)}.tagHelp li .chip{margin:0 6px 0 0}.tagHelp p{color:var(--muted);line-height:1.45;margin:0}
+.dpAll{margin:0 0 4px;font-size:13px}

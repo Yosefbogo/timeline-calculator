@@ -184,3 +184,19 @@ test('one-day schedule change (fast day): shorter seder, no afternoon seder, kep
  await page.click('.day');await page.click('#dayPlanReset');await page.waitForFunction(()=>result.rows[0].minutes===423);
  assert.deepEqual(await ev(page,()=>config().dayChanges),{});
  assert.deepEqual(errors,[]);await ctx.close()});
+
+test('review: only uncertain days and unhandled holidays count; Asarah B’Teves is flagged and can be changed',{skip},async()=>{
+ const {page,ctx,errors}=await open();
+ const segs=[],v=(d,s,e)=>segs.push({startTime:`${d}T${s}:00-05:00`,endTime:`${d}T${e}:00-05:00`,visit:{topCandidate:{placeLocation:'geo:40.66863,-73.94208'}}});
+ for(const d of ['2026-12-14','2026-12-16','2026-12-20']){v(d,'07:58','09:02');v(d,'10:55','14:05');if(d!=='2026-12-20')v(d,'15:28','19:01')}// 15th: no evidence
+ await ev(page,()=>{setMode('kollel',true);useKM(true)});
+ await page.setInputFiles('#file',{name:'Timeline.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({semanticSegments:segs}))});await page.waitForFunction(()=>loaded);
+ await ev(page,()=>{customDates=true;datesChosen=true;$('from').value='2026-12-14';$('to').value='2026-12-20';calculate()});await page.waitForFunction(()=>result);
+ assert.deepEqual(await ev(page,()=>result.rows.filter(needsReview).map(r=>r.date)),['2026-12-15','2026-12-17','2026-12-18','2026-12-20']);
+ assert.match(await page.textContent('#holidays'),/Sun, Dec 20Asarah B’TevesChange schedule/);
+ await page.click('.holRow');assert.ok(await ev(page,()=>$('dayPlan').open));assert.match(await page.textContent('#dpHoliday'),/fast day/);
+ await page.fill('#dpEnd1','12:30');await page.check('#dpOff2');await page.click('#dayPlanApply');await page.waitForFunction(()=>/Schedule changed/.test(result.rows.at(-1).notes));
+ await page.click('#cancelEdit');assert.equal(await page.textContent('#reviewCount'),'3');assert.match(await page.textContent('#holidays'),/✓ Schedule changed/);
+ await ev(page,()=>{$('flagHolidays').checked=false;$('flagHolidays').dispatchEvent(new Event('change'));calculate()});await page.waitForFunction(()=>result);
+ assert.ok(await ev(page,()=>$('holidays').classList.contains('hidden')),'setting off hides the flags');
+ assert.deepEqual(errors,[]);await ctx.close()});

@@ -22,6 +22,21 @@ function hebrewSupported(){try{return new Intl.DateTimeFormat('en-u-ca-hebrew').
 function gematria(n){const letters=[[400,'ת'],[300,'ש'],[200,'ר'],[100,'ק'],[90,'צ'],[80,'פ'],[70,'ע'],[60,'ס'],[50,'נ'],[40,'מ'],[30,'ל'],[20,'כ'],[10,'י'],[9,'ט'],[8,'ח'],[7,'ז'],[6,'ו'],[5,'ה'],[4,'ד'],[3,'ג'],[2,'ב'],[1,'א']];n=n%1000;let out='';while(n>0){if(n===15||n===16){out+=n===15?'טו':'טז';break}const [v,l]=letters.find(([v])=>v<=n);out+=l;n-=v}return out.length===1?out+'׳':out.slice(0,-1)+'״'+out.slice(-1)}
 const addDays=(key,n)=>new Date(Date.parse(key+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);
 function hebrewDate(key){hebrewFormat??=new Intl.DateTimeFormat('en-u-ca-hebrew',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'});const p=Object.fromEntries(hebrewFormat.formatToParts(new Date(key+'T12:00:00Z')).map(x=>[x.type,x.value]));const day=+p.day,year=+p.year,monthHe=HEBREW_MONTHS[p.month]||p.month;return {day,month:p.month,monthHe,year,dayText:gematria(day),yearText:'ה׳'+gematria(year),text:`${gematria(day)} ${monthHe}`}}
+// Jewish holidays and fast days (diaspora, with the common Chabad days), for flagging days whose schedule may differ.
+// kind: 'yomtov' (no work), 'fast', 'chol' (Chol Hamoed), 'erev', 'chabad', 'other' (Purim). Returns null on an ordinary day.
+// Days that rarely change a kolel's hours (Chanukah, Lag BaOmer, Rosh Chodesh) are left out on purpose.
+function jewishDay(key){if(!hebrewSupported())return null;const h=hebrewDate(key),m=h.month,d=h.day,wd=new Date(key+'T12:00:00Z').getUTCDay(),adar=m==='Adar'||m==='Adar II',is=(mm,dd)=>m===mm&&d===dd;
+const list=[
+[is('Elul',29),'Erev Rosh Hashanah','erev'],[m==='Tishri'&&d<=2,'Rosh Hashanah','yomtov'],[m==='Tishri'&&((d===3&&wd!==6)||(d===4&&wd===0)),'Tzom Gedaliah','fast'],
+[is('Tishri',9),'Erev Yom Kippur','erev'],[is('Tishri',10),'Yom Kippur','yomtov'],[is('Tishri',14),'Erev Sukkos','erev'],[m==='Tishri'&&(d===15||d===16),'Sukkos','yomtov'],
+[m==='Tishri'&&d>=17&&d<=20,'Chol Hamoed Sukkos','chol'],[is('Tishri',21),'Hoshana Rabbah','chol'],[is('Tishri',22),'Shemini Atzeres','yomtov'],[is('Tishri',23),'Simchas Torah','yomtov'],
+[is('Kislev',19),'Yud-Tes Kislev','chabad'],[is('Tevet',10),'Asarah B\u2019Teves','fast'],
+[is('Shevat',10),'Yud Shvat','chabad'],[adar&&((d===13&&wd!==6)||(d===11&&wd===4)),'Taanis Esther','fast'],[adar&&d===14,'Purim','other'],
+[is('Nisan',14),'Erev Pesach','erev'],[m==='Nisan'&&(d===15||d===16||d===21||d===22),'Pesach','yomtov'],[m==='Nisan'&&d>=17&&d<=20,'Chol Hamoed Pesach','chol'],
+[is('Sivan',5),'Erev Shavuos','erev'],[m==='Sivan'&&(d===6||d===7),'Shavuos','yomtov'],
+[is('Tamuz',3),'Gimmel Tammuz','chabad'],[is('Tamuz',12)||is('Tamuz',13),'Yud-Beis Tammuz','chabad'],[m==='Tamuz'&&((d===17&&wd!==6)||(d===18&&wd===0)),'Shiva Asar B\u2019Tammuz','fast'],
+[m==='Av'&&((d===9&&wd!==6)||(d===10&&wd===0)),'Tisha B\u2019Av','fast']];
+const hit=list.find(x=>x[0]);return hit?{name:hit[1],kind:hit[2]}:null}
 function hebrewMonth(key){const h=hebrewDate(key),first=addDays(key,1-h.day),days=[];for(let k=first;;k=addDays(k,1)){const d=hebrewDate(k);if(d.month!==h.month||d.year!==h.year)break;days.push({key:k,day:d.day})}return {month:h.month,monthHe:h.monthHe,year:h.year,yearText:h.yearText,label:`${h.monthHe} ${h.yearText}`,start:first,end:days.at(-1).key,days}}
 function hebrewMonthsBetween(from,to){const out=[];for(let k=from;k<=to;){const m=hebrewMonth(k);out.push(m);k=addDays(m.end,1)}return out}
 function distance(a,b){const r=Math.PI/180,dlat=(b.lat-a.lat)*r,dlon=(b.lon-a.lon)*r;const x=Math.sin(dlat/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dlon/2)**2;return 6371000*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))}
@@ -77,6 +92,6 @@ const AREA_HEADERS=['Area','Center latitude','Center longitude','Radius (ft)','R
 function csv(rows,tz,detail=false,names=['Chassidus','Nigla Aleph','Nigla Beis'],area=null){const place=areaColumns(area),extra=place?AREA_HEADERS:[];const escape=x=>{let s=String(x??'');if(/^[=+@\-]/.test(s)&&!/^-\d+(\.\d+)?$/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};const lines=[[...(detail?['Date','Seder','Credited start','Credited end','Minutes','Notes']:["Day",...names.flatMap(n=>[n+' Start',n+' End']),...names.flatMap(n=>[n+' Actual Arrive',n+' Actual Leave']),'Notes']),...extra]];for(const row of rows){const day=new Date(row.date+'T12:00:00Z');if(detail){row.sessions.forEach((s,i)=>s?.intervals.forEach(v=>lines.push([row.date,names[i],timeText(v.start,tz),timeText(v.end,tz),((v.end-v.start)/60000).toFixed(2),row.notes,...(place||[])])));continue}const credited=row.sessions.flatMap(s=>s?[timeText(s.start,tz),timeText(s.end,tz)]:['','']);const actual=row.sessions.flatMap(s=>s?[timeText(s.actualStart,tz),timeText(s.actualEnd,tz)]:['','']);lines.push([formatter({weekday:'short',timeZone:'UTC'}).format(day)+' '+`${day.getUTCMonth()+1}/${day.getUTCDate()}/${day.getUTCFullYear()}`,...credited,...actual,row.notes,...(place||[])])}// Times use a plain space before AM/PM (Intl may emit U+202F). The UTF-8 byte-order mark is added only when the
 // file really has non-ASCII text (e.g. Hebrew block names): apps that ignore it show it as "ï»¿" in the first cell.
 const text=lines.map(r=>r.map(escape).join(',')).join('\r\n').replace(/[\u202f\u00a0]/g,' ');return (/[^\x00-\x7f]/.test(text)?'\ufeff':'')+text}
-const api={hebrewSupported,gematria,hebrewDate,hebrewMonth,hebrewMonthsBetween,parseLocation,containsLocation,validateArea,coord,distance,normalize,union,parts,dateKey,localTime,timeText,formatter,blockDays,daySchedule,analyze,csv};if(typeof module!=='undefined')module.exports=api;else root.Kollel=api;
+const api={hebrewSupported,gematria,hebrewDate,hebrewMonth,hebrewMonthsBetween,parseLocation,containsLocation,validateArea,coord,distance,normalize,union,parts,dateKey,localTime,timeText,formatter,blockDays,daySchedule,jewishDay,analyze,csv};if(typeof module!=='undefined')module.exports=api;else root.Kollel=api;
 })(globalThis);
 
