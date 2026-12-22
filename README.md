@@ -2,7 +2,7 @@
 
 [Source repository](https://github.com/Yosefbogo/timeline-calculator) · [Download the single-file app](https://github.com/Yosefbogo/timeline-calculator/raw/refs/heads/main/Timeline-Calculator.html)
 
-Version 2.8.1 — Chanukah and Lag BaOmer flagged; holiday and fast-day flags; clearer review; one-day schedule changes for fast days and short days; faster with years of history; keyboard map selection; each time block has its own days; accessibility pass; code cleanup and bug fixes; spelled Kolel (one L) throughout; redesigned place step; Kolel preset counts breaks of up to 10 minutes as present; count short breaks as present; two-column results on computers; GPS uncertainty in feet; truer iPhone how-to video in the guide; place columns in CSV exports; full-screen how-to videos; Android and iPhone how-to videos in the guide; Kolel Menachem preset and first-visit choice; map address search; radius in feet; cleaner download names; two modes: Regular hours (CSV or a simple English PDF) and Kolel (sedarim and the Hebrew monthly form); name field above the downloads; clearer layout on phones; built-in guide, privacy and terms page; mobile-first four-step app, printable Hebrew monthly form, Hebrew months, local processing, CSV exports, optional offline app.
+Version 2.8.2 — GPS-only days no longer flagged for review; Chanukah and Lag BaOmer flagged; holiday and fast-day flags; clearer review; one-day schedule changes for fast days and short days; faster with years of history; keyboard map selection; each time block has its own days; accessibility pass; code cleanup and bug fixes; spelled Kolel (one L) throughout; redesigned place step; Kolel preset counts breaks of up to 10 minutes as present; count short breaks as present; two-column results on computers; GPS uncertainty in feet; truer iPhone how-to video in the guide; place columns in CSV exports; full-screen how-to videos; Android and iPhone how-to videos in the guide; Kolel Menachem preset and first-visit choice; map address search; radius in feet; cleaner download names; two modes: Regular hours (CSV or a simple English PDF) and Kolel (sedarim and the Hebrew monthly form); name field above the downloads; clearer layout on phones; built-in guide, privacy and terms page; mobile-first four-step app, printable Hebrew monthly form, Hebrew months, local processing, CSV exports, optional offline app.
 
 
 A standalone browser app that turns Google Timeline JSON into location hours CSV files. No AI, backend, API keys, account, npm install, or paid service required. The optional street map needs internet; calculation stays local. Choose any location, radius, timezone, weekdays, and 1–12 named time blocks. A kolel preset is included.
@@ -170,6 +170,11 @@ The former design preview B is now the app at the site root. `/preview-a/` and `
 - Compatibility: like the monthly form, the English PDF is an image, so its text cannot be selected or searched.
 - Monthly form: all 30 rows stay. Cells that are not counted are shaded with diagonal lines: unselected days (Shabbos), Friday's later sedarim when only the first counts, and ל in a 29-day month. A plain blank cell now only means no attendance was found. Days of the month outside the chosen dates stay blank.
 
+### 2.8.2 — GPS-only days
+
+- The yellow *GPS estimate* tag is now a grey *From GPS points* tag, and those days no longer count in *to review*. All results come from phone location; the tag only says the times were connected from GPS pings by the app rather than taken from a visit Google saved. Yellow now means no evidence or gaps.
+- Compatibility: no change to hours, settings or exports.
+
 ### 2.8.1 — Chanukah and Lag BaOmer
 
 - *Flag Jewish holidays and fast days* now also flags the eight days of Chanukah and Lag BaOmer. Rosh Chodesh stays unflagged (a regular kolel day).
@@ -178,7 +183,7 @@ The former design preview B is now the app at the site root. `/preview-a/` and `
 ### 2.8.0 — Holiday flags and clearer review
 
 - New setting in step 3, *Flag Jewish holidays and fast days* (on with the Kolel preset, off for Regular hours). Days in your results that are Yom Tov, Chol Hamoed, a fast day (moved off Shabbos where the halacha does), Erev Rosh Hashanah, Erev Yom Kippur, Erev Sukkos, Erev Pesach, Erev Shavuos, Purim, or Yud-Tes Kislev, Yud Shvat, Gimmel Tammuz and Yud-Beis/Yud-Gimmel Tammuz get a purple tag. They are also listed in a *Jewish calendar* box above the days, each with *Change schedule*, which opens that day's schedule change ready to edit. Diaspora dates; Rosh Chodesh is not flagged (2.8.1 added Chanukah and Lag BaOmer).
-- *To review* now counts only days that need a look (no location evidence, GPS-only times, gaps, or a flagged holiday whose schedule was not changed), instead of every day. *Only show days to review* uses the same rule.
+- *To review* now counts only days that need a look (no location evidence, gaps, or a flagged holiday whose schedule was not changed), instead of every day. *Only show days to review* uses the same rule.
 - *What do the tags mean?* under the results explains each tag. A *No seder at all this day* shortcut sets every seder off for a day.
 - Compatibility: holiday dates come from the browser's Hebrew calendar; on a browser without it, nothing is flagged. *Reviewed* marks still last until the next calculation.
 
