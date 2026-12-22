@@ -172,7 +172,7 @@ The former design preview B is now the app at the site root. `/preview-a/` and `
 
 ### 2.9.1 — Hebrew dates first
 
-- Kolel results: the Hebrew month leads the summary box with the English dates smaller under it, and each day shows the Hebrew day large with the Hebrew month and English date small.
+- Kolel results: the Hebrew month leads the summary box with the English dates smaller under it, and each day shows the weekday, the Hebrew day large and the English date small.
 - The Kolel download button reads *Download Duch*.
 - Compatibility: display only; the PDF and CSV are unchanged.
 
