@@ -7,6 +7,10 @@ Version 2.9.1 — Hebrew dates first in Kolel results, Download Duch; different 
 
 A standalone browser app that turns Google Timeline JSON into location hours CSV files. No AI, backend, API keys, account, npm install, or paid service required. The optional street map needs internet; calculation stays local. Choose any location, radius, timezone, weekdays, and 1–12 named time blocks. A kolel preset is included.
 
+## Redesign preview
+
+`/redesign/` is a test version of a new screen layout on the same calculation engine, with its own saved settings. Build it with `node redesign/build.js` (after changing shared sources too).
+
 ## Run it now
 
 1. Unzip this folder.
